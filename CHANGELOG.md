@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.37.2] - 2026-11-30
+
 ### Changed
 
 - Svelte 5.59. Its new custom renderer API adds about 4 KB gzipped to the shared runtime chunk loaded on every page; the bundle budget for that chunk is raised to match. The Svelte files are reformatted for prettier-plugin-svelte 4.2.
