@@ -8,7 +8,7 @@
  */
 
 .dre-search-block {
-    margin-block: var(--space-lg, 1.5rem);
+  margin-block: var(--space-lg, 1.5rem);
 }
 
 /*
@@ -22,14 +22,14 @@
  * dist/dre-search.css at equal or higher specificity, still wins.
  */
 :is([data-dre-search-root], [data-dre-search-bar], [data-dre-federated-root]) :is(ul, ol, li) {
-    margin-block: 0;
+  margin-block: 0;
 }
 
 .dre-search-block__title {
-    font-family: var(--font-display, "Spectral", Georgia, "Times New Roman", serif);
-    font-size: var(--text-2xl, 1.875rem);
-    color: var(--ink-strong, #261d15);
-    margin-block: 0 var(--space-4, 1rem);
+  font-family: var(--font-display, 'Spectral', Georgia, 'Times New Roman', serif);
+  font-size: var(--text-2xl, 1.875rem);
+  color: var(--ink-strong, #261d15);
+  margin-block: 0 var(--space-4, 1rem);
 }
 
 /*
@@ -39,139 +39,145 @@
  * one family. The heading is the theme's global h2; the whole bar toggles.
  */
 .dre-search-project-records {
-    display: block;
+  display: block;
 }
 
 .dre-search-project-records__head {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3, 0.75rem);
-    padding: var(--space-2, 0.5rem) 0;
-    cursor: pointer;
-    border-bottom: 1px solid var(--border, #dbd7d1);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  padding: var(--space-2, 0.5rem) 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border, #dbd7d1);
 }
 
 .dre-search-project-records__head::-webkit-details-marker {
-    display: none;
+  display: none;
 }
 
 .dre-search-project-records__head:focus-visible {
-    outline: 2px solid var(--focus-color, #007a50);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm, 0.375rem);
+  outline: 2px solid var(--focus-color, #007a50);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm, 0.375rem);
 }
 
 .dre-search-project-records__headwrap {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
 }
 
 .dre-search-project-records__title {
-    margin: 0;
-    transition: color var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
+  margin: 0;
+  transition: color var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
 }
 
 .dre-search-project-records__head:hover .dre-search-project-records__title {
-    color: var(--primary-text, #006440);
+  color: var(--primary-text, #006440);
 }
 
 /* The project's record count, as Linked resources shows its own. */
 .dre-search-project-records__count {
-    font-size: var(--text-sm, 0.9375rem);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink, #3c342d);
+  font-size: var(--text-sm, 0.9375rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #3c342d);
 }
 
 /* A caret, masked so it takes the ink colour: points down when closed, flips
    up when open. */
 .dre-search-project-records__chevron {
-    flex-shrink: 0;
-    margin-left: auto;
-    width: 0.875rem;
-    height: 0.875rem;
-    background-color: var(--ink-light, #5f5650);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 5l4.5 4.5L11.5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition:
-        transform var(--transition-base, 200ms cubic-bezier(0.25, 1, 0.5, 1)),
-        background-color var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 0.875rem;
+  height: 0.875rem;
+  background-color: var(--ink-light, #5f5650);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 5l4.5 4.5L11.5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition:
+    transform var(--transition-base, 200ms cubic-bezier(0.25, 1, 0.5, 1)),
+    background-color var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
 }
 
 .dre-search-project-records__head:hover .dre-search-project-records__chevron {
-    background-color: var(--primary, #007a50);
+  background-color: var(--primary, #007a50);
 }
 
 /* Forced colours repaint backgrounds, which would erase the masked caret
    (the theme's %svg-icon-forced rule, as styles/card.css applies it). */
 @media (forced-colors: active) {
-    .dre-search-project-records__chevron {
-        forced-color-adjust: none;
-        background-color: CanvasText;
-    }
+  .dre-search-project-records__chevron {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
 .dre-search-project-records[open] .dre-search-project-records__chevron {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 .dre-search-project-records__panel {
-    padding-top: var(--space-5, 1.25rem);
+  padding-top: var(--space-5, 1.25rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dre-search-project-records__title,
-    .dre-search-project-records__chevron {
-        transition: none;
-    }
+  .dre-search-project-records__title,
+  .dre-search-project-records__chevron {
+    transition: none;
+  }
 }
 
 .dre-search-block__intro {
-    color: var(--ink-light, #5f5650);
-    margin-block-end: var(--space-4, 1rem);
-    max-width: var(--measure-wide, 72.5rem);
+  color: var(--ink-light, #5f5650);
+  margin-block-end: var(--space-4, 1rem);
+  max-width: var(--measure-wide, 72.5rem);
 }
 
 .dre-search-block__root {
-    min-height: 8rem;
+  min-height: 8rem;
 }
 
 .dre-search-block__skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4, 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
 }
 
 .dre-search-block__skeleton-input {
-    height: var(--size-control-lg, 2.75rem);
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--surface-sunken, #f3f0eb);
+  height: var(--size-control-lg, 2.75rem);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-sunken, #f3f0eb);
 }
 
 .dre-search-block__skeleton-results {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3, 0.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 0.75rem);
 }
 
 .dre-search-block__skeleton-row {
-    height: 4.5rem;
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--surface-sunken, #f3f0eb);
-    animation: dre-search-pulse 1.6s ease-in-out infinite;
+  height: 4.5rem;
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-sunken, #f3f0eb);
+  animation: dre-search-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes dre-search-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dre-search-block__skeleton-row {
-        animation: none;
-    }
+  .dre-search-block__skeleton-row {
+    animation: none;
+  }
 }
 
 /* ── Header search bar (the dreSearchBar helper mount) ──────────────────────
@@ -179,27 +185,27 @@
  * suggestions dropdown; the host theme handles header-cluster sizing/placement.
  */
 .main-header__search-bar {
-    position: relative;
-    /* Width is owned by the host theme per breakpoint (the desktop input gets a
+  position: relative;
+  /* Width is owned by the host theme per breakpoint (the desktop input gets a
      * fixed width in the utilities cluster; the mobile toggle is intrinsic). */
 }
 
 .dre-search-bar__skeleton {
-    height: var(--size-control-md, 2.5rem);
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--surface-sunken, #f3f0eb);
+  height: var(--size-control-md, 2.5rem);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-sunken, #f3f0eb);
 }
 
 /* ── Federated results page (route: /s/{slug}/dre-search) ───────────────────── */
 .dre-federated-page {
-    margin-block: var(--space-lg, 1.5rem);
+  margin-block: var(--space-lg, 1.5rem);
 }
 
 .dre-federated-page__title {
-    font-family: var(--font-display, "Spectral", Georgia, "Times New Roman", serif);
-    font-size: var(--text-2xl, 1.875rem);
-    color: var(--ink-strong, #261d15);
-    margin-block: 0 var(--space-4, 1rem);
+  font-family: var(--font-display, 'Spectral', Georgia, 'Times New Roman', serif);
+  font-size: var(--text-2xl, 1.875rem);
+  color: var(--ink-strong, #261d15);
+  margin-block: 0 var(--space-4, 1rem);
 }
 
 /*
@@ -209,31 +215,31 @@
  * off screen when the app mounted: CLS 0.22 on mobile, 0.15 on desktop.
  */
 .dre-federated {
-    min-height: 100vh;
-    min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 .dre-federated__skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4, 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
 }
 
 .dre-federated__skeleton-tabs {
-    height: var(--size-control-md, 2.5rem);
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--surface-sunken, #f3f0eb);
+  height: var(--size-control-md, 2.5rem);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-sunken, #f3f0eb);
 }
 
 .dre-federated__skeleton-row {
-    height: 4.5rem;
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--surface-sunken, #f3f0eb);
-    animation: dre-search-pulse 1.6s ease-in-out infinite;
+  height: 4.5rem;
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-sunken, #f3f0eb);
+  animation: dre-search-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dre-federated__skeleton-row {
-        animation: none;
-    }
+  .dre-federated__skeleton-row {
+    animation: none;
+  }
 }

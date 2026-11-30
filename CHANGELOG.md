@@ -8,6 +8,7 @@ All notable changes to DRE Search are documented here. The project follows
 ### Changed
 
 - Svelte 5.59. Its new custom renderer API adds about 4 KB gzipped to the shared runtime chunk loaded on every page; the bundle budget for that chunk is raised to match. The Svelte files are reformatted for prettier-plugin-svelte 4.2.
+- Component spacing that matched the spacing scale (0.25, 0.5, 1, 1.25 and 3 rem) now reads the theme's `--space-*` tokens, with the same values as fallbacks; nothing moves on screen. The few sub-scale optical nudges (0.1–0.375 rem) stay literal. The server-rendered shell stylesheet, `asset/css/dre-search.css`, is formatted and checked by Prettier like the client's styles (#58).
 
 ## [1.37.1] - 2026-11-20
 

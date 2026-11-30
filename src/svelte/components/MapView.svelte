@@ -301,8 +301,8 @@
   .dre-map__note {
     position: absolute;
     z-index: 1;
-    inset-inline: 1rem;
-    bottom: 1rem;
+    inset-inline: var(--space-4, 1rem);
+    bottom: var(--space-4, 1rem);
     margin: 0;
     padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
     border-radius: 0.375rem;
@@ -338,7 +338,7 @@
   }
   .dre-map__places ul {
     margin: 0;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: var(--space-5, 1.25rem);
     columns: 2 18rem;
   }
   .dre-map__places li span {

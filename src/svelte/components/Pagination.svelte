@@ -136,6 +136,6 @@
   }
   .dre-pager__gap {
     color: var(--muted, #716a66);
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-1, 0.25rem);
   }
 </style>

@@ -368,9 +368,9 @@
     position: absolute;
     z-index: var(--z-dropdown, 100);
     inset-inline: 0;
-    top: calc(100% + 0.25rem);
+    top: calc(100% + var(--space-1, 0.25rem));
     margin: 0;
-    padding: 0.25rem;
+    padding: var(--space-1, 0.25rem);
     list-style: none;
     background: var(--surface, #fdfcf9);
     border: 1px solid var(--border, #dbd7d1);
@@ -422,7 +422,7 @@
     display: block;
     width: 100%;
     margin: 0;
-    padding: 0.5rem;
+    padding: var(--space-2, 0.5rem);
     border: 0;
     border-radius: var(--radius-sm, 0.375rem);
     background: transparent;

@@ -437,7 +437,7 @@
     width: 100%;
     height: var(--size-control-lg, 2.75rem);
     margin: 0;
-    padding-inline: 1rem 3rem;
+    padding-inline: var(--space-4, 1rem) var(--space-12, 3rem);
     border: 1px solid var(--field-border, #8b857f);
     border-radius: var(--radius-md, 0.5rem);
     background: var(--surface, #fdfcf9);
@@ -593,15 +593,15 @@
   .dre-fed__mixed {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4, 1rem);
     list-style: none;
-    margin: 1rem 0 0;
+    margin: var(--space-4, 1rem) 0 0;
     padding: 0;
   }
   .dre-fed__empty,
   .dre-fed__notice,
   .dre-fed__error {
-    padding: 1rem;
+    padding: var(--space-4, 1rem);
     border: 1px solid var(--border-light, #eae8e3);
     border-radius: 0.75rem;
     background: var(--surface, #fdfcf9);

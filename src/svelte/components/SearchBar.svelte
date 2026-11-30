@@ -452,7 +452,7 @@
     width: var(--dre-search-bar-suggest-width, min(26rem, 92vw));
     max-width: var(--dre-search-bar-suggest-max-width, none);
     margin: 0;
-    padding: 0.25rem;
+    padding: var(--space-1, 0.25rem);
     background: var(--surface, #fdfcf9);
     border: 1px solid var(--border, #dbd7d1);
     border-radius: var(--radius-md, 0.5rem);

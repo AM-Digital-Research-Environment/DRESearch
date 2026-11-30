@@ -34,7 +34,7 @@
     grid-template-columns: 7rem 1fr;
     gap: var(--space-4, 1rem);
     min-height: 8.5rem;
-    padding: 1rem;
+    padding: var(--space-4, 1rem);
     border: 1px solid var(--border-light, #eae8e3);
     border-radius: var(--radius-lg, 0.75rem);
   }
