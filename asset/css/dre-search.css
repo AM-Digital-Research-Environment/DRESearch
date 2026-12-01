@@ -193,23 +193,28 @@
 .dre-search-block__skeleton-row {
   height: 4.5rem;
   border-radius: var(--radius-md, 0.5rem);
-  background: var(--surface-sunken, #f3f0eb);
-  animation: dre-search-pulse 1.6s ease-in-out infinite;
+  /* The contract's skeleton shimmer, as the client's ResultSkeleton: the
+     highlight is --surface, not white, so it does not glare in dark mode. */
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken, #f3f0eb) 25%,
+    var(--surface, #fdfcf9) 50%,
+    var(--surface-sunken, #f3f0eb) 75%
+  );
+  background-size: 200% 100%;
+  animation: dre-search-shimmer 1.6s ease-in-out infinite;
 }
 
-@keyframes dre-search-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
+@keyframes dre-search-shimmer {
+  to {
+    background-position: -200% 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dre-search-block__skeleton-row {
     animation: none;
+    background: var(--surface-sunken, #f3f0eb);
   }
 }
 
@@ -223,9 +228,10 @@
      * fixed width in the utilities cluster; the mobile toggle is intrinsic). */
 }
 
+/* The mounted input's height and pill shape, so nothing jumps on mount. */
 .dre-search-bar__skeleton {
-  height: var(--size-control-md, 2.5rem);
-  border-radius: var(--radius-md, 0.5rem);
+  height: var(--size-control-lg, 2.75rem);
+  border-radius: var(--dre-search-bar-radius, var(--radius-full, 9999px));
   background: var(--surface-sunken, #f3f0eb);
 }
 
@@ -267,13 +273,22 @@
 .dre-federated__skeleton-row {
   height: 4.5rem;
   border-radius: var(--radius-md, 0.5rem);
-  background: var(--surface-sunken, #f3f0eb);
-  animation: dre-search-pulse 1.6s ease-in-out infinite;
+  /* The contract's skeleton shimmer, as the client's ResultSkeleton: the
+     highlight is --surface, not white, so it does not glare in dark mode. */
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken, #f3f0eb) 25%,
+    var(--surface, #fdfcf9) 50%,
+    var(--surface-sunken, #f3f0eb) 75%
+  );
+  background-size: 200% 100%;
+  animation: dre-search-shimmer 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dre-federated__skeleton-row {
     animation: none;
+    background: var(--surface-sunken, #f3f0eb);
   }
 }
 

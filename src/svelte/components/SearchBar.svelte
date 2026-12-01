@@ -341,7 +341,7 @@
     border-radius: var(--radius-full, 9999px);
   }
   .dre-search-bar__toggle:hover {
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in oklab, currentColor 12%, transparent);
     color: var(--ink-strong, #261d15);
   }
   .dre-search-bar__toggle:focus-visible {
@@ -435,7 +435,7 @@
     appearance: none;
   }
   .dre-search-bar__clear:hover {
-    background: color-mix(in srgb, currentColor 16%, transparent);
+    background: color-mix(in oklab, currentColor 16%, transparent);
     color: var(--ink, #3c342d);
   }
   .dre-search-bar__clear:focus-visible {
@@ -476,7 +476,7 @@
     font-weight: 700;
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
   }
   .dre-search-bar__option {
     display: flex;
@@ -505,7 +505,7 @@
   }
   .dre-search-bar__option-meta {
     font-size: var(--text-xs, 0.8125rem);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
   }
   /* Pinned at the top of the dropdown so it's always reachable without scrolling
      past the grouped suggestions. */
@@ -514,7 +514,7 @@
     margin-bottom: var(--space-1, 0.25rem);
     padding: var(--space-sm, 0.5rem);
     border-bottom: 1px solid var(--border-light, #eae8e3);
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     font-size: var(--text-sm, 0.9375rem);
     font-weight: 600;
     text-decoration: none;

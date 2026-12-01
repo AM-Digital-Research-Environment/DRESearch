@@ -239,7 +239,7 @@
     text-align: start;
   }
   .dre-yr__heading:hover {
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-yr__label {
     flex: 1;
@@ -258,7 +258,7 @@
     font-variant-numeric: tabular-nums;
   }
   .dre-yr__chevron {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
   }
 
@@ -269,7 +269,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-variant-numeric: tabular-nums;
     margin-bottom: var(--space-xs, 0.25rem);

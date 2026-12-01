@@ -181,7 +181,7 @@
   /* The head is the podcast card's: the number in the accent, then the date. */
   .dre-ccard__head {
     justify-content: normal;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-wide, 0.04em);
@@ -189,7 +189,7 @@
   }
   .dre-ccard__number {
     text-transform: uppercase;
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-ccard__number + .dre-ccard__date::before {
     content: '· ';

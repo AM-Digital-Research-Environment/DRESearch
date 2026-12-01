@@ -172,13 +172,13 @@
     /* Plain text link — reset the native button chrome. */
     background: none;
     border: none;
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     cursor: pointer;
     font-size: var(--text-xs, 0.8125rem);
     padding: 0;
   }
   .dre-facets__clear-all:hover {
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     text-decoration: underline;
   }
   .dre-facets__clear-all:focus-visible {
@@ -205,9 +205,9 @@
     margin-block: var(--space-md, 1rem) 0;
     min-height: var(--size-control-md, 2.5rem);
     padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    /* A control's border, not a separator's (DESIGN-INTEGRATION.md, Form
-       controls): --border is too faint to mark the button's edge. */
-    border: 1px solid var(--border-strong, #bfbab3);
+    /* A control's border, not a separator's (DESIGN.md, Neutral): the
+       border families are hairlines; --field-border clears 3:1. */
+    border: 1px solid var(--field-border, #8b857f);
     border-radius: var(--radius-md, 0.5rem);
     background: var(--surface, #fdfcf9);
     color: var(--ink, #3c342d);
@@ -219,7 +219,7 @@
   .dre-facets__fulltext:hover,
   .dre-facets__fulltext-active {
     border-color: var(--primary, #007a50);
-    background: color-mix(in srgb, var(--primary, #007a50) 12%, var(--surface, #fdfcf9));
+    background: var(--primary-muted, #e4f0e6);
   }
   .dre-facets__fulltext:focus-visible {
     outline: 2px solid var(--focus-color, #007a50);

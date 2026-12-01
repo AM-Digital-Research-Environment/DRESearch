@@ -106,9 +106,9 @@
     box-sizing: border-box;
     min-height: 1.5rem;
     padding: 0 var(--space-3, 0.75rem);
-    border: 1px solid color-mix(in srgb, var(--primary, #007a50) 40%, var(--border, #dbd7d1));
+    border: 1px solid color-mix(in oklab, var(--primary, #007a50) 40%, var(--border, #dbd7d1));
     border-radius: var(--radius-full, 9999px);
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     font-weight: 700;
     letter-spacing: var(--tracking-wide, 0.04em);
     white-space: nowrap;

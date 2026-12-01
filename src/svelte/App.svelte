@@ -858,6 +858,7 @@
     background: var(--primary, #007a50);
     color: var(--primary-contrast, #fcfcf9);
     font-size: var(--text-xs, 0.8125rem);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
   }
 
@@ -913,7 +914,7 @@
     outline-offset: 2px;
   }
   .dre-search__stale {
-    transition: opacity 0.15s ease;
+    transition: opacity var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
   }
   .dre-search__stale--loading {
     opacity: 0.55;
@@ -941,8 +942,8 @@
     gap: var(--space-sm, 0.5rem);
   }
   .dre-search__error {
-    background: color-mix(in srgb, var(--error, #cc272e) 12%, var(--surface, #fdfcf9));
-    border: 1px solid color-mix(in srgb, var(--error, #cc272e) 35%, transparent);
+    background: var(--error-bg, #ffe8e4);
+    border: 1px solid color-mix(in oklab, var(--error, #cc272e) 35%, transparent);
     color: var(--ink-strong, #261d15);
   }
   .dre-search__notice {

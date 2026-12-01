@@ -108,7 +108,7 @@
     align-items: center;
     min-height: 1.5rem;
     padding: 0 var(--space-2, 0.5rem);
-    background: color-mix(in srgb, var(--primary, #007a50) 14%, var(--surface, #fdfcf9));
+    background: var(--primary-muted, #e4f0e6);
     color: var(--ink-strong, #261d15);
     border: none;
     border-radius: var(--radius-full, 9999px);
@@ -122,10 +122,10 @@
     transition: background var(--transition-fast, 150ms cubic-bezier(0.25, 1, 0.5, 1));
   }
   .dre-scard :global(.dre-scard__phase:hover) {
-    background: color-mix(in srgb, var(--primary, #007a50) 28%, var(--surface, #fdfcf9));
+    background: color-mix(in oklab, var(--primary, #007a50) 18%, var(--primary-muted, #e4f0e6));
   }
   .dre-scard :global(.dre-scard__phase[aria-pressed='true']) {
-    background: color-mix(in srgb, var(--primary, #007a50) 24%, var(--surface, #fdfcf9));
+    background: color-mix(in oklab, var(--primary, #007a50) 14%, var(--primary-muted, #e4f0e6));
     box-shadow: inset 0 0 0 2px var(--primary, #007a50);
   }
   /* Forced colours drop the fill and the shadow that mark the pressed state
@@ -141,7 +141,7 @@
     outline-offset: 2px;
   }
   .dre-scard__count {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-wide, 0.04em);
@@ -153,7 +153,7 @@
     font-size: var(--text-xs, 0.8125rem);
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     margin-inline-end: var(--space-1, 0.25rem);
   }
   /* The leader names are FilterLink spans — see that component for the styling. */

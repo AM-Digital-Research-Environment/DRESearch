@@ -29,7 +29,7 @@
     gap: var(--space-1, 0.25rem);
     max-width: 100%;
     padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
-    border: 1px solid color-mix(in srgb, var(--primary, #007a50) 40%, var(--border, #dbd7d1));
+    border: 1px solid color-mix(in oklab, var(--primary, #007a50) 40%, var(--border, #dbd7d1));
     border-radius: var(--radius-full, 9999px);
     background: var(--surface, #fdfcf9);
     color: var(--ink, #3c342d);

@@ -42,14 +42,16 @@
     border: 1px solid var(--border, #dbd7d1);
     border-radius: var(--radius-full, 9999px);
     background: var(--surface-sunken, #f3f0eb);
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     font: inherit;
     font-size: var(--text-xs, 0.8125rem);
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
+  /* It opens the corpus's tab: show that it reacts, as the card chips do. */
   .dre-mixed__source:hover {
-    background: var(--surface-sunken, #f3f0eb);
+    border-color: var(--primary, #007a50);
+    background: var(--primary-muted, #e4f0e6);
   }
   .dre-mixed__source:focus-visible {
     outline: 2px solid var(--focus-color, #007a50);

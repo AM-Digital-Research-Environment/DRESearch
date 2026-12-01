@@ -67,7 +67,7 @@
     color: var(--ink-light, #5f5650);
   }
   .dre-match__label {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-weight: 700;
     font-size: var(--text-xs, 0.8125rem);
     letter-spacing: var(--tracking-wide, 0.04em);

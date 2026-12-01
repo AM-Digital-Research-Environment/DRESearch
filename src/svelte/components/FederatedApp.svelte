@@ -551,7 +551,7 @@
   }
   .dre-fed__tabs button:hover {
     border-color: var(--primary, #007a50);
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-fed__tabs button.active,
   .dre-fed__tabs button.active:hover {
@@ -575,7 +575,7 @@
     padding: 0 var(--space-1, 0.25rem);
     border-radius: var(--radius-full, 9999px);
     background: var(--surface-sunken, #f3f0eb);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     line-height: var(--leading-snug, 1.25);
     font-variant-numeric: tabular-nums;
@@ -587,7 +587,7 @@
      (6.5:1 dark / 5.2:1 light) and the ring still reads as a chip. */
   .dre-fed__tabs button.active small {
     background: none;
-    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border: 1px solid color-mix(in oklab, currentColor 45%, transparent);
     color: inherit;
   }
   .dre-fed__panel {
@@ -612,6 +612,7 @@
   }
   .dre-fed__all-summary strong {
     color: var(--ink, #3c342d);
+    font-variant-numeric: tabular-nums;
   }
   .dre-fed__mixed {
     display: flex;
@@ -626,7 +627,7 @@
   .dre-fed__error {
     padding: var(--space-4, 1rem);
     border: 1px solid var(--border-light, #eae8e3);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg, 0.75rem);
     background: var(--surface, #fdfcf9);
   }
   .dre-fed__error {

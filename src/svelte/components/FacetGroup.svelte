@@ -188,7 +188,7 @@
     outline-offset: 2px;
   }
   .dre-facet__heading:hover {
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-facet__label {
     flex: 1;
@@ -206,9 +206,10 @@
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-normal, 0);
+    font-variant-numeric: tabular-nums;
   }
   .dre-facet__chevron {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
   }
 
@@ -304,7 +305,7 @@
     white-space: nowrap;
   }
   .dre-facet__count {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-variant-numeric: tabular-nums;
   }

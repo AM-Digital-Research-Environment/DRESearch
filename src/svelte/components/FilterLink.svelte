@@ -65,13 +65,13 @@
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 2px;
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
     /* A single overlong token (a run-on publisher string) breaks rather than
        pushing the card's text past its edge. */
     overflow-wrap: break-word;
   }
   .dre-filter-link:hover {
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
     text-decoration-color: currentColor;
   }
   /* Pressed: the value is an active filter. A full-strength, thicker underline

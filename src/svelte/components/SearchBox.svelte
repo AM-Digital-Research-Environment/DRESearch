@@ -356,7 +356,7 @@
   }
   .dre-search-box__clear:hover {
     /* Faint neutral wash + a readable label — never the theme's green-on-green. */
-    background: color-mix(in srgb, currentColor 16%, transparent);
+    background: color-mix(in oklab, currentColor 16%, transparent);
     color: var(--ink, #3c342d);
   }
   .dre-search-box__clear:focus-visible {
@@ -410,7 +410,7 @@
   }
   .dre-search-box__suggestion-meta {
     font-size: var(--text-xs, 0.8125rem);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
   }
   .dre-search-box__group {
     margin: 0;
@@ -419,7 +419,7 @@
   }
   .dre-search-box__recent-label {
     padding: var(--space-2, 0.5rem) var(--space-2, 0.5rem) var(--space-1, 0.25rem);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 700;
     text-transform: uppercase;

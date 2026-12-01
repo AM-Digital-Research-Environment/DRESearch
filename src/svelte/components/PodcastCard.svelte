@@ -176,7 +176,7 @@
   /* The shell, thumbnail, title, chips, bylines and footer are styles/card.css. */
   .dre-pcard__head {
     justify-content: normal;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-wide, 0.04em);
@@ -184,14 +184,14 @@
   }
   .dre-pcard__episode {
     text-transform: uppercase;
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
-  .dre-pcard__date::before {
+  /* A separator only between an episode number and the date: keyed on
+     the number, as the chronicle card does, not on the thumbnail (an
+     episode with a thumbnail and no number began with a stray "·"). */
+  .dre-pcard__episode + .dre-pcard__date::before {
     content: '· ';
     color: var(--muted, #716a66);
-  }
-  .dre-shell--no-thumb .dre-pcard__date:first-child::before {
-    content: '';
   }
   /* The language is a FilterLink span — see that component for the styling. */
 </style>

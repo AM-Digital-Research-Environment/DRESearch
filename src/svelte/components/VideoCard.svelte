@@ -145,7 +145,7 @@
   /* The shell, poster, title, chips, bylines and footer are styles/card.css. */
   .dre-vcard__head {
     justify-content: normal;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-wide, 0.04em);

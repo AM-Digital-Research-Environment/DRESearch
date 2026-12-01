@@ -342,7 +342,7 @@
     bottom: var(--space-4, 1rem);
     margin: 0;
     padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm, 0.375rem);
     background: var(--surface, #fdfcf9);
     box-shadow: var(
       --shadow-md,
@@ -365,13 +365,14 @@
     margin: 0;
     color: var(--muted, #716a66);
     font-size: var(--text-sm, 0.9375rem);
+    font-variant-numeric: tabular-nums;
   }
   .dre-map__places summary {
     cursor: pointer;
     min-height: var(--size-control-lg, 2.75rem);
     display: flex;
     align-items: center;
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-map__places summary:focus-visible {
     outline: 2px solid var(--focus-color, #007a50);

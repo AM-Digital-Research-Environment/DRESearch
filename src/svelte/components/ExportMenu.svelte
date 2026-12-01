@@ -259,7 +259,7 @@
   }
   .dre-export__item:hover,
   .dre-export__item:focus-visible {
-    background: color-mix(in srgb, var(--primary, #007a50) 8%, var(--surface, #fdfcf9));
+    background: color-mix(in oklab, var(--primary, #007a50) 8%, var(--surface, #fdfcf9));
     color: var(--ink, #3c342d);
   }
   /* Inset: the menu clips its overflow, so an outside offset would be cut. */
@@ -276,7 +276,7 @@
     margin: 0;
     padding: var(--space-xs, 0.25rem) var(--space-md, 1rem) var(--space-sm, 0.5rem);
     font-size: var(--text-xs, 0.8125rem);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     border-top: 1px solid var(--border-light, #eae8e3);
   }
   .dre-export__error {

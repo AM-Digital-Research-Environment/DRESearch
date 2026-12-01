@@ -51,7 +51,7 @@
     color: var(--muted, #716a66);
   }
   .dre-record-link:hover {
-    color: var(--primary, #007a50);
+    color: var(--primary-text, #006440);
   }
   .dre-record-link:focus-visible {
     outline: 2px solid var(--focus-color, #007a50);

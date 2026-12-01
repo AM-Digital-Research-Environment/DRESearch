@@ -54,7 +54,7 @@
     border: 0;
     border-inline-end: 1px solid var(--border, #dbd7d1);
     background: var(--surface, #fdfcf9);
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font: inherit;
     font-size: var(--text-xs, 0.8125rem);
     cursor: pointer;

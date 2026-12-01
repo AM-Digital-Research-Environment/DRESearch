@@ -125,7 +125,7 @@
     align-items: center;
     min-height: 1.5rem;
     padding: 0 var(--space-2, 0.5rem);
-    background: color-mix(in srgb, var(--primary, #007a50) 12%, var(--surface, #fdfcf9));
+    background: var(--primary-muted, #e4f0e6);
     color: var(--ink-strong, #261d15);
     border-radius: var(--radius-full, 9999px);
     font-size: var(--text-xs, 0.8125rem);
@@ -138,7 +138,7 @@
     font-size: var(--text-xs, 0.8125rem);
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     margin-inline-end: var(--space-1, 0.25rem);
   }
   /* The PI names are FilterLink spans — see that component for the styling. */

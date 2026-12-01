@@ -160,7 +160,7 @@
 
     {#if languages.length > 0}
       <p class="dre-shell__line dre-bcard__languages">
-        <span>{t('language_label')}</span>
+        <span class="dre-shell__label">{t('language_label')}</span>
         {#each languages as language, i (language + '|' + i)}{i > 0 ? ' · ' : ''}<FilterLink
             field="language_ss"
             value={language}
@@ -221,7 +221,7 @@
 <style>
   /* The shell, title, bylines, snippet and chips are styles/card.css. */
   .dre-bcard__year {
-    color: var(--muted, #716a66);
+    color: var(--ink-light, #5f5650);
     font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     letter-spacing: var(--tracking-wide, 0.04em);
