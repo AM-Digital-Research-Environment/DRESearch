@@ -45,7 +45,7 @@
     /* WCAG 2.2 target size (AA): at least 24×24 CSS px. */
     min-width: 1.5rem;
     min-height: 1.5rem;
-    margin-inline-start: 0.1rem;
+    margin-inline-start: 2px;
     vertical-align: middle;
     border-radius: var(--radius-sm, 0.375rem);
     color: var(--muted, #716a66);

@@ -7,6 +7,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 **Upgrade:** rebuild Cluster Chronicles (`research_chronicles`). Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No schema change, no new table.
 
+### Changed
+
+- The last off-scale lengths move onto the theme's scale, which the design-token lint now checks on every logical longhand (`margin-inline-end` and the like): the gap after a card's small-caps label ("Matched in", "PI", "Leaders") is `--space-1` everywhere (it was 0.15–0.35 rem), the sort menu's chevron sits `--space-3` from the edge (0.7 rem), the record-link icon's nudge is 2 px (0.1 rem), and the year slider's track is 0.25 rem (4 px). Each moves by at most two pixels.
+
 ### Security
 
 - A search request scoped to a page block (`block_id`) is refused unless the caller can see the block's page: a visitor only on a public page of a public site, an editor wherever Omeka lets them read the page. Before, any visitor could name the id of a block on a draft or private page and search under its locked filter, and the answers told which block ids existed. A block whose saved filter is unusable now gets the same answer as an absent one.

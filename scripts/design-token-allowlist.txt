@@ -5,15 +5,5 @@
 # only ever be REMOVED. Regenerate with --update-allowlist after a pass,
 # and check the diff — a new line means new drift got in.
 
-# pxGeometry — 8 file(s)
-pxGeometry  src/svelte/components/ExportMenu.svelte
-pxGeometry  src/svelte/components/MapView.svelte
-pxGeometry  src/svelte/components/SearchBar.svelte
-pxGeometry  src/svelte/components/SearchBox.svelte
-pxGeometry  src/svelte/components/ViewToggle.svelte
-pxGeometry  src/svelte/components/YearRangeFacet.svelte
+# pxGeometry — 1 file(s)
 pxGeometry  src/svelte/lib/tokenBridge.ts
-pxGeometry  src/svelte/styles/card.css
-
-# spacing — 1 file(s)
-spacing  src/svelte/components/YearRangeFacet.svelte

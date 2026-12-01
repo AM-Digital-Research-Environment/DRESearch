@@ -153,7 +153,7 @@
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
     color: var(--muted, #716a66);
-    margin-inline-end: 0.3rem;
+    margin-inline-end: var(--space-1, 0.25rem);
   }
   /* The leader names are FilterLink spans — see that component for the styling. */
 </style>

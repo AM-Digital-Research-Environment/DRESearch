@@ -279,7 +279,7 @@
   .dre-yr__fill {
     position: absolute;
     top: 50%;
-    height: 4px;
+    height: 0.25rem;
     transform: translateY(-50%);
     border-radius: var(--radius-full, 9999px);
   }
@@ -340,7 +340,9 @@
     background: var(--surface, #fdfcf9);
     border: 2px solid var(--primary, #007a50);
     cursor: pointer;
-    margin-top: -0.375rem;
+    /* WebKit sits the thumb's top on the track: centre the 1rem thumb on
+       the 0.25rem track. */
+    margin-top: calc((0.25rem - 1rem) / 2);
   }
   .dre-yr__input::-moz-range-thumb {
     pointer-events: auto;

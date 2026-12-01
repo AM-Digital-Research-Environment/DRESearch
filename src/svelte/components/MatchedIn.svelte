@@ -72,7 +72,7 @@
     font-size: var(--text-xs, 0.8125rem);
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
-    margin-inline-end: 0.35rem;
+    margin-inline-end: var(--space-1, 0.25rem);
   }
   .dre-match__field {
     color: var(--muted, #716a66);

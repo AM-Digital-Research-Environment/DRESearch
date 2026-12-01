@@ -58,7 +58,7 @@
   .dre-sort::after {
     content: '';
     position: absolute;
-    inset-inline-end: 0.7rem;
+    inset-inline-end: var(--space-3, 0.75rem);
     top: 50%;
     width: 0.7rem;
     height: 0.7rem;

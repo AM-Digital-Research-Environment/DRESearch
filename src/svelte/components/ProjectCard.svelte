@@ -139,7 +139,7 @@
     letter-spacing: var(--tracking-wide, 0.04em);
     text-transform: uppercase;
     color: var(--muted, #716a66);
-    margin-inline-end: 0.15rem;
+    margin-inline-end: var(--space-1, 0.25rem);
   }
   /* The PI names are FilterLink spans — see that component for the styling. */
   .dre-pcard__snippet {
