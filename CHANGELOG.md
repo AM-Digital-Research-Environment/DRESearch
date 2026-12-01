@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-12-01
+
 ### Changed
 
 - **Active filters show once.** Each active filter appeared twice, as a chip under the Filters heading and again beside the result count. Only the chips beside the count remain; the Filters panel keeps its "Clear all filters" link.
