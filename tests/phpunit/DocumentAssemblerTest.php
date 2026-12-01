@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DRESearch\Test;
 
+use DRESearch\Indexer\ChronicleMapper;
 use DRESearch\Indexer\DocumentAssembler;
 use DRESearch\Indexer\OmekaSourceRepository;
 use DRESearch\Indexer\ProjectMapper;
@@ -101,6 +102,20 @@ final class DocumentAssemblerTest extends TestCase
         self::assertSame(['Contributor'], $docs[1]['roles_ss']);
         self::assertSame(1, $docs[1]['item_count']);
         self::assertArrayNotHasKey('same_as_ss', $docs[1]);
+    }
+
+    public function testAProfileTypedByClassHandsTheClassToItsMapper(): void
+    {
+        $profile = $this->configProfile('research_chronicles');
+        $this->item(80, 'An essay', 34, [50105]);
+        $this->classify(80, 'fabio:Essay');
+        $this->item(81, 'An unclassed work', 34, [50105]);
+        $source = new OmekaSourceRepository($this->db, $profile);
+
+        $docs = (new DocumentAssembler($source, new ChronicleMapper($profile), $profile))->documents($source->rows([80, 81]));
+
+        self::assertSame('Essay', $docs[0]['type_s'] ?? null, 'The class read by the source reaches the mapper.');
+        self::assertArrayNotHasKey('type_s', $docs[1]);
     }
 
     public function testItemLinkCountsTheResearchItemsOfAProject(): void

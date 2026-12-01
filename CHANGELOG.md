@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild Cluster Chronicles (`research_chronicles`). No schema change, no new table.
+
+### Fixed
+
+- Cluster Chronicles records are indexed with their type again. The indexer read each record's class (Essay, Poem, Image, Event, Video) but did not hand it to the mapper, so every record lacked `type_s`: the Type facet, the type chip on cards and the type line in autocomplete were empty. Rebuild the corpus to fill them.
+
 ## [1.37.2] - 2026-11-30
 
 ### Changed

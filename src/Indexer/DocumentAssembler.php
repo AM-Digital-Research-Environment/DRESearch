@@ -37,6 +37,12 @@ final class DocumentAssembler
         foreach ($rows as $row) {
             $id = (int) $row['id'];
             $item = ['id' => $id, 'title' => (string) ($row['title'] ?? ''), 'is_public' => true];
+            // The source reads a record's class only for a profile that types
+            // its records by class (`class_types`); the mapper needs it handed
+            // on, or every such record is indexed without its type.
+            if (isset($row['resource_class']) && is_string($row['resource_class'])) {
+                $item['resource_class'] = $row['resource_class'];
+            }
             if ($itemLink !== null) {
                 $item['item_count'] = $counts[$id] ?? 0;
             }
