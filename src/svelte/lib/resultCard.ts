@@ -81,6 +81,21 @@ export interface LinkedPerson {
 }
 
 /**
+ * A video's playlists with their item ids. An index built since 1.38.0 holds
+ * lists (playlist_s, playlist_ids); one built before holds one playlist
+ * (playlist_s as a string, playlist_id), and still renders until rebuilt.
+ */
+export function videoPlaylists(doc: Doc): { name: string; id: string | undefined }[] {
+  if (Array.isArray(doc.playlist_s)) {
+    return doc.playlist_s
+      .map((name, i) => ({ name, id: doc.playlist_ids?.[i] || undefined }))
+      .filter((p) => p.name.trim() !== '');
+  }
+  const name = (doc.playlist_s ?? '').trim();
+  return name === '' ? [] : [{ name, id: doc.playlist_id }];
+}
+
+/**
  * Pair a list of names with its parallel id list ("" where the name is an
  * unlinked literal), as the podcast hosts and the video speakers are indexed.
  */

@@ -29,7 +29,7 @@ use DRESearch\Settings\SearchProfile;
  * the stable Typesense field names (playlist_s, speaker_ss, …) are the interface.
  * Video-specific shapes:
  *   - abstract   : dcterms:abstract.
- *   - playlist_s : dcterms:isPartOf (single — one video → one playlist); playlist_id
+ *   - playlist_s : dcterms:isPartOf (a list: a video can be in several playlists); playlist_ids
  *                  carries the linked item id so the card links the playlist chip.
  *   - speaker_ss : marcrel:spk, with parallel speaker_ids (the card links each one).
  *   - date_s     : the dcterms:date value shown verbatim; `year` is the 4-digit run
@@ -45,9 +45,9 @@ final class VideoMapper extends MediaMapper
         $bag = new ValueBag($values);
         $doc = $this->skeleton($item, $bag, 'dcterms:abstract');
 
-        // Configured facets (playlist_s, language_ss). speaker_ss is a facet too
-        // but carries parallel person ids, so it is built below.
-        $this->addFacetLabels($doc, $bag, ['speaker_ss']);
+        // Configured facets (language_ss). speaker_ss and playlist_s are facets
+        // too but carry parallel item ids, so they are built below.
+        $this->addFacetLabels($doc, $bag, ['speaker_ss', 'playlist_s']);
 
         // Speakers with their person ids (speaker_ss[i] ↔ speaker_ids[i]); also
         // searchable (query_by).
@@ -55,7 +55,10 @@ final class VideoMapper extends MediaMapper
             $this->addPeople($doc, $bag, $this->profile->property('speaker_ss'), 'speaker_ss', 'speaker_ids');
         }
 
-        $this->addLinkedId($doc, $bag, 'playlist_s', 'playlist_id');
+        // Playlists with their item ids (playlist_s[i] ↔ playlist_ids[i]).
+        if ($this->profile->hasFacet('playlist_s')) {
+            $this->addPeople($doc, $bag, $this->profile->property('playlist_s'), 'playlist_s', 'playlist_ids');
+        }
         $this->addMediaFields($doc, $bag);
         $this->addThumbnail($doc, $thumbnailUrl);
         return $doc;

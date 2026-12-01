@@ -166,7 +166,7 @@ podcasts, whose own media is the audio file).
 
 | Field               | Omeka property     | Notes                                                                                                  |
 | ------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| Playlist (facet)    | `dcterms:isPartOf` | linked playlist title (single-valued); `playlist_id` links the chip                                    |
+| Playlist (facet)    | `dcterms:isPartOf` | linked playlist titles (a list, `playlist_s`); `playlist_ids` link each chip                           |
 | Speaker (facet)     | `marcrel:spk`      | linked person titles, also searched (`query_by`); `speaker_ids` link the card to each person           |
 | Language (facet)    | `dcterms:language` | linked language title                                                                                  |
 | Date (card)         | `dcterms:date`     | `date_s` shown verbatim                                                                                |

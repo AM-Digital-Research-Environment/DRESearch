@@ -35,18 +35,18 @@ final class VideoMapperTest extends TestCase
             'is_public' => true,
             'title' => 'Cinema Africa: opening night',
             'abstract' => 'A screening and a talk.',
-            'playlist_s' => 'Cinema Africa 2024/25',
             'language_ss' => ['English', 'French'],
             'speaker_ss' => ['Doe, Jane', 'Roe, Rick'],
             'speaker_ids' => ['12', ''],
-            'playlist_id' => '700',
+            'playlist_s' => ['Cinema Africa 2024/25', 'Another playlist'],
+            'playlist_ids' => ['700', '701'],
             'url_s' => 'https://www.youtube.com/watch?v=abc',
             'date_s' => '14 November 2024',
             'year' => 2024,
             'transcript' => 'Good evening and welcome.',
             'has_transcript' => true,
             'thumbnail_url' => '/files/medium/poster.jpg',
-        ], $doc, 'One playlist (the first), the speakers with parallel ids, the URI over its label.');
+        ], $doc, 'Every playlist and every speaker with parallel ids, the URI over its label.');
     }
 
     public function testAVideoWithoutTranscriptOrUsableLinks(): void
@@ -67,8 +67,8 @@ final class VideoMapperTest extends TestCase
         self::assertArrayNotHasKey('url_s', $doc, 'Only an http(s) link is a Watch link.');
         self::assertSame('undated', $doc['date_s']);
         self::assertArrayNotHasKey('year', $doc);
-        self::assertSame('Unlinked playlist', $doc['playlist_s']);
-        self::assertArrayNotHasKey('playlist_id', $doc, 'A literal playlist links nowhere.');
+        self::assertSame(['Unlinked playlist'], $doc['playlist_s']);
+        self::assertSame([''], $doc['playlist_ids'], 'A literal playlist links nowhere.');
         self::assertArrayNotHasKey('speaker_ss', $doc);
     }
 }

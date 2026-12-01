@@ -783,23 +783,25 @@ return [
                 'default_sort' => 'newest',
 
                 'facets' => [
-                    // One video → one playlist (single-valued), straight from the
-                    // linked playlist title (e.g. "Cinema Africa 2024/25").
-                    'playlist_s'  => ['property' => 'dcterms:isPartOf', 'label' => 'Playlist', 'array' => false],
+                    // A video's playlists, from the linked playlist titles (e.g.
+                    // "Cinema Africa 2024/25"). A list: some videos are in two
+                    // or three. The name keeps its `_s` so saved blocks, locked
+                    // filters and ?f.playlist_s= links made before still work.
+                    'playlist_s'  => ['property' => 'dcterms:isPartOf', 'label' => 'Playlist', 'array' => true],
                     // Speakers (marcrel:spk). Searchable (query_by) and carrying
                     // parallel *_ids so the card links each person — see VideoMapper.
                     'speaker_ss'  => ['property' => 'marcrel:spk',     'label' => 'Speaker',  'array' => true],
                     'language_ss' => ['property' => 'dcterms:language', 'label' => 'Language', 'array' => true],
                 ],
 
-                // Display / search fields. speaker_ids parallels speaker_ss; playlist_id
-                // links the playlist chip; url_s the external "Watch" link; date_s the
+                // Display / search fields. speaker_ids parallels speaker_ss and
+                // playlist_ids playlist_s, linking each chip; url_s the external "Watch" link; date_s the
                 // display date; has_transcript flags the badge; transcript is the
                 // (already populated) full-text search payload, search_only so it's
                 // never shipped to the card.
                 'display_fields' => [
                     'speaker_ids'    => ['property' => null,           'type' => 'string[]', 'facet' => false, 'index' => false],
-                    'playlist_id'    => ['property' => null,           'type' => 'string',   'facet' => false, 'index' => false],
+                    'playlist_ids'   => ['property' => null,           'type' => 'string[]', 'facet' => false, 'index' => false],
                     'url_s'          => ['property' => 'fabio:hasURL', 'type' => 'string',   'facet' => false, 'index' => false],
                     'date_s'         => ['property' => null,           'type' => 'string',   'facet' => false, 'index' => false],
                     'has_transcript' => ['property' => null,           'type' => 'bool',     'facet' => false, 'index' => false],

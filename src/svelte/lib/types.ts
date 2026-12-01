@@ -195,9 +195,14 @@ export interface Doc {
 
   // YouTube-video fields. language_ss, url_s, date_s, has_transcript, year and the
   // transcript (search_only, never shipped) are shared with the podcast fields above.
-  /** YouTube playlist, e.g. "Cinema Africa 2024/25" (single-valued). */
-  playlist_s?: string;
-  /** Playlist item id, so the card links the playlist chip to its Omeka page. */
+  /**
+   * YouTube playlists, e.g. "Cinema Africa 2024/25": a list since 1.38.0, a
+   * single string in an index built before. Read through videoPlaylists().
+   */
+  playlist_s?: string | string[];
+  /** Playlist item ids, parallel to playlist_s (1.38.0+): each chip links its Omeka page. */
+  playlist_ids?: string[];
+  /** The one playlist's id, in an index built before 1.38.0. */
   playlist_id?: string;
   /** Speakers credited on the video (marcrel:spk). */
   speaker_ss?: string[];

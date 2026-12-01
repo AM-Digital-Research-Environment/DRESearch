@@ -1,7 +1,7 @@
 import type { ActiveFilters, CardKind, Doc } from './types';
 import { filterFieldLabel, t } from './i18n';
 import { safeExternalUrl } from './text';
-import { pagesOf } from './resultCard';
+import { pagesOf, videoPlaylists } from './resultCard';
 
 /**
  * Client-side serializers for the result-export menu: plain text, JSON, RIS
@@ -158,7 +158,7 @@ function editors(d: Doc, kind: CardKind): string[] {
 function container(d: Doc, kind: CardKind): string {
   if (kind === 'publication') return (d.container_ss?.[0] ?? '').trim();
   if (kind === 'podcast') return (d.series_s ?? '').trim();
-  if (kind === 'video') return (d.playlist_s ?? '').trim();
+  if (kind === 'video') return (videoPlaylists(d)[0]?.name ?? '').trim();
   return '';
 }
 

@@ -5,7 +5,7 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
-**Upgrade:** rebuild Research items (`research_items`), Organisations (`research_organisations`), People (`research_people`) and Cluster Chronicles (`research_chronicles`). Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No schema change, no new table.
+**Upgrade:** rebuild Research items (`research_items`), Organisations (`research_organisations`), People (`research_people`), YouTube videos (`research_videos`) and Cluster Chronicles (`research_chronicles`). Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No schema change, no new table.
 
 ### Changed
 
@@ -26,6 +26,7 @@ All notable changes to DRE Search are documented here. The project follows
 
 - Research items are found by, and list, all the people who made them. The people field read only `dcterms:creator`, `dcterms:contributor`, author and editor, but AMIRA records contributors in MARC relator roles: collectors (395 items), musicians (345), interviewees (125), photographers and the rest were missing. Every role a person holds now counts; institutional roles (host institution, sponsor, repository, publisher, owner) do not. Rebuild Research items.
 - An organisation's research-item count and its "Contributor" role count only items that credit it in a role. Any link counted, so an organisation named as an item's subject (Iwalewahaus) or as its current location was counted and labelled a contributor. Rebuild Organisations.
+- A YouTube video in several playlists is listed and filterable under each of them; only the first was indexed (15 of the 142 videos are in more than one). The field keeps its name, `playlist_s`, so saved blocks, locked filters and `f.playlist_s` links work unchanged, and cards read an index built before until it is rebuilt. Rebuild YouTube videos.
 - People who appear only as a podcast host or guest, a video speaker, a Cluster Chronicles contributor, or a research section's principal investigator, spokesperson or member now have that role, and can be found by it. Rebuild People.
 - The Project records block on a project's item page selects records by the project's item id (`project_id_s`) instead of its title. Two projects with the same title showed each other's records; a project whose title Typesense cannot match literally (a backtick, a trailing `*`) showed no block; and a renamed project lost its records until they were reindexed. Each request also saves a database query. It needs a research-items index built by 1.35.0 or later.
 

@@ -3,7 +3,14 @@
   import { cardTitleTag } from '../lib/headings';
   import { formatDate, t } from '../lib/i18n';
   import { markedLookup } from '../lib/highlight';
-  import { cardSnippet, cardTitle, linkedPeople, recordUrl, titleMarkup } from '../lib/resultCard';
+  import {
+    cardSnippet,
+    cardTitle,
+    linkedPeople,
+    recordUrl,
+    titleMarkup,
+    videoPlaylists,
+  } from '../lib/resultCard';
   import { safeExternalUrl } from '../lib/text';
   import FilterLink from './FilterLink.svelte';
   import Highlight from './Highlight.svelte';
@@ -46,7 +53,7 @@
 
   const dateLabel = $derived(formatDate(doc.date_s));
 
-  const playlist = $derived(doc.playlist_s ?? '');
+  const playlists = $derived(videoPlaylists(doc));
 
   const speakers = $derived(linkedPeople(itemUrlBase, doc.speaker_ss, doc.speaker_ids));
   const speakerHl = $derived(markedLookup(doc, 'speaker_ss'));
@@ -77,18 +84,20 @@
       <a href={url}><Highlight value={titleHl ?? title} /></a>
     </svelte:element>
 
-    {#if playlist}
+    {#if playlists.length > 0}
       <ul class="dre-shell__chips">
-        <li>
-          <FilterButton
-            field="playlist_s"
-            value={playlist}
-            class="dre-shell__chip dre-shell__chip--accent"
-          >
-            {playlist}
-          </FilterButton>
-          <RecordLink {itemUrlBase} id={doc.playlist_id} name={playlist} />
-        </li>
+        {#each playlists as playlist (playlist.name)}
+          <li>
+            <FilterButton
+              field="playlist_s"
+              value={playlist.name}
+              class="dre-shell__chip dre-shell__chip--accent"
+            >
+              {playlist.name}
+            </FilterButton>
+            <RecordLink {itemUrlBase} id={playlist.id} name={playlist.name} />
+          </li>
+        {/each}
       </ul>
     {/if}
 

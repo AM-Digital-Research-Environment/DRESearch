@@ -14,6 +14,7 @@ import {
   sectionLeaders,
   titleMarkup,
   yearRange,
+  videoPlaylists,
 } from '../../src/svelte/lib/resultCard';
 import type { Doc } from '../../src/svelte/lib/types';
 
@@ -170,5 +171,30 @@ describe('publication reference', () => {
       }),
     );
     expect(ids.map((id) => id.key)).toEqual(['wikidata']);
+  });
+});
+
+describe('video playlists', () => {
+  it('reads every playlist with its id, and an index built before 1.38.0', () => {
+    expect(
+      videoPlaylists({
+        id: '1',
+        title: 'A video',
+        playlist_s: ['Cinema Africa', 'Lectures'],
+        playlist_ids: ['700', ''],
+      }),
+    ).toEqual([
+      { name: 'Cinema Africa', id: '700' },
+      { name: 'Lectures', id: undefined },
+    ]);
+    expect(
+      videoPlaylists({
+        id: '1',
+        title: 'A video',
+        playlist_s: 'Cinema Africa',
+        playlist_id: '700',
+      }),
+    ).toEqual([{ name: 'Cinema Africa', id: '700' }]);
+    expect(videoPlaylists({ id: '1', title: 'A video' })).toEqual([]);
   });
 });
