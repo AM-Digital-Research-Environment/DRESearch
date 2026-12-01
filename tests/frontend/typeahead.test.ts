@@ -183,9 +183,12 @@ describe('createTypeahead', () => {
     expect(box.open).toBe(true);
     expect(onBlurClose).not.toHaveBeenCalled();
 
+    box.keydown(key('ArrowDown'));
+    expect(box.activeIndex).toBe(0);
     box.blur();
     await vi.advanceTimersByTimeAsync(BLUR_CLOSE_MS);
     expect(box.open).toBe(false);
+    expect(box.activeIndex).toBe(-1); // no option left for the input to point at
     expect(onBlurClose).toHaveBeenCalledOnce();
   });
 

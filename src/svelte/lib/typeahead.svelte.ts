@@ -179,6 +179,8 @@ export function createTypeahead<T>(opts: TypeaheadOptions<T>): Typeahead<T> {
       blurTimer = setTimeout(() => {
         blurTimer = null;
         open = false;
+        // A closed list has no active option for the input to point at.
+        activeIndex = -1;
         opts.onBlurClose?.();
       }, BLUR_CLOSE_MS);
     },

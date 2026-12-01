@@ -6,6 +6,7 @@ import {
   configureI18n,
   formatDate,
   formatNumber,
+  intlLocale,
   matchFieldLabel,
   peopleLabel,
   resultCount,
@@ -22,6 +23,15 @@ describe('locale-aware formatting', () => {
     expect(formatDate('2026-03')).toBe('Mar 2026');
     expect(formatDate('2026')).toBe('2026');
     expect(formatNumber(12345)).toBe('12,345');
+  });
+
+  it('reads a POSIX or unusable page locale without throwing', () => {
+    expect(intlLocale('de_DE')).toBe('de-DE');
+    expect(intlLocale(' fr ')).toBe('fr');
+    expect(intlLocale('')).toBe('en');
+    expect(intlLocale('not a locale!')).toBe('en');
+    configureI18n('de_DE');
+    expect(formatNumber(12345)).toBe('12.345');
   });
 
   it('applies runtime overrides to match-field labels', () => {

@@ -227,7 +227,22 @@ declare global {
   }
 }
 
-let locale = typeof document !== 'undefined' ? document.documentElement.lang || 'en' : 'en';
+/**
+ * A BCP 47 tag Intl accepts. A host page may write a POSIX locale (`de_DE`,
+ * as Omeka stores it) or nothing usable into <html lang>; Intl throws a
+ * RangeError on those, which at module load would stop every block mounting.
+ */
+export function intlLocale(raw: string): string {
+  const tag = raw.trim().replace(/_/g, '-');
+  if (tag === '') return 'en';
+  try {
+    return Intl.getCanonicalLocales(tag)[0] ?? 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+let locale = intlLocale(typeof document !== 'undefined' ? document.documentElement.lang : '');
 let strings: Record<string, string> = {
   ...ENGLISH_STRINGS,
   ...(typeof window !== 'undefined' ? window.dreSearchTranslations : {}),
@@ -236,7 +251,7 @@ let numberFormatter = new Intl.NumberFormat(locale);
 let pluralRules = new Intl.PluralRules(locale);
 
 export function configureI18n(nextLocale: string, overrides: Record<string, string> = {}): void {
-  locale = nextLocale.trim() || 'en';
+  locale = intlLocale(nextLocale);
   strings = { ...ENGLISH_STRINGS, ...overrides };
   numberFormatter = new Intl.NumberFormat(locale);
   pluralRules = new Intl.PluralRules(locale);

@@ -22,7 +22,8 @@ describe('SearchBox', () => {
       onQueryChange: vi.fn(),
     });
     const input = document.querySelector('input[role="combobox"]');
-    expect(input).toHaveAttribute('aria-controls', 'dre-suggest-block-42');
+    // Named only while the listbox is in the DOM: a closed box points nowhere.
+    expect(input).not.toHaveAttribute('aria-controls');
     const result = await axe.run(document.body, { rules: { region: { enabled: false } } });
     expect(result.violations).toEqual([]);
   });
@@ -102,6 +103,7 @@ describe('popular searches in the search box', () => {
       'Islam',
       'ivory coast',
     ]);
+    expect(input).toHaveAttribute('aria-controls', 'dre-suggest-popular');
     const result = await axe.run(document.body, { rules: { region: { enabled: false } } });
     expect(result.violations).toEqual([]);
   });
@@ -122,5 +124,45 @@ describe('popular searches in the search box', () => {
     await fireEvent.focus(input);
     await tick();
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+describe('item suggestions', () => {
+  it('are plain links out of the tab order, so a modified click opens a new tab', async () => {
+    const api = {
+      suggest: vi.fn().mockResolvedValue([{ id: '7', title: 'Market photograph', subtitle: null }]),
+      popular: vi.fn().mockResolvedValue([]),
+    } as unknown as SearchApi;
+    render(SearchBox, {
+      value: '',
+      placeholder: 'Search',
+      api,
+      itemUrlBase: '/s/site/item',
+      instanceId: 'links',
+      onQueryChange: vi.fn(),
+    });
+    const input = screen.getByRole('combobox');
+    await fireEvent.focus(input);
+    await fireEvent.input(input, { target: { value: 'market' } });
+    const option = await screen.findByRole(
+      'option',
+      { name: /Market photograph/ },
+      { timeout: 2000 },
+    );
+    expect(option).toHaveAttribute('href', '/s/site/item/7');
+    expect(option).toHaveAttribute('tabindex', '-1');
+    // Nothing in the box cancels a Ctrl+click: the browser follows it into a
+    // new tab. (The window listener runs last; it records, then stops jsdom
+    // attempting the navigation.)
+    let cancelled: boolean | null = null;
+    const last = (e: Event) => {
+      cancelled = e.defaultPrevented;
+      e.preventDefault();
+    };
+    window.addEventListener('click', last, { once: true });
+    option.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }),
+    );
+    expect(cancelled).toBe(false);
   });
 });

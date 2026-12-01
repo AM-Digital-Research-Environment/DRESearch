@@ -95,8 +95,13 @@
     inputTimer = null;
     inputValue = '';
     commitQuery('');
+    // The clear button goes with the text; keep focus in the box rather
+    // than drop it to the page.
+    inputEl?.focus();
   }
   function keySearch(event: KeyboardEvent): void {
+    // An IME uses Enter to confirm the composed characters; that is not a search.
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key !== 'Enter') return;
     event.preventDefault();
     if (inputTimer !== null) clearTimeout(inputTimer);
@@ -272,8 +277,14 @@
     };
   }
   const activeMeta = $derived(metaFor(activeProfile));
+  /** The results panel takes focus when the control that was focused goes away. */
+  function focusPanel(): void {
+    document.getElementById('dre-fed-panel')?.focus({ preventScroll: true });
+  }
   function retry(): void {
     void results.load(activeProfile, query, activeProfile === ALL ? unionPage : 1);
+    // Try again leaves with the error it sat in.
+    focusPanel();
   }
   // This surface's one persistent status node: it speaks while the shell owns
   // the panel (the merged list, a failure), once that has settled and stayed
@@ -407,6 +418,8 @@
               syncUnionPage(next);
               unionPage = next;
               document.getElementById('dre-fed-panel')?.scrollIntoView({ block: 'start' });
+              // The pager re-renders under a loading skeleton.
+              focusPanel();
             }}
           />{/if}
       {:else if activeMeta && activeResponse}{#key activeProfile + '::' + query}<App

@@ -53,6 +53,12 @@
 
   let open = $state(true);
 
+  // A change still waiting out its debounce when the slider goes (another
+  // tab, a new search) must not fire into a search that has moved on.
+  $effect(() => () => {
+    if (timer !== null) clearTimeout(timer);
+  });
+
   function emit(): void {
     if (timer !== null) {
       clearTimeout(timer);

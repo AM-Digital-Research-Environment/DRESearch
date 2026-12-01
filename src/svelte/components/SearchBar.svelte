@@ -71,6 +71,9 @@
   const seeAll: number = $derived(box.text.trim() !== '' ? 1 : 0);
   const optionCount: number = $derived(flat.length + seeAll);
   // Running index of each group's first suggestion in the option list.
+  // The listbox is in the DOM: only then may the input name it
+  // (aria-controls) or one of its options (aria-activedescendant).
+  const listShown = $derived(box.open && box.items.length > 0);
   const offsets = $derived.by(() => {
     const acc: number[] = [];
     let n = seeAll;
@@ -235,8 +238,8 @@
         aria-label={bootstrap.placeholder || t('search_all_placeholder')}
         aria-autocomplete="list"
         aria-expanded={box.open}
-        aria-controls={suggestId}
-        aria-activedescendant={box.open && box.activeIndex >= 0
+        aria-controls={listShown ? suggestId : undefined}
+        aria-activedescendant={listShown && box.activeIndex >= 0
           ? optionId(box.activeIndex)
           : undefined}
         placeholder={bootstrap.placeholder || t('search_all_placeholder')}
@@ -260,7 +263,7 @@
       {/if}
     </div>
 
-    {#if box.open && box.items.length > 0}
+    {#if listShown}
       <div
         class="dre-search-bar__suggest"
         id={suggestId}
@@ -273,6 +276,7 @@
             class:dre-search-bar__option--active={box.activeIndex === 0}
             id={optionId(0)}
             role="option"
+            tabindex="-1"
             aria-selected={box.activeIndex === 0}
             href={resultsUrl(box.text.trim())}
             onmousedown={(e) => e.preventDefault()}
@@ -292,12 +296,9 @@
                 id={optionId(idx)}
                 href={itemUrl(s.id)}
                 role="option"
+                tabindex="-1"
                 aria-selected={idx === box.activeIndex}
                 onmousedown={(e) => e.preventDefault()}
-                onclick={(e) => {
-                  e.preventDefault();
-                  goItem(s.id);
-                }}
               >
                 <span class="dre-search-bar__option-title">{s.title}</span>
                 {#if s.subtitle}

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/svelte/App.svelte';
 import CiteMenu from '../../src/svelte/components/CiteMenu.svelte';
 import CopyLinkButton from '../../src/svelte/components/CopyLinkButton.svelte';
+import FacetPanel from '../../src/svelte/components/FacetPanel.svelte';
 import FilterChip from '../../src/svelte/components/FilterChip.svelte';
 import MixedResultCard from '../../src/svelte/components/MixedResultCard.svelte';
 import type { Bootstrap, SearchResponse } from '../../src/svelte/lib/types';
@@ -209,6 +210,36 @@ describe('print', () => {
     });
     expect(screen.getByRole('button', { name: 'Research items' }).hasAttribute('data-print')).toBe(
       true,
+    );
+  });
+});
+
+describe('focus after removing a filter chip', () => {
+  it('moves to the chip that takes its place, then to the Filters heading', async () => {
+    let selected: Record<string, string[]> = { type_s: ['Book', 'Map'] };
+    const props = () => ({
+      facets: [],
+      order: ['type_s'],
+      labels: { type_s: 'Type' },
+      selected,
+      activeCount: selected.type_s?.length ?? 0,
+      onToggle: (_field: string, value: string) => {
+        selected = { type_s: (selected.type_s ?? []).filter((v) => v !== value) };
+        void view.rerender(props());
+      },
+      onClearAll: vi.fn(),
+    });
+    const view = render(FacetPanel, props());
+    const chips = () => document.querySelectorAll<HTMLButtonElement>('.dre-facets__chips button');
+
+    chips()[0]!.focus();
+    await fireEvent.click(chips()[0]!);
+    await waitFor(() => expect(document.activeElement).toBe(chips()[0]));
+    expect(document.activeElement?.textContent).toContain('Map');
+
+    await fireEvent.click(chips()[0]!);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Filters' })),
     );
   });
 });

@@ -107,6 +107,9 @@
   const showingStarters: boolean = $derived(
     box.items.length === 0 && box.text.trim() === '' && starters.length > 0,
   );
+  // The listbox is in the DOM: only then may the input name it
+  // (aria-controls) or one of its options (aria-activedescendant).
+  const listShown = $derived(box.open && (box.items.length > 0 || showingStarters));
   const optionCount: number = $derived(showingStarters ? starters.length : box.items.length);
 
   function handleFocus(): void {
@@ -189,8 +192,8 @@
       aria-label={placeholder || t('search_placeholder')}
       aria-autocomplete="list"
       aria-expanded={box.open}
-      aria-controls={listboxId}
-      aria-activedescendant={box.activeIndex >= 0
+      aria-controls={listShown ? listboxId : undefined}
+      aria-activedescendant={listShown && box.activeIndex >= 0
         ? `${listboxId}-option-${box.activeIndex}`
         : undefined}
       {placeholder}
@@ -215,7 +218,7 @@
     {/if}
   </div>
 
-  {#if box.open && (box.items.length > 0 || showingStarters)}
+  {#if listShown}
     <ul
       class="dre-search-box__suggest"
       id={listboxId}
@@ -265,12 +268,9 @@
             class:dre-search-box__suggestion--active={i === box.activeIndex}
             href={itemUrl(s.id)}
             role="option"
+            tabindex="-1"
             aria-selected={i === box.activeIndex}
             onmousedown={(e) => e.preventDefault()}
-            onclick={(e) => {
-              e.preventDefault();
-              go(s);
-            }}
           >
             <span class="dre-search-box__suggestion-title">{s.title}</span>
             {#if s.subtitle}
