@@ -84,6 +84,33 @@ final class ResearchItemMapperTest extends TestCase
         self::assertArrayNotHasKey('origin_ss', $doc, 'A whitespace-only place is no place.');
     }
 
+    /**
+     * AMIRA records a research item's people in MARC relator roles
+     * (photographer, collector, interviewee, musician…), seldom in
+     * dcterms:creator; institutional roles are not people.
+     */
+    public function testEveryPersonRoleIsACreatorAndNoInstitutionalOneIs(): void
+    {
+        $doc = $this->researchItem([
+            'marcrel:pht' => [$this->link(1, 'Photographer, Pat')],
+            'marcrel:ive' => [$this->link(2, 'Interviewee, Ira')],
+            'marcrel:mus' => [$this->literal('Musician, Mo')],
+            'marcrel:his' => [$this->link(3, 'University of Bayreuth')],
+            'marcrel:rps' => [$this->link(4, 'Iwalewahaus')],
+        ]);
+        $creators = $doc['creator_ss'] ?? [];
+        sort($creators);
+        self::assertSame(['Interviewee, Ira', 'Musician, Mo', 'Photographer, Pat'], $creators);
+    }
+
+    /** The indexer reads only the terms the profile lists: each role must be listed. */
+    public function testEveryCreatorRoleIsReadByTheIndexer(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $read = $config['dre_search']['profiles']['research_items']['read_properties'];
+        self::assertSame([], array_values(array_diff(\DRESearch\Indexer\ResearchItemMapper::CREATOR_TERMS, $read)));
+    }
+
     public function testResearchItemKeysItsProjectByIdBesideTheTitle(): void
     {
         $doc = $this->researchItem(

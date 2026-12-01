@@ -523,11 +523,20 @@ return [
                 ],
 
                 // Extra property terms the reindexer must read beyond the facet
-                // properties (display, dates, creator roles).
+                // properties (display, dates, creator roles). The roles are
+                // ResearchItemMapper::CREATOR_TERMS: every MARC relator a person
+                // holds on template 10.
                 'read_properties' => [
                     'dcterms:abstract', 'dcterms:description',
                     'dcterms:issued', 'dcterms:created', 'dcterms:date',
-                    'dcterms:creator', 'dcterms:contributor', 'marcrel:aut', 'marcrel:edt',
+                    'dcterms:creator', 'dcterms:contributor', 'marcrel:aut', 'marcrel:edt', 'marcrel:ctb', 'marcrel:cre',
+                    'marcrel:pht', 'marcrel:col', 'marcrel:ive', 'marcrel:ivr', 'marcrel:pro', 'marcrel:drt',
+                    'marcrel:cmp', 'marcrel:mus', 'marcrel:sng', 'marcrel:trl', 'marcrel:art', 'marcrel:cur',
+                    'marcrel:act', 'marcrel:rcp', 'marcrel:arr', 'marcrel:ard', 'marcrel:asn', 'marcrel:cng',
+                    'marcrel:com', 'marcrel:dtc', 'marcrel:fmd', 'marcrel:fmk', 'marcrel:mod', 'marcrel:nrt',
+                    'marcrel:orm', 'marcrel:oth', 'marcrel:pan', 'marcrel:pat', 'marcrel:prn', 'marcrel:pbd',
+                    'marcrel:rcd', 'marcrel:rpt', 'marcrel:rth', 'marcrel:rtm', 'marcrel:res', 'marcrel:aus',
+                    'marcrel:sec', 'marcrel:sgn', 'marcrel:tld', 'marcrel:trc', 'marcrel:vdg', 'marcrel:voc',
                 ],
 
                 // Private full text approved for public discovery and limited

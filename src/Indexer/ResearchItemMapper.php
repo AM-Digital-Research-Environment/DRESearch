@@ -23,7 +23,25 @@ use DRESearch\Settings\SearchProfile;
 final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
 {
     /** Roles folded into creator_ss for search + byline. */
-    private const CREATOR_TERMS = ['dcterms:creator', 'dcterms:contributor', 'marcrel:aut', 'marcrel:edt'];
+    /**
+     * The people behind a record: AMIRA's research items record contributors
+     * in MARC relator properties (template 10 has 54), not dcterms:creator.
+     * Every role a person holds is here; the institutional ones are not
+     * (his host institution, spn sponsor, rps repository, cph copyright
+     * holder, own owner, fmo former owner, pbl publisher, prv provider).
+     * Each term must also be in research_items' read_properties
+     * (ResearchItemMapperTest checks it).
+     */
+    public const CREATOR_TERMS = [
+        'dcterms:creator', 'dcterms:contributor', 'marcrel:aut', 'marcrel:edt', 'marcrel:ctb', 'marcrel:cre',
+        'marcrel:pht', 'marcrel:col', 'marcrel:ive', 'marcrel:ivr', 'marcrel:pro', 'marcrel:drt',
+        'marcrel:cmp', 'marcrel:mus', 'marcrel:sng', 'marcrel:trl', 'marcrel:art', 'marcrel:cur',
+        'marcrel:act', 'marcrel:rcp', 'marcrel:arr', 'marcrel:ard', 'marcrel:asn', 'marcrel:cng',
+        'marcrel:com', 'marcrel:dtc', 'marcrel:fmd', 'marcrel:fmk', 'marcrel:mod', 'marcrel:nrt',
+        'marcrel:orm', 'marcrel:oth', 'marcrel:pan', 'marcrel:pat', 'marcrel:prn', 'marcrel:pbd',
+        'marcrel:rcd', 'marcrel:rpt', 'marcrel:rth', 'marcrel:rtm', 'marcrel:res', 'marcrel:aus',
+        'marcrel:sec', 'marcrel:sgn', 'marcrel:tld', 'marcrel:trc', 'marcrel:vdg', 'marcrel:voc',
+    ];
 
     /** Date properties tried in order for the "origin date". */
     private const DATE_TERMS = ['dcterms:issued', 'dcterms:created', 'dcterms:date'];
