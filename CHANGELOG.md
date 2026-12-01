@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+
+- Development tooling only: the `glob` override moves from 14.0.4 to 14.0.7, past an advisory on unbounded brace expansion in `ignore` patterns (fixed in 14.0.6). Nothing in the release zip changes.
+
 ## [1.38.1] - 2026-12-01
 
 **Upgrade:** as 1.38.0, which was tagged but not published (its release checks failed); install 1.38.1 instead.
