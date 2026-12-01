@@ -204,7 +204,9 @@ export function publicationMetrics(doc: Doc): string {
   else if (issue) bits.push(`${t('no_short')} ${issue}`);
   const pages = pagesOf(doc);
   if (pages !== null) {
-    bits.push('total' in pages ? `${pages.total} ${t('pp_short')}` : `${t('pp_short')} ${pages.range}`);
+    bits.push(
+      'total' in pages ? `${pages.total} ${t('pp_short')}` : `${t('pp_short')} ${pages.range}`,
+    );
   }
   return bits.join(', ');
 }

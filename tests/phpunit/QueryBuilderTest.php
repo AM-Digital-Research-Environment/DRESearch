@@ -327,4 +327,3 @@ final class QueryBuilderTest extends TestCase
         self::assertStringContainsString('is_public:=true', (string) $params['filter_by']);
     }
 }
-
