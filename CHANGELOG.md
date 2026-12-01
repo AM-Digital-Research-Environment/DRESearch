@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.38.1] - 2026-12-01
+
 **Upgrade:** as 1.38.0, which was tagged but not published (its release checks failed); install 1.38.1 instead.
 
 ### Fixed
