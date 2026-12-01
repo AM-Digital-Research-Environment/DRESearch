@@ -126,6 +126,10 @@ final class TypesenseClientProvider
         } catch (\Throwable) {
             // Nothing to forget.
         }
+        // Resolve again on the next call, so a fallback search in the same
+        // request uses the key minted to replace it, not the rejected one.
+        $this->searchResolved = false;
+        $this->searchClient = null;
     }
 
     /** The client for rebuilds, drains and provisioning jobs. */

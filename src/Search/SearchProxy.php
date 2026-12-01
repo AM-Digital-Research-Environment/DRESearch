@@ -157,7 +157,15 @@ final class SearchProxy
         $result = $refined === []
             ? null
             : $this->searchWithOpenFacets($client, $builder, $params, $req, $refined, $profile, $requestId);
-        $result ??= $this->runSearch($client, $params, $profile, $requestId);
+        if ($result === null && $refined !== []) {
+            // The combined call failed. On a network error the breaker is now
+            // open and client() answers null: a second call would only wait
+            // out another timeout. After a rejected key it is a fresh client.
+            $client = $this->client();
+        }
+        if ($result === null && $client !== null) {
+            $result = $this->runSearch($client, $params, $profile, $requestId);
+        }
         if ($result === null) {
             return $this->unavailable($requestId);
         }
@@ -505,7 +513,11 @@ final class SearchProxy
                             $counts[$countProfile->name()] = (int) $response['results'][$i]['found'];
                         }
                     }
-                    $this->cachePut($cacheKey, $counts, 30);
+                    // A tab that errored would show no count for the next
+                    // half-minute: cache only a full answer.
+                    if (count($counts) === count($profiles)) {
+                        $this->cachePut($cacheKey, $counts, 30);
+                    }
                 } catch (\Throwable $e) {
                     $this->logBackendFailure('federated_count', $e, $profile, $requestId);
                     $counts = [];
@@ -665,12 +677,21 @@ final class SearchProxy
                 $profiles[] = $profile;
             }
         }
+        // The cache epoch is read before the gate, as in firstPage(): a change
+        // recorded between the two moves the epoch past this fill.
+        $baseKey = $this->cacheKey('years:' . serialize($profiles));
         $client = $this->client();
         $profiles = $profiles === [] || $client === null ? [] : $this->readyProfiles($profiles);
         if ($client === null || $profiles === []) {
             return $bounds;
         }
-        $cacheKey = $this->cacheKey('years:' . serialize($profiles));
+        // Records hidden while their change is queued are left out of the
+        // bounds too (a record just made private must not set the slider), so
+        // the hidden ids are part of the key.
+        $cacheKey = $baseKey === null ? null : hash('sha256', $baseKey . ':' . serialize(array_map(
+            fn(SearchProfile $p): array => [$p->name(), $this->state($p)['exclude']],
+            $profiles,
+        )));
         $cached = $this->cacheGet($cacheKey);
         if ($cached !== null) {
             foreach ($profiles as $profile) {
@@ -682,7 +703,7 @@ final class SearchProxy
             return $bounds;
         }
         $searches = array_map(
-            static fn(SearchProfile $p): array => (new QueryBuilder($p))->yearStats() + ['collection' => $p->collection()],
+            fn(SearchProfile $p): array => (new QueryBuilder($p, null, $this->state($p)['exclude']))->yearStats() + ['collection' => $p->collection()],
             $profiles,
         );
         try {

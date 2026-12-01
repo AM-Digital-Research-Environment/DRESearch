@@ -493,9 +493,11 @@ final class QueryBuilder
             'query_by'   => 'title',
             'filter_by'  => $this->buildFilter([]),
             'facet_by'   => implode(',', $this->profile->yearStatFields()),
+            // Only the facet stats are read: no hit is shipped (one would
+            // carry restricted_text and transcripts to PHP for nothing).
             'page'       => 1,
-            'per_page'   => 1,
-            'sort_by'    => $this->profile->sortYearField() . ':asc',
+            'per_page'   => 0,
+            'include_fields' => 'id',
         ];
     }
 

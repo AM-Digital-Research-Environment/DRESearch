@@ -28,6 +28,11 @@ All notable changes to DRE Search are documented here. The project follows
 - The federated results page opens with no query when its `q` parameter is not text (`?q[]=x`), instead of searching for "Array" and logging a PHP warning.
 - A search block's introduction keeps all its text when the pasted HTML has an unmatched closing tag; a stray `</div>` dropped everything after it. Links to `//other.host` or `/\other.host` are no longer kept as site-relative, and HTML comments are dropped.
 - An import reply line from Typesense that cannot be read now fails its own record. It was skipped, which shifted every later reply onto the wrong record: the unread one counted as indexed, and a valid one was treated as rejected.
+- The year slider's range leaves out records hidden while their change is queued, so a record just made private no longer sets it for the next five minutes. Its query ships no document to PHP; it carried a whole record, full text included, only to read the range.
+- A filtered search during a Typesense outage fails once. It tried the filter recount, then the plain search, waiting out two connection timeouts and logging the outage twice.
+- After Typesense refuses the search-only key, the plain search that follows in the same request uses a newly created key instead of the refused one.
+- The federated page's tab counts are cached only when every corpus answered. One failed count used to leave its tab blank for half a minute.
+- A corpus whose queue grows past the pending limit between two reads pauses, as it would have at the first read, instead of sending Typesense an oversized exclusion list.
 
 ## [1.37.2] - 2026-11-30
 

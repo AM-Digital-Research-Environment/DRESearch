@@ -125,8 +125,14 @@ final class ReadinessGate
                 )->fetchAllNumeric() as [$profile, $id]
             ) {
                 $profile = (string) $profile;
-                if (isset($state[$profile])) {
-                    $state[$profile] = ['ready' => $state[$profile]['ready'], 'exclude' => [...$state[$profile]['exclude'], (int) $id]];
+                if (isset($state[$profile]) && $state[$profile]['ready']) {
+                    $state[$profile]['exclude'][] = (int) $id;
+                    // Changes queued between the count and this read: past the
+                    // limit the profile pauses, as the count would have said,
+                    // rather than hand Typesense an oversized exclusion.
+                    if (count($state[$profile]['exclude']) > $this->exclusionLimit) {
+                        $state[$profile] = ['ready' => false, 'exclude' => []];
+                    }
                 }
             }
         }

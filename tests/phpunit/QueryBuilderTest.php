@@ -310,4 +310,21 @@ final class QueryBuilderTest extends TestCase
             'language_ss' => ['property' => 'dcterms:language', 'label' => 'Language', 'array' => true],
         ]]);
     }
+
+    /**
+     * The year slider reads only facet stats: no hit ships (one would carry
+     * restricted_text to PHP), and records hidden while their change is
+     * queued do not set the bounds.
+     */
+    public function testYearStatsShipNoHitAndHonourHiddenRecords(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $profile = \DRESearch\Settings\SearchProfile::fromArray('research_items', $config['dre_search']['profiles']['research_items']);
+        $params = (new QueryBuilder($profile, null, [41, 42]))->yearStats();
+        self::assertSame(0, $params['per_page']);
+        self::assertSame('id', $params['include_fields']);
+        self::assertStringContainsString('id:!=[41,42]', (string) $params['filter_by']);
+        self::assertStringContainsString('is_public:=true', (string) $params['filter_by']);
+    }
 }
+

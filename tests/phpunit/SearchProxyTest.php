@@ -95,6 +95,26 @@ final class SearchProxyTest extends TestCase
         }
     }
 
+    /**
+     * A refined search tries the facet recount first. When that fails on the
+     * network, the plain search it falls back to would only wait out a second
+     * connect timeout and log the outage twice.
+     */
+    public function testARefinedSearchDuringAnOutageTriesOnce(): void
+    {
+        $writer = new \Laminas\Log\Writer\Mock();
+        $proxy = $this->proxy(new TypesenseClientProvider('127.0.0.1', 18199, 'http', 'k', 2.0, 2.0, 0.5), $this->blockDatabase(), $writer);
+
+        $result = $proxy->search('research_items', ['q' => 'river', 'filters' => ['type_s' => ['Book']]]);
+
+        self::assertFalse($result['available']);
+        $failed = array_values(array_filter(
+            $writer->events,
+            static fn(array $event): bool => $event['message'] === 'DRESearch backend request failed',
+        ));
+        self::assertSame(['facet_recount'], array_map(static fn(array $event): string => $event['extra']['operation'], $failed));
+    }
+
     /** With the breaker open, a search answers "unavailable" without a request. */
     public function testAnOpenBreakerAnswersUnavailableAtOnce(): void
     {
