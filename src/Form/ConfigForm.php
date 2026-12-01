@@ -91,10 +91,24 @@ class ConfigForm extends Form
         // Everything optional — a blank host simply disables search. Collection
         // aliases are per-profile config (dre_search.profiles), not set here.
         $inputFilter = $this->getInputFilter();
+        // A pasted host or port often carries a space, which would reach the
+        // client as part of the URL; a port must be one a socket can use.
+        $inputFilter->add([
+            'name' => 'dre_search_typesense_host',
+            'required' => false,
+            'filters' => [['name' => \Laminas\Filter\StringTrim::class]],
+        ]);
+        $inputFilter->add([
+            'name' => 'dre_search_typesense_port',
+            'required' => false,
+            'filters' => [['name' => \Laminas\Filter\StringTrim::class]],
+            'validators' => [
+                ['name' => \Laminas\Validator\Digits::class],
+                ['name' => \Laminas\Validator\Between::class, 'options' => ['min' => 1, 'max' => 65535]],
+            ],
+        ]);
         foreach (
             [
-            'dre_search_typesense_host',
-            'dre_search_typesense_port',
             'dre_search_typesense_protocol',
             'dre_search_typesense_api_key',
             'dre_search_clear_api_key',

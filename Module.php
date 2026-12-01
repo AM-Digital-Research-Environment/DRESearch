@@ -350,7 +350,7 @@ class Module extends AbstractModule
      */
     private function connectionSources(PhpRenderer $renderer, \Omeka\Settings\Settings $settings): string
     {
-        $defaults = $this->getConfig()['dre_search']['typesense'] ?? [];
+        $defaults = $this->typesenseDefaults($this->getServiceLocator());
         $rows = [];
         foreach (
             [
@@ -379,6 +379,20 @@ class Module extends AbstractModule
         }
         return '<div class="field"><p>' . $renderer->escapeHtml($renderer->translate('Connection values in effect:')) . '</p><ul>'
             . implode('', $rows) . '</ul></div>';
+    }
+
+    /**
+     * The connection defaults in effect: the module's own, overridden by
+     * config/local.config.php, which Omeka merges into Config even while
+     * the module is inactive (unlike module.config.php).
+     *
+     * @return array<string,mixed>
+     */
+    private function typesenseDefaults(ServiceLocatorInterface $services): array
+    {
+        $own = $this->getConfig()['dre_search']['typesense'] ?? [];
+        $merged = $services->get('Config')['dre_search']['typesense'] ?? [];
+        return array_replace(is_array($own) ? $own : [], is_array($merged) ? $merged : []);
     }
 
     public function handleConfigForm(AbstractController $controller)
@@ -415,7 +429,7 @@ class Module extends AbstractModule
         // unlike the collections (which may be shared): revoke them, then drop
         // their settings slots.
         try {
-            $provider = (new Service\TypesenseClientProviderFactory())($services, Search\TypesenseClientProvider::class);
+            $provider = Service\TypesenseClientProviderFactory::create($services, $this->typesenseDefaults($services));
             $revoked = Search\TypesenseSearchKeyProvider::revokeMinted(
                 $connection,
                 static fn(): ?object => $provider->getClient(),
@@ -433,6 +447,16 @@ class Module extends AbstractModule
         $settings = $services->get('Omeka\Settings');
         foreach (self::SETTINGS as $key) {
             $settings->delete($key);
+        }
+        // install() and upgrade() placed Project records in the sites' saved
+        // item-page blocks; take it out, so no site keeps a block name that
+        // nothing provides any more.
+        try {
+            Site\ResourcePagePlacement::remove($connection);
+        } catch (\Throwable $error) {
+            if ($services->has('Omeka\Logger')) {
+                $services->get('Omeka\Logger')->warn('DRESearch: could not remove Project records from the item-page blocks: ' . $error->getMessage());
+            }
         }
         // The generation table is the only record of which Typesense
         // collections this module created. Typesense data is deliberately left

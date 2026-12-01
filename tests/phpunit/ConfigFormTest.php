@@ -36,4 +36,18 @@ final class ConfigFormTest extends TestCase
         self::assertTrue($form->isValid());
         self::assertSame('', (string) ($form->getData()['dre_search_typesense_protocol'] ?? ''));
     }
+
+    public function testThePortMustBeAUsableNumberAndHostAndPortAreTrimmed(): void
+    {
+        foreach (['abc' => false, '0' => false, '70000' => false, ' 8108 ' => true, '' => true] as $port => $valid) {
+            $form = new ConfigForm();
+            $form->init();
+            $form->setData(['dre_search_typesense_host' => ' typesense ', 'dre_search_typesense_port' => (string) $port]);
+            self::assertSame($valid, $form->isValid(), "port '{$port}'");
+            if ($valid) {
+                self::assertSame('typesense', $form->getData()['dre_search_typesense_host']);
+                self::assertSame(trim((string) $port), $form->getData()['dre_search_typesense_port']);
+            }
+        }
+    }
 }

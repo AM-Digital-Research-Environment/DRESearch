@@ -129,6 +129,22 @@ final class ResourcePagePlacementTest extends TestCase
         );
     }
 
+    /** Uninstalling takes the block out again, and only where it is. */
+    public function testRemoveTakesTheBlockOutOfEverySiteThatHasIt(): void
+    {
+        $db = $this->sites();
+        Placement::repair($db);
+        $before = $this->settings($db);
+
+        self::assertSame([1, 2, 5], Placement::remove($db));
+        $after = $this->settings($db);
+        self::assertNotContains('dreSearchProjectRecords', self::main($after[1]['resource_page_blocks']) ?? []);
+        self::assertSame(self::SAVED['items']['main'], self::main($after[1]['resource_page_blocks']), 'The other blocks keep their order.');
+        self::assertSame('kept', $after[1]['other_setting']);
+        self::assertSame($before[4], $after[4], 'A site with no saved blocks is untouched.');
+        self::assertSame([], Placement::remove($db), 'Idempotent.');
+    }
+
     /**
      * Five sites: 1 saved without the block (theme id in mixed case, stored
      * lowercased as Omeka writes it), 2 saved with it, 3 never saved, 4 saved

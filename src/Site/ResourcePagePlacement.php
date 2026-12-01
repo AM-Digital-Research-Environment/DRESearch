@@ -160,6 +160,37 @@ final class ResourcePagePlacement
     }
 
     /**
+     * Take the block out of every site's saved item-page configuration, on
+     * uninstall. Only the active theme's settings are touched, as repair()
+     * only ever wrote those.
+     *
+     * @return list<int> The sites whose configuration changed.
+     */
+    public static function remove(Connection $connection): array
+    {
+        $changed = [];
+        foreach (self::savedSettings($connection) as $siteId => [$key, $settings]) {
+            if (self::state($settings['resource_page_blocks'] ?? null) !== self::STATE_PRESENT) {
+                continue;
+            }
+            $blocks = self::standardize($settings['resource_page_blocks']);
+            foreach ($blocks as $resource => $regions) {
+                foreach ($regions as $region => $names) {
+                    $blocks[$resource][$region] = array_values(array_diff($names, self::NAMES));
+                }
+            }
+            $settings['resource_page_blocks'] = $blocks;
+            $connection->update(
+                'site_setting',
+                ['value' => json_encode($settings, JSON_THROW_ON_ERROR)],
+                ['id' => $key, 'site_id' => $siteId],
+            );
+            $changed[] = $siteId;
+        }
+        return $changed;
+    }
+
+    /**
      * Every site's saved settings for its active theme. Omeka lowercases
      * setting ids when it writes them (AbstractSettings::set()).
      *

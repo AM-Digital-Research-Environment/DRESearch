@@ -22,9 +22,21 @@ final class TypesenseClientProviderFactory implements FactoryInterface
 {
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): TypesenseClientProvider
     {
+        return self::create($container, $container->get('Config')['dre_search']['typesense'] ?? []);
+    }
+
+    /**
+     * The provider for the given layer-3 defaults. uninstall() calls this
+     * directly: Omeka merges an inactive module's configuration into Config
+     * only from local.config.php, so a deactivated module would otherwise
+     * resolve no host and skip revoking the keys it minted.
+     *
+     * @param array<string,mixed> $defaults
+     */
+    public static function create(ContainerInterface $container, array $defaults): TypesenseClientProvider
+    {
         /** @var SettingsInterface $settings */
         $settings = $container->get('Omeka\Settings');
-        $defaults = $container->get('Config')['dre_search']['typesense'] ?? [];
 
         $host = self::resolve($settings, 'dre_search_typesense_host', 'TYPESENSE_HOST', (string) ($defaults['host'] ?? ''));
         $port = (int) self::resolve($settings, 'dre_search_typesense_port', 'TYPESENSE_PORT', (string) ($defaults['port'] ?? 8108));

@@ -117,7 +117,9 @@ final class TypesenseSearchKeyProviderTest extends TestCase
         // Only searching, but on every collection: analytics and retired
         // generations too.
         $keys->listed = [['id' => 9, 'value_prefix' => 'oper', 'actions' => ['documents:search'], 'collections' => ['*']]];
-        self::assertSame('too_broad', $this->provider($keys, $settings, self::ALIASES, 'operator-key')->status()['problem']);
+        $everywhere = $this->provider($keys, $settings, self::ALIASES, 'operator-key')->status();
+        self::assertSame(['*'], $everywhere['collections']);
+        self::assertSame('too_broad', $everywhere['problem']);
         // An operator may name the aliases plainly rather than anchored.
         $keys->listed = [['id' => 10, 'value_prefix' => 'oper', 'actions' => ['documents:search'], 'collections' => self::ALIASES]];
         self::assertNull($this->provider($keys, $settings, self::ALIASES, 'operator-key')->status()['problem']);
