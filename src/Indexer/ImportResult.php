@@ -81,7 +81,13 @@ final class ImportResult
         return $this->failedIds === [];
     }
 
-    /** @return list<array<string,mixed>> */
+    /**
+     * One entry per reply line, in order: a line that is not a JSON object
+     * keeps its slot as null (a failure) instead of being skipped, so the
+     * replies after it still line up with their documents.
+     *
+     * @return list<array<string,mixed>|null>
+     */
     private static function rows(mixed $response): array
     {
         if ($response instanceof \Traversable) {
@@ -94,9 +100,7 @@ final class ImportResult
                     continue;
                 }
                 $decoded = json_decode($line, true);
-                if (is_array($decoded)) {
-                    $rows[] = $decoded;
-                }
+                $rows[] = is_array($decoded) ? $decoded : null;
             }
             return $rows;
         }
@@ -106,6 +110,6 @@ final class ImportResult
         if (array_key_exists('success', $response)) {
             return [$response];
         }
-        return array_values(array_filter($response, 'is_array'));
+        return array_map(static fn(mixed $row): ?array => is_array($row) ? $row : null, array_values($response));
     }
 }
