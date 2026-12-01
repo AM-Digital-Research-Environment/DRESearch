@@ -138,7 +138,17 @@ final class RateLimiter
         if ($ip === false || $net === false || strlen($ip) !== strlen($net)) {
             return false;
         }
-        $bits = $bits === null ? strlen($ip) * 8 : max(0, min(strlen($ip) * 8, (int) $bits));
+        $width = strlen($ip) * 8;
+        if ($bits === null) {
+            $bits = $width;
+        } else {
+            // A typo must match nothing. Cast and clamped, "10.0.0.1/", "/abc"
+            // or "/-8" became /0, trusting every address to name the client.
+            if (preg_match('/^\d{1,3}$/', $bits) !== 1 || (int) $bits > $width) {
+                return false;
+            }
+            $bits = (int) $bits;
+        }
         $bytes = intdiv($bits, 8);
         if (substr($ip, 0, $bytes) !== substr($net, 0, $bytes)) {
             return false;

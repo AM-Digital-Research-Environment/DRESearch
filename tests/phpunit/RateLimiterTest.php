@@ -24,6 +24,16 @@ final class RateLimiterTest extends TestCase
         self::assertSame('172.18.0.2', $limiter->identity('172.18.0.2', 'garbage'));
     }
 
+    /** A malformed trusted range trusts nobody, rather than everybody. */
+    public function testAMalformedProxyRangeTrustsNoOne(): void
+    {
+        foreach (['10.0.0.1/', '10.0.0.1/abc', '10.0.0.1/-8', '10.0.0.1/33', '10.0.0.1/ 8', '::1/129'] as $range) {
+            $limiter = $this->limiter([$range]);
+            self::assertSame('203.0.113.5', $limiter->identity('203.0.113.5', '198.51.100.7'), $range);
+        }
+        self::assertSame('198.51.100.7', $this->limiter(['0.0.0.0/0'])->identity('203.0.113.5', '198.51.100.7'), 'An explicit /0 still means every address.');
+    }
+
     public function testIpv6ClientsShareTheirSlash64(): void
     {
         $limiter = $this->limiter([]);

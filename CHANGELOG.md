@@ -10,6 +10,7 @@ All notable changes to DRE Search are documented here. The project follows
 ### Security
 
 - A search request scoped to a page block (`block_id`) is refused unless the caller can see the block's page: a visitor only on a public page of a public site, an editor wherever Omeka lets them read the page. Before, any visitor could name the id of a block on a draft or private page and search under its locked filter, and the answers told which block ids existed. A block whose saved filter is unusable now gets the same answer as an absent one.
+- A malformed range in `rate_limits.trusted_proxies` (`10.0.0.1/`, `10.0.0.1/abc`, a negative or oversized prefix) now matches no address. It was read as `/0`, which trusted every address, so any visitor could name themselves in `X-Forwarded-For` and escape the rate limit.
 
 ### Fixed
 
