@@ -162,6 +162,11 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
                         <code style="opacity:.6"><?= $esc($t('range slider')) ?></code>
                     </label>
                 <?php endif; ?>
+                <?php /* Unticked boxes post nothing: this empty entry keeps
+                   the key, so an editor who unticks every facet saves an empty
+                   list (SearchBlockSettings drops the blank value) instead of
+                   a block that reads as legacy and shows all of them. */ ?>
+                <input type="hidden" name="<?= $escAttr($prefix) ?>[facets][]" value="">
                 <?php foreach ($allFacets as $field => $def) : ?>
                     <label style="display:block;">
                         <input type="checkbox"

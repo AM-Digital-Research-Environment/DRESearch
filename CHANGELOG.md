@@ -16,6 +16,7 @@ All notable changes to DRE Search are documented here. The project follows
 - Map popups are legible in dark mode. MapLibre painted them white whatever the mode, under the page's light dark-mode text; they now take the theme's surface, text colour and shadow, as DRE Visualizations' maps do.
 - The Wikidata mark's light tile in dark mode uses the theme's fixed light plaque colour. It borrowed the strong text colour, which turned the tile dark wherever the theme's tokens were absent.
 - Printed results keep their active filters and, on the federated "All" tab, each hit's corpus label. The DRE theme's print stylesheet drops every button not marked as content, and both are buttons; the chip's remove cross still drops.
+- A search block saved with every facet unticked keeps an empty sidebar. The form posted nothing for the facets, and a block with no facet list reads as one saved before the setting existed, which shows them all.
 
 ## [1.37.2] - 2026-11-30
 

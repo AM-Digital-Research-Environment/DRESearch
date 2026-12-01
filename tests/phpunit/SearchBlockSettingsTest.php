@@ -17,6 +17,7 @@ final class SearchBlockSettingsTest extends TestCase
         $profile = $this->profile();
         self::assertSame(['type_s'], (new SearchBlockSettings([], $profile))->facets());
         self::assertSame([], (new SearchBlockSettings(['facets' => []], $profile))->facets());
+        self::assertSame([], (new SearchBlockSettings(['facets' => ['']], $profile))->facets(), 'The form posts a blank entry when no box is ticked.');
     }
 
     public function testClampsPerPageAndLockedFilterLength(): void

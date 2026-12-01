@@ -240,7 +240,7 @@ msgstr ""
 msgid "Decision"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:180
+#: src/Site/BlockLayout/SearchBlock.php:185
 msgid "Default sort"
 msgstr ""
 
@@ -479,7 +479,7 @@ msgstr ""
 msgid "Locations search"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:205
+#: src/Site/BlockLayout/SearchBlock.php:210
 msgid "Locked filter (optional)"
 msgstr ""
 
@@ -636,7 +636,7 @@ msgstr ""
 msgid "Pictured"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:207
+#: src/Site/BlockLayout/SearchBlock.php:212
 msgid "Pins this block to a subset, Typesense filter_by syntax. Example: section_ss:=`Mobilities`"
 msgstr ""
 
@@ -842,7 +842,7 @@ msgstr ""
 msgid "Result types"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:195
+#: src/Site/BlockLayout/SearchBlock.php:200
 msgid "Results per page"
 msgstr ""
 

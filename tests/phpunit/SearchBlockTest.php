@@ -253,6 +253,24 @@ final class SearchBlockTest extends TestCase
         };
     }
 
+    /**
+     * An editor who unticks every facet: the form posts only its blank entry,
+     * and the block is saved with no facets rather than as a legacy block
+     * that shows them all.
+     */
+    public function testABlockSavedWithNoFacetTickedKeepsAnEmptyList(): void
+    {
+        $layout = $this->factory($this->registry())('dreSearch');
+        $block = new \Omeka\Entity\SitePageBlock();
+        $block->setData(['facets' => [''], 'title' => 'Find']);
+        $errors = new \Omeka\Stdlib\ErrorStore();
+
+        $layout->onHydrate($block, $errors);
+
+        self::assertFalse($errors->hasErrors());
+        self::assertSame([], $block->getData()['facets']);
+    }
+
     /** @param string|null $site the current site's slug; null off a site */
     private function view(?string $site = 'amira'): PhpRenderer
     {
