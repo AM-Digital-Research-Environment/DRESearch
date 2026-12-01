@@ -5,6 +5,17 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** as 1.38.0, which was tagged but not published (its release checks failed); install 1.38.1 instead.
+
+### Fixed
+
+- The maintenance page's popular-search section works again: 1.38.0 gave its lookup a required argument that one caller did not pass.
+
+### Changed
+
+- The development toolchain's `cross-spawn` moves to 7.1.2 for a command-injection advisory affecting Windows (GHSA-ghv9-86vm-4v8m); the module ships none of it.
+- The Lighthouse baseline is re-measured on the CI runner: the block and federated pages load about 10% more script and stylesheet than when it was taken (Svelte 5.59, and this release's accessibility, print and data-model additions), with the same requests.
+
 ## [1.38.0] - 2026-12-01
 
 **Upgrade:** rebuild Research items (`research_items`), Organisations (`research_organisations`), People (`research_people`), Locations (`research_locations`), Subjects (`research_subjects`), Publications (`research_publications`), YouTube videos (`research_videos`) and Cluster Chronicles (`research_chronicles`). Each gains or changes fields, so rebuild rather than wait for edits. Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No database change, no new table; the Typesense schemas change, which the rebuilds apply.
