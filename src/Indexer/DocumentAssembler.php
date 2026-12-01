@@ -65,6 +65,18 @@ final class DocumentAssembler
                     $doc['same_as_ss'] = $uris;
                 }
             }
+            // Name variants (dcterms:alternative) likewise: any profile that
+            // declares alternative_ss gets them, whatever its kind.
+            $alternative = $this->profile->displayFields()['alternative_ss'] ?? null;
+            if ($alternative !== null && !isset($doc['alternative_ss'])) {
+                $names = array_values(array_diff(
+                    (new ValueBag($values[$id] ?? []))->labels($alternative['property'] ?? null),
+                    [$doc['title'] ?? ''],
+                ));
+                if ($names !== []) {
+                    $doc['alternative_ss'] = $names;
+                }
+            }
             // Restricted full text is laid in here, not by a mapper: it is read
             // outside the public values a mapper is handed, and the same policy
             // holds for every kind of record.

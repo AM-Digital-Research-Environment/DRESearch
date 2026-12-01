@@ -56,7 +56,7 @@ msgstr ""
 msgid "Approve"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:120
+#: src/Controller/Admin/MaintenanceController.php:121
 #, php-format
 msgid "Approved “%1$s”: it can now appear among the popular searches of %2$s."
 msgstr ""
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Has research items"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:123
+#: src/Controller/Admin/MaintenanceController.php:124
 #, php-format
 msgid "Hid “%1$s” from the popular searches of %2$s."
 msgstr ""
@@ -418,7 +418,7 @@ msgstr ""
 msgid "Intro HTML (optional)"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:92 src/Controller/Admin/MaintenanceController.php:151
+#: src/Controller/Admin/MaintenanceController.php:93 src/Controller/Admin/MaintenanceController.php:152
 msgid "Invalid form submission. Please try again."
 msgstr ""
 
@@ -547,7 +547,7 @@ msgstr ""
 msgid "No matching locations have coordinates."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:110
+#: src/Controller/Admin/MaintenanceController.php:111
 msgid "No moderation decision was submitted."
 msgstr ""
 
@@ -606,6 +606,10 @@ msgstr ""
 
 #: src/Settings/BlockProfiles.php:57
 msgid "Organisations search"
+msgstr ""
+
+#: src/svelte/lib/i18n.ts (field_other_name)
+msgid "Other name"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (pi_label)
@@ -780,12 +784,12 @@ msgstr ""
 msgid "Reindex all corpora"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:173
+#: src/Controller/Admin/MaintenanceController.php:174
 #, php-format
 msgid "Reindex of all corpora queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:183
+#: src/Controller/Admin/MaintenanceController.php:184
 #, php-format
 msgid "Reindex of “%4$s” queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -850,7 +854,7 @@ msgstr ""
 msgid "Results per page"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:163
+#: src/Controller/Admin/MaintenanceController.php:164
 #, php-format
 msgid "Retry of pending changes queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -889,7 +893,7 @@ msgstr ""
 msgid "Search analytics"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:169
+#: src/Controller/Admin/MaintenanceController.php:170
 #, php-format
 msgid "Search analytics provisioning queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -1018,7 +1022,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:167
+#: src/Controller/Admin/MaintenanceController.php:168
 #, php-format
 msgid "Stopword and synonym sync queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -1055,7 +1059,7 @@ msgstr ""
 msgid "Target audience"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:203
+#: src/Controller/Admin/MaintenanceController.php:204
 msgid "The background job could not be queued. Check the Omeka job runner (PHP CLI path) under Settings."
 msgstr ""
 
@@ -1063,7 +1067,7 @@ msgstr ""
 msgid "The complete text is not publicly accessible."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:134
+#: src/Controller/Admin/MaintenanceController.php:135
 msgid "The decision could not be saved. If the module was just updated, run its upgrade under Modules."
 msgstr ""
 
@@ -1091,12 +1095,12 @@ msgstr ""
 msgid "The search service is not reachable right now."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:127
+#: src/Controller/Admin/MaintenanceController.php:128
 #, php-format
 msgid "There was no decision on “%1$s” for %2$s to withdraw."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:130
+#: src/Controller/Admin/MaintenanceController.php:131
 msgid "This query can never be shown to visitors (too short or long, or shaped like personal data)."
 msgstr ""
 
@@ -1168,7 +1172,7 @@ msgstr ""
 msgid "Typesense host"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:156
+#: src/Controller/Admin/MaintenanceController.php:157
 msgid "Typesense is not configured. Set the connection under Modules → DRE Search → Configure."
 msgstr ""
 
@@ -1194,7 +1198,7 @@ msgstr ""
 msgid "Typesense status"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:97 src/Controller/Admin/MaintenanceController.php:177
+#: src/Controller/Admin/MaintenanceController.php:98 src/Controller/Admin/MaintenanceController.php:178
 msgid "Unknown search profile."
 msgstr ""
 
@@ -1235,7 +1239,7 @@ msgstr ""
 msgid "Which facets appear in the sidebar."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:125
+#: src/Controller/Admin/MaintenanceController.php:126
 #, php-format
 msgid "Withdrew the decision on “%1$s” for %2$s: it is back in review and not shown."
 msgstr ""

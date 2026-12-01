@@ -900,7 +900,7 @@ return [
                 'kind'        => 'person',
                 'template_id' => 4,
                 'item_set_id' => 18,
-                'query_by'    => 'title,affiliation_ss,roles_ss',
+                'query_by'    => 'title,alternative_ss,affiliation_ss,roles_ss',
                 'date'        => ['mode' => 'none'],
 
                 'facets' => [
@@ -911,6 +911,9 @@ return [
 
                 // Card figures — association counts (mapper-emitted, sortable).
                 'display_fields' => [
+                    // Name variants, acronyms and translations (dcterms:alternative):
+                    // searchable, so "CNRST" finds the institute it stands for.
+                    'alternative_ss' => ['property' => 'dcterms:alternative', 'type' => 'string[]', 'facet' => false],
                     // Reconciled identifiers (ORCID, Wikidata, GND, LCSH): the URIs only, shown as marked links.
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count'        => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
@@ -1017,7 +1020,7 @@ return [
                 'kind'        => 'organisation',
                 'template_id' => 2,
                 'item_set_id' => 110,
-                'query_by'    => 'title',
+                'query_by'    => 'title,alternative_ss',
                 'date'        => ['mode' => 'none'],
 
                 'facets' => [
@@ -1033,6 +1036,9 @@ return [
                 // card shows only the non-zero ones, so groups read as "N research
                 // items" while institutions read as "N projects · N people".
                 'display_fields' => [
+                    // Name variants, acronyms and translations (dcterms:alternative):
+                    // searchable, so "CNRST" finds the institute it stands for.
+                    'alternative_ss' => ['property' => 'dcterms:alternative', 'type' => 'string[]', 'facet' => false],
                     // Reconciled identifiers (ORCID, Wikidata, GND, LCSH): the URIs only, shown as marked links.
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'project_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
@@ -1166,7 +1172,7 @@ return [
                 'kind'        => 'term',
                 'template_id' => null,
                 'item_set_id' => 1851,
-                'query_by'    => 'title',
+                'query_by'    => 'title,alternative_ss',
                 'date'        => ['mode' => 'none'],
 
                 // Fold geocoded organisations (template 2, set 110) into this
@@ -1196,6 +1202,9 @@ return [
                 ],
 
                 'display_fields' => [
+                    // Name variants, acronyms and translations (dcterms:alternative):
+                    // searchable, so "CNRST" finds the institute it stands for.
+                    'alternative_ss' => ['property' => 'dcterms:alternative', 'type' => 'string[]', 'facet' => false],
                     // Reconciled identifiers (ORCID, Wikidata, GND, LCSH): the URIs only, shown as marked links.
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
@@ -1232,7 +1241,7 @@ return [
                 'kind'        => 'term',
                 'template_id' => null,
                 'item_set_id' => 1852,
-                'query_by'    => 'title',
+                'query_by'    => 'title,alternative_ss',
                 'date'        => ['mode' => 'none'],
                 'default_sort' => 'count',
                 'sort_count'  => [
@@ -1245,6 +1254,9 @@ return [
                 ],
 
                 'display_fields' => [
+                    // Name variants, acronyms and translations (dcterms:alternative):
+                    // searchable, so "CNRST" finds the institute it stands for.
+                    'alternative_ss' => ['property' => 'dcterms:alternative', 'type' => 'string[]', 'facet' => false],
                     // Reconciled identifiers (ORCID, Wikidata, GND, LCSH): the URIs only, shown as marked links.
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count'        => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],

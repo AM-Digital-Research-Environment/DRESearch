@@ -138,6 +138,21 @@ final class DocumentAssemblerTest extends TestCase
         self::assertSame(['Section member', 'Podcast guest'], $docs[0]['roles_ss'] ?? null);
     }
 
+    /** An organisation is found by its acronym or translated name. */
+    public function testAlternativeNamesAreLaidInWithoutRepeatingTheTitle(): void
+    {
+        $profile = $this->configProfile('research_organisations');
+        $this->item(45, 'National Centre for Scientific and Technological Research', 2, [110]);
+        $this->literalValue(45, 'dcterms:alternative', 'CNRST');
+        $this->literalValue(45, 'dcterms:alternative', 'National Centre for Scientific and Technological Research');
+        $this->literalValue(45, 'dcterms:alternative', 'Retired variant', false);
+        $source = new OmekaSourceRepository($this->db, $profile);
+
+        $docs = (new DocumentAssembler($source, new ReverseLinkMapper($profile), $profile))->documents($source->rows([45]));
+
+        self::assertSame(['CNRST'], $docs[0]['alternative_ss'] ?? null, 'Public variants only, the title not repeated.');
+    }
+
     public function testItemLinkCountsTheResearchItemsOfAProject(): void
     {
         $profile = $this->configProfile('research_projects');

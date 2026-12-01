@@ -105,6 +105,8 @@ export interface Bootstrap {
 
 /** A Typesense document, trimmed to the fields the cards render. */
 export interface Doc {
+  /** Name variants, acronyms and translations of an authority record (1.38.0+). */
+  alternative_ss?: string[];
   id: string;
   title: string;
   /** Source markers injected centrally for mixed Typesense union results. */
