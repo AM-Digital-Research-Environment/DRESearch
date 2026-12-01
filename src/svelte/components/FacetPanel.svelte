@@ -181,6 +181,10 @@
     color: var(--primary, #007a50);
     text-decoration: underline;
   }
+  .dre-facets__clear-all:focus-visible {
+    outline: 2px solid var(--focus-color, #007a50);
+    outline-offset: 2px;
+  }
 
   .dre-facets__active {
     padding-block: var(--space-sm, 0.5rem);
@@ -199,8 +203,11 @@
   }
   .dre-facets__fulltext {
     margin-block: var(--space-md, 1rem) 0;
+    min-height: var(--size-control-md, 2.5rem);
     padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
-    border: 1px solid var(--border, #dbd7d1);
+    /* A control's border, not a separator's (DESIGN-INTEGRATION.md, Form
+       controls): --border is too faint to mark the button's edge. */
+    border: 1px solid var(--border-strong, #bfbab3);
     border-radius: var(--radius-md, 0.5rem);
     background: var(--surface, #fdfcf9);
     color: var(--ink, #3c342d);
@@ -213,6 +220,10 @@
   .dre-facets__fulltext-active {
     border-color: var(--primary, #007a50);
     background: color-mix(in srgb, var(--primary, #007a50) 12%, var(--surface, #fdfcf9));
+  }
+  .dre-facets__fulltext:focus-visible {
+    outline: 2px solid var(--focus-color, #007a50);
+    outline-offset: 2px;
   }
   /* Forced colours repaint the border and fill that mark the active toggle. */
   @media (forced-colors: active) {

@@ -216,6 +216,10 @@
     padding-block: var(--space-md, 1rem);
     border-bottom: 1px solid var(--border-light, #eae8e3);
   }
+  .dre-yr__heading:focus-visible {
+    outline: 2px solid var(--focus-color, #007a50);
+    outline-offset: 2px;
+  }
   .dre-yr__heading {
     display: flex;
     align-items: center;
@@ -290,6 +294,20 @@
   }
   .dre-yr__fill {
     background: var(--primary, #007a50);
+  }
+  /* Forced colours repaint both bars as the page background, and the range
+     between the handles disappears: paint them in system colours. */
+  @media (forced-colors: active) {
+    .dre-yr__track,
+    .dre-yr__fill {
+      forced-color-adjust: none;
+    }
+    .dre-yr__track {
+      background: GrayText;
+    }
+    .dre-yr__fill {
+      background: Highlight;
+    }
   }
 
   .dre-yr__input {

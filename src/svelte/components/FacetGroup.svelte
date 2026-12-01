@@ -183,6 +183,10 @@
     text-transform: uppercase;
     text-align: start;
   }
+  .dre-facet__heading:focus-visible {
+    outline: 2px solid var(--focus-color, #007a50);
+    outline-offset: 2px;
+  }
   .dre-facet__heading:hover {
     color: var(--primary, #007a50);
   }
@@ -268,6 +272,11 @@
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong, #bfbab3) transparent;
+  }
+  /* The theme tints checkboxes from its form-field rules; set here too, so
+     the boxes keep the brand colour where those rules are absent. */
+  .dre-facet__option input {
+    accent-color: var(--primary, #007a50);
   }
   .dre-facet__option {
     display: flex;

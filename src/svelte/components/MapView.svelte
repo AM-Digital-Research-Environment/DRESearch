@@ -373,6 +373,10 @@
     align-items: center;
     color: var(--primary, #007a50);
   }
+  .dre-map__places summary:focus-visible {
+    outline: 2px solid var(--focus-color, #007a50);
+    outline-offset: 2px;
+  }
   .dre-map__places ul {
     margin: 0;
     padding-inline-start: var(--space-5, 1.25rem);
@@ -426,6 +430,21 @@
   .dre-map :global(.maplibregl-popup-close-button:hover) {
     color: var(--ink-strong, #261d15);
     background: var(--surface-sunken, #f3f0eb);
+  }
+  /* MapLibre's zoom and compass buttons are 29 px. Keep that on a desktop,
+     and give touch screens the 44 px controls DRE Visualizations' maps
+     have (DESIGN-INTEGRATION.md, Touch-target contract). */
+  @media (pointer: coarse) {
+    .dre-map :global(.maplibregl-ctrl button),
+    .dre-map :global(.maplibregl-popup-close-button) {
+      width: var(--size-control-lg, 2.75rem);
+      height: var(--size-control-lg, 2.75rem);
+      min-width: var(--size-control-lg, 2.75rem);
+      min-height: var(--size-control-lg, 2.75rem);
+    }
+    .dre-map :global(.maplibregl-popup-content) {
+      padding-inline-end: calc(var(--size-control-lg, 2.75rem) + var(--space-2, 0.5rem));
+    }
   }
   /* A WebGL canvas does not print; the list of places is the printable map. */
   @media print {

@@ -133,6 +133,7 @@
   @media (forced-colors: active) {
     .dre-scard :global(.dre-scard__phase[aria-pressed='true']) {
       outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
   .dre-scard :global(.dre-scard__phase:focus-visible) {

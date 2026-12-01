@@ -75,6 +75,14 @@
     outline: 2px solid var(--focus-color, #007a50);
     outline-offset: -2px;
   }
+  /* Forced colours drop the fill and the inset underline that mark the
+     current view. */
+  @media (forced-colors: active) {
+    .dre-view__active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   svg {
     width: 1rem;
     height: 1rem;

@@ -491,6 +491,13 @@
   .dre-search-bar__option:hover {
     background: var(--surface-sunken, #f3f0eb);
   }
+  /* The highlighted option is a fill alone, which forced colours drop. */
+  @media (forced-colors: active) {
+    .dre-search-bar__option--active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   .dre-search-bar__option-title {
     font-size: var(--text-sm, 0.9375rem);
     font-weight: 600;

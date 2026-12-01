@@ -396,6 +396,13 @@
   .dre-search-box__suggestion:hover {
     background: var(--surface-sunken, #f3f0eb);
   }
+  /* The highlighted option is a fill alone, which forced colours drop. */
+  @media (forced-colors: active) {
+    .dre-search-box__suggestion--active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   .dre-search-box__suggestion-title {
     font-size: var(--text-sm, 0.9375rem);
     font-weight: 600;

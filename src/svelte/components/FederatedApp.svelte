@@ -560,6 +560,13 @@
     color: var(--primary-contrast, #fcfcf9);
     font-weight: 600;
   }
+  /* Forced colours drop the fill that marks the selected tab. */
+  @media (forced-colors: active) {
+    .dre-fed__tabs button.active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   .dre-fed__tabs button:focus-visible {
     outline: 2px solid var(--focus-color, #007a50);
     outline-offset: 2px;

@@ -137,6 +137,14 @@
     forced-color-adjust: none;
     background-color: CanvasText;
   }
+  /* Where supported, keep the colour forced colours give the summary (a
+     link or button colour on hover), as the theme's %svg-icon-forced does. */
+  @supports (forced-color-adjust: preserve-parent-color) {
+    .dre-search-project-records__chevron {
+      forced-color-adjust: preserve-parent-color;
+      background-color: currentColor;
+    }
+  }
 }
 
 .dre-search-project-records[open] .dre-search-project-records__chevron {
