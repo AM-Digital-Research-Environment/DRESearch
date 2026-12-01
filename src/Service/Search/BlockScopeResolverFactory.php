@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace DRESearch\Service\Search;
 
-use DRESearch\Indexer\OmekaSourceRepository;
 use DRESearch\Search\BlockScopeResolver;
 use DRESearch\Search\ResourceScopeResolver;
 use DRESearch\Settings\ProfileRegistry;
@@ -34,13 +33,6 @@ final class BlockScopeResolverFactory implements FactoryInterface
                     'class' => $item->resourceClass()?->term(),
                     'item_sets' => array_map('intval', array_keys($item->itemSets())),
                 ];
-            },
-            // The title the indexer writes into project_s, by the same code.
-            static function (int $id) use ($connection, $profile): string {
-                if ($profile === null) {
-                    return '';
-                }
-                return (new OmekaSourceRepository($connection, $profile))->publicTitles([$id])[$id] ?? '';
             },
             $profile?->itemSet('project'),
         );

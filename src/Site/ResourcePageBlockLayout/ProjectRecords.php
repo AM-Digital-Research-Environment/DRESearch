@@ -24,7 +24,7 @@ use Omeka\Site\ResourcePageBlockLayout\ResourcePageBlockLayoutInterface;
  * facets, sort and paging — locked to that project.
  *
  * The block sends only the project's item id (`scope_item`); the server
- * rebuilds the `project_s` filter from the item it can read
+ * rebuilds the `project_id_s` filter from the item it can read
  * ({@see ResourceScopeResolver}), so a visitor cannot widen the list.
  *
  * It renders nothing — leaving the page to Omeka's own Linked resources — when
@@ -98,7 +98,7 @@ final class ProjectRecords implements ResourcePageBlockLayoutInterface
         $settings = new SearchBlockSettings([], $profile);
         // The list is locked to this project, so its Project facet would hold
         // one value.
-        $facets = array_values(array_diff($settings->facets(), [ResourceScopeResolver::FIELD]));
+        $facets = array_values(array_diff($settings->facets(), [ResourceScopeResolver::TITLE_FIELD]));
         try {
             // Shared through the cache like a page block's first page; the
             // project's scope (rebuilt from the item) is part of its key.
@@ -111,8 +111,7 @@ final class ProjectRecords implements ResourcePageBlockLayoutInterface
                 'scope_item' => $itemId,
             ]);
         } catch (RequestValidationException) {
-            // No usable scope: a private project, or a title that cannot be
-            // matched literally.
+            // No usable scope: a private project, or not a project.
             return '';
         }
         $found = (int) ($initial['found'] ?? 0);
@@ -207,7 +206,8 @@ final class ProjectRecords implements ResourcePageBlockLayoutInterface
             return 0;
         }
         $query = [
-            'property' => [['joiner' => 'and', 'property' => 'dcterms:isPartOf', 'type' => 'res', 'text' => (string) $itemId]],
+            // The property the profile reads projects from, as the indexer does.
+            'property' => [['joiner' => 'and', 'property' => $profile->property(ResourceScopeResolver::TITLE_FIELD) ?? 'dcterms:isPartOf', 'type' => 'res', 'text' => (string) $itemId]],
             'limit' => 1,
         ];
         if ($profile->templateId() !== null) {

@@ -375,9 +375,9 @@ Search)** (`dreSearchProjectRecords`), compatible with items, under a heading
   unavailable it renders nothing, so the page keeps its Linked resources.
 - Its facets, default sort and page size are the Research items block's
   defaults, without the Project facet: the list is locked to one project.
-- It sends only the project's item id (`scope_item`); the server rebuilds the
-  `project_s` filter from the item the visitor can read, so the list cannot be
-  widened. See [Scope](docs/public-api.md#scope).
+- It sends only the project's item id (`scope_item`); the server checks that
+  the visitor can read the item and filters on its id (`project_id_s`), so the
+  list cannot be widened. See [Scope](docs/public-api.md#scope).
 - Its URL state is namespaced `r<item id>.` (for example `?r1797.q=interview`),
   clear of the item page's own parameters.
 - Themes style it by its root class, `dre-search-project-records`.

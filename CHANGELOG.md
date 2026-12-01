@@ -5,7 +5,7 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
-**Upgrade:** rebuild Cluster Chronicles (`research_chronicles`). No schema change, no new table.
+**Upgrade:** rebuild Cluster Chronicles (`research_chronicles`). Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No schema change, no new table.
 
 ### Security
 
@@ -15,6 +15,8 @@ All notable changes to DRE Search are documented here. The project follows
 - The maintenance page flags a search-only key that may search collections other than the module's aliases (a configured key scoped to `*`, say, which reaches the analytics collections). It checked only the key's actions.
 
 ### Fixed
+
+- The Project records block on a project's item page selects records by the project's item id (`project_id_s`) instead of its title. Two projects with the same title showed each other's records; a project whose title Typesense cannot match literally (a backtick, a trailing `*`) showed no block; and a renamed project lost its records until they were reindexed. Each request also saves a database query. It needs a research-items index built by 1.35.0 or later.
 
 - Cluster Chronicles records are indexed with their type again. The indexer read each record's class (Essay, Poem, Image, Event, Video) but did not hand it to the mapper, so every record lacked `type_s`: the Type facet, the type chip on cards and the type line in autocomplete were empty. Rebuild the corpus to fill them.
 - Typing in a facet's search box sends one request, not one every quarter-second. Each answer re-ran the search, so a filled box kept requesting values from the server until it was cleared, the visitor left or the rate limit answered 429.

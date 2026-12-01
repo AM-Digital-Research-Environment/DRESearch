@@ -13,20 +13,23 @@ use DRESearch\Search\Exception\RequestValidationException;
  * Like a block's locked filter, the scope is built on the server from data the
  * visitor cannot edit. The browser names only the project item; this class
  * reads that item as the current user (a private or absent item is refused),
- * checks that it is a project, and pins `project_s` to the exact title the
- * indexer stores for it ({@see \DRESearch\Indexer\OmekaSourceRepository::publicTitles()}).
+ * checks that it is a project, and pins `project_id_s` to its id. The id field
+ * (indexed since 1.35.0) keeps same-titled projects apart and survives a
+ * rename; the title field it replaces also refused any title Typesense cannot
+ * match literally.
  *
  * Every refusal — absent, not visible, not a project, a profile other than
- * research items, a title that cannot be matched literally — is the same
- * `invalid_block_scope` error, so the endpoint does not tell anyone which item
- * ids exist or which are projects.
+ * research items — is the same `invalid_block_scope` error, so the endpoint
+ * does not tell anyone which item ids exist or which are projects.
  */
 final class ResourceScopeResolver
 {
     /** The only corpus a project scope applies to. */
     public const PROFILE = 'research_items';
-    /** The research-items field holding the project title. */
-    public const FIELD = 'project_s';
+    /** The research-items field holding the project's item id: the scope. */
+    public const FIELD = 'project_id_s';
+    /** The research-items field holding the project's title: the facet a scoped list hides. */
+    public const TITLE_FIELD = 'project_s';
     /** Resource class of a research project. */
     public const PROJECT_CLASS = 'foaf:Project';
 
@@ -34,14 +37,11 @@ final class ResourceScopeResolver
      * @param \Closure(int):(array{class:?string,item_sets:list<int>}|null) $readItem
      *        The item as the current user may see it, or null when it is absent
      *        or not visible to them.
-     * @param \Closure(int):string $publicTitle
-     *        The title the indexer stores for the item ('' when it stores none).
      * @param int|null $projectItemSet The research-items profile's `project`
      *        authority item set.
      */
     public function __construct(
         private readonly \Closure $readItem,
-        private readonly \Closure $publicTitle,
         private readonly ?int $projectItemSet,
     ) {
     }
@@ -56,11 +56,7 @@ final class ResourceScopeResolver
         if ($item === null || !self::isProject($item['class'], $item['item_sets'], $this->projectItemSet)) {
             throw self::unavailable();
         }
-        $filter = self::filterFor(($this->publicTitle)($itemId));
-        if ($filter === null) {
-            throw self::unavailable();
-        }
-        return $filter;
+        return self::filterFor($itemId);
     }
 
     /**
@@ -78,30 +74,10 @@ final class ResourceScopeResolver
         return $projectItemSet !== null && in_array($projectItemSet, array_map('intval', $itemSetIds), true);
     }
 
-    /**
-     * `project_s:=`<title>``, or null when the title cannot be matched
-     * literally. Typesense has no escape for a backtick inside a
-     * backtick-quoted value: one would end the value early and let the rest of
-     * the title act as filter syntax. A trailing `*` or `\`, or a value wrapped
-     * in double quotes, would be reinterpreted too (the same values
-     * {@see SearchRequest} refuses as user filters). Stripping such characters
-     * would point the scope at a different title, so the scope is refused.
-     */
-    public static function filterFor(string $title): ?string
+    /** `project_id_s:=`<id>``: digits only, so nothing in it can be read as syntax. */
+    public static function filterFor(int $itemId): string
     {
-        if (
-            $title === ''
-            || trim($title) !== $title
-            || str_contains($title, '`')
-            || str_ends_with($title, '*')
-            || str_ends_with($title, '\\')
-            || (strlen($title) > 1 && str_starts_with($title, '"') && str_ends_with($title, '"'))
-            || preg_match('/[\x00-\x1F\x7F]/', $title)
-        ) {
-            return null;
-        }
-        $filter = self::FIELD . ':=`' . $title . '`';
-        return FilterExpression::problem($filter) === null ? $filter : null;
+        return self::FIELD . ':=`' . $itemId . '`';
     }
 
     public static function unavailable(): RequestValidationException

@@ -56,13 +56,14 @@ string or form.
   the item through the Omeka API as the current user (a private or absent item
   is not found), requires it to be a project (resource class `foaf:Project`, or
   membership of the profile's `project` authority item set), and filters on
-  `` project_s:=`<title>` ``, the item's title exactly as the indexer stores it.
-  A title Typesense cannot match literally (one containing a backtick, ending in
-  `*` or `\`, or wrapped in double quotes) gives no scope.
+  `` project_id_s:=`<item id>` ``, the field the indexer fills with each
+  record's project item id (since 1.35.0). Before 1.38.0 it filtered on the
+  project's title, which merged same-titled projects and gave no scope for a
+  title Typesense cannot match literally.
 
 An unusable scope answers `400` with `invalid_block_scope` — the same code and
 message for an absent block or item, a private item, an item that is not a
-project, a profile the scope does not belong to and an unusable title, so the
+project and a profile the scope does not belong to, so the
 answer reveals nothing about which ids exist. Sending both `block_id` and
 `scope_item` answers `400` with `conflicting_scope`: two scopes are refused,
 never combined.

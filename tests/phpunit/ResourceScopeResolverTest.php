@@ -47,20 +47,26 @@ final class ResourceScopeResolverTest extends TestCase
                 $item = self::ITEMS[$id] ?? null;
                 return $item === null ? null : ['class' => $item['class'], 'item_sets' => $item['item_sets']];
             },
-            static fn(int $id): string => self::ITEMS[$id]['title'] ?? '',
             self::PROJECT_SET,
         );
     }
 
-    public function testAProjectIsScopedToItsExactIndexedTitle(): void
+    /**
+     * Scoped by the project's item id: same-titled projects stay apart, a
+     * renamed one keeps its records, and a title Typesense could not match
+     * literally (a backtick, a trailing `*`) no longer hides the block.
+     */
+    public function testAProjectIsScopedToItsItemId(): void
     {
         $resolver = $this->resolver();
-        self::assertSame('project_s:=`Muslim Youth in Kenya`', $resolver->resolve(1797, 'research_items'));
-        self::assertSame('project_s:=`Set-only project`', $resolver->resolve(1800, 'research_items'), 'The project item set alone qualifies.');
-        self::assertSame('project_s:=`Class-only project`', $resolver->resolve(1801, 'research_items'), 'The foaf:Project class alone qualifies.');
+        self::assertSame('project_id_s:=`1797`', $resolver->resolve(1797, 'research_items'));
+        self::assertSame('project_id_s:=`1800`', $resolver->resolve(1800, 'research_items'), 'The project item set alone qualifies.');
+        self::assertSame('project_id_s:=`1801`', $resolver->resolve(1801, 'research_items'), 'The foaf:Project class alone qualifies.');
+        self::assertSame('project_id_s:=`2001`', $resolver->resolve(2001, 'research_items'), 'Its title is not part of the filter.');
+        self::assertNull(FilterExpression::problem(ResourceScopeResolver::filterFor(2001)));
     }
 
-    /** Absent, private, not a project, wrong corpus, unusable title: one answer for all. */
+    /** Absent, private, not a project, wrong corpus: one answer for all. */
     public function testEveryRefusalIsTheSameError(): void
     {
         $resolver = $this->resolver();
@@ -70,8 +76,6 @@ final class ResourceScopeResolverTest extends TestCase
                 'absent or private' => [999999, 'research_items'],
                 'not a project' => [2000, 'research_items'],
                 'wrong profile' => [1797, 'research_projects'],
-                'backtick in the title' => [2001, 'research_items'],
-                'no public title' => [2002, 'research_items'],
             ] as $case => [$id, $profile]
         ) {
             try {
@@ -96,35 +100,6 @@ final class ResourceScopeResolverTest extends TestCase
         self::assertSame([], $this->reads);
     }
 
-    /**
-     * Typesense has no escape for a backtick inside a backtick-quoted value; a
-     * title carrying one, or a trailing wildcard/backslash, or a quoted phrase,
-     * would be read as syntax. Such a title yields no scope rather than a
-     * mangled (and so different, possibly wider) one.
-     */
-    public function testATitleThatCannotBeMatchedLiterallyYieldsNoScope(): void
-    {
-        foreach (
-            [
-                'Break`) || (is_public:=false',
-                'Back`tick',
-                '`',
-                'Prefix*',
-                'Trailing\\',
-                '"Quoted phrase"',
-                ' padded ',
-                "New\nline",
-                '',
-                str_repeat('x', FilterExpression::MAX_LENGTH),
-            ] as $title
-        ) {
-            self::assertNull(ResourceScopeResolver::filterFor($title), json_encode($title) ?: '');
-        }
-        $filter = ResourceScopeResolver::filterFor('Islam & (Politics) || "Peace" — Côte d’Ivoire');
-        self::assertSame('project_s:=`Islam & (Politics) || "Peace" — Côte d’Ivoire`', $filter);
-        self::assertNull(FilterExpression::problem((string) $filter));
-    }
-
     public function testTheScopeIsEnforcedInsideEveryQueryWithVisibilityFirst(): void
     {
         $profile = $this->profile();
@@ -134,7 +109,7 @@ final class ResourceScopeResolverTest extends TestCase
             'filters' => ['project_s' => ['Another project']],
         ]);
         self::assertSame(
-            'is_public:=true && (project_s:=`Muslim Youth in Kenya`) && project_s:=[`Another project`]',
+            'is_public:=true && (project_id_s:=`1797`) && project_s:=[`Another project`]',
             $params['filter_by'],
             'A user filter on another project narrows to nothing; it never replaces the scope.',
         );
@@ -151,7 +126,7 @@ final class ResourceScopeResolverTest extends TestCase
         }
         self::assertSame([], $this->reads, 'Nothing is looked up for a conflicting request.');
 
-        self::assertSame('project_s:=`Muslim Youth in Kenya`', $scopes->resolveScope(null, 1797, 'research_items'));
+        self::assertSame('project_id_s:=`1797`', $scopes->resolveScope(null, 1797, 'research_items'));
         self::assertSame('type_s:=`Text`', $scopes->resolveScope(5, null, 'research_items'), 'block_id alone still works.');
         self::assertNull($scopes->resolveScope(null, null, 'research_items'));
     }
