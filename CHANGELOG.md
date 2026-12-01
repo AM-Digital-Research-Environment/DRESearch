@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-01
+
 **Upgrade:** rebuild Research items (`research_items`), Organisations (`research_organisations`), People (`research_people`), Locations (`research_locations`), Subjects (`research_subjects`), Publications (`research_publications`), YouTube videos (`research_videos`) and Cluster Chronicles (`research_chronicles`). Each gains or changes fields, so rebuild rather than wait for edits. Research items must have been rebuilt on 1.35.0 or later (for `project_id_s`), as that release required. No database change, no new table; the Typesense schemas change, which the rebuilds apply.
 
 ### Changed
