@@ -368,7 +368,7 @@ class MaintenanceController extends AbstractActionController
      *         rows:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>,
      *         hidden:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>}>}
      */
-    private function collectPopular(bool $analyticsEnabled): array
+    private function collectPopular(bool $analyticsEnabled = true): array
     {
         $minCount = max(1, (int) ($this->popularSearches['min_count'] ?? 5));
         $limit = max(1, min(10, (int) ($this->popularSearches['limit'] ?? 5)));
