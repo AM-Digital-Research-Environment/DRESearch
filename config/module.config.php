@@ -452,7 +452,7 @@ return [
         // See SearchProfile::SUBTITLE_DEFAULTS for each kind's.
         'profiles' => [
 
-            // Research items — resource template 10. Eight facets resolved from
+            // Research items — resource template 10. Its facets are resolved from
             // linked authority items (three share a property and are split by
             // the target's dcterms:type / item set; see ResearchItemMapper).
             'research_items' => [
@@ -600,7 +600,7 @@ return [
             ],
 
             // Publications — the cluster bibliography (journal articles, books,
-            // chapters, theses, …). These span ~10 type-specific templates but
+            // chapters, theses, …). These span some twenty type-specific templates but
             // share a single item set, so the corpus is defined by item_set_id
             // (template_id is null). Links are unambiguous: bibo:authorList =
             // authors, dcterms:isPartOf = journal/book title, dcterms:publisher =
@@ -715,8 +715,8 @@ return [
                 ],
 
                 'facets' => [
-                    // One episode → one series (single-valued). Currently one series
-                    // ("Cluster Conversations"); the facet grows with the corpus.
+                    // One episode → one series (single-valued). Two series so
+                    // far; the facet grows with the corpus.
                     'series_s'    => ['property' => 'dcterms:isPartOf', 'label' => 'Series',   'array' => false],
                     // Derived union of hosts (marcrel:hst) + guests (marcrel:spk); the
                     // card still labels each person by their role. property = null.

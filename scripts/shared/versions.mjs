@@ -63,6 +63,8 @@ const MODULE_INI = /^version\s*=\s*"([^"]*)"/m;
 // CITATION.cff writes both values unquoted; a hand-quoted one still reads and writes.
 const CFF_VERSION = /^version:\s*"?([^"\r\n]*?)"?\s*$/m;
 const CFF_DATE = /^date-released:\s*"?([^"\r\n]*?)"?\s*$/m;
+// The README's suggested citation; it read "Version 1.19.1" for eighteen releases.
+const README_CITATION = /\(Version ([^)\s]+)\) \[Computer software\]/;
 
 /**
  * `write: null` marks a declaration the writer does not own. package.json and
@@ -94,6 +96,12 @@ export const DECLARATIONS = [
     file: 'CITATION.cff',
     get: (root) => read(root, 'CITATION.cff').match(CFF_VERSION)?.[1] || null,
     pattern: CFF_VERSION,
+  },
+  {
+    label: 'README.md (citation)',
+    file: 'README.md',
+    get: (root) => read(root, 'README.md').match(README_CITATION)?.[1] || null,
+    pattern: README_CITATION,
   },
 ];
 

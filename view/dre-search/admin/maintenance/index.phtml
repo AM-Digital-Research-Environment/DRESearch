@@ -2,7 +2,7 @@
 /**
  * @var \Laminas\View\Renderer\PhpRenderer $this
  * @var bool $configured
- * @var list<array{name:string, label:string, collection:string, reachable:bool, documents:?int, error:?string, state:array<string,mixed>}> $profiles
+ * @var list<array{name:string, label:string, collection:string, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}> $profiles
  * @var \DRESearch\Form\MaintenanceForm $form
  * @var float $min_retained_ratio share of the live documents a rebuild must keep
  * @var array{enabled:bool,rows:list<array{profile:string,kind:string,q:string,count:int}>} $analytics

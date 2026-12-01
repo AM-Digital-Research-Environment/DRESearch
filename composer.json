@@ -1,6 +1,6 @@
 {
   "name": "am-digital-research-environment/dre-search",
-  "description": "Typesense-backed faceted search for the Africa Multiple DRE Omeka S instance. Indexes research items directly from the Omeka dashboard via MySQL; Typesense is optional.",
+  "description": "Typesense-backed faceted search across the corpora of the Africa Multiple DRE Omeka S instance (AMIRA), indexed from the Omeka database; Typesense is optional.",
   "type": "omeka-module",
   "license": "GPL-3.0-or-later",
   "require": {

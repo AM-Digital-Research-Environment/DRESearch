@@ -130,21 +130,26 @@ describe('version declarations', () => {
       join(root, 'CITATION.cff'),
       'cff-version: 1.2.0\nversion: 1.32.2\ndate-released: 2026-10-27\n',
     );
+    writeFileSync(
+      join(root, 'README.md'),
+      '> Madore, F. (2026). _DRE Search_\n> (Version 1.32.2) [Computer software].\n',
+    );
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  it('reads all five sites, the lockfile twice', () => {
+  it('reads all six sites, the lockfile twice', () => {
     expect(readAll(root)).toEqual([
       { label: 'config/module.ini', version: '1.32.2' },
       { label: 'package.json', version: '1.32.2' },
       { label: 'package-lock.json', version: '1.32.2' },
       { label: 'package-lock.json (packages[""])', version: '1.32.1' },
       { label: 'CITATION.cff', version: '1.32.2' },
+      { label: 'README.md (citation)', version: '1.32.2' },
     ]);
     expect(readReleaseDate(root)).toBe('2026-10-27');
   });
 
-  it('writes module.ini and CITATION.cff, leaving the npm files to npm', () => {
+  it('writes module.ini, CITATION.cff and the README citation, not the npm files', () => {
     const plan = planOwned('1.33.0', root).map((step: { file: string; text: string }) =>
       step.file === 'CITATION.cff'
         ? { ...step, text: withReleaseDate(step.text, '2026-11-02') }
@@ -156,6 +161,9 @@ describe('version declarations', () => {
     );
     expect(readFileSync(join(root, 'CITATION.cff'), 'utf8')).toBe(
       'cff-version: 1.2.0\nversion: 1.33.0\ndate-released: 2026-11-02\n',
+    );
+    expect(readFileSync(join(root, 'README.md'), 'utf8')).toContain(
+      '(Version 1.33.0) [Computer software]',
     );
     expect(readAll(root)[1]).toEqual({ label: 'package.json', version: '1.32.2' });
   });

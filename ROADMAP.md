@@ -10,16 +10,17 @@ Status: **done** (merged, not yet released) · **in progress** · **planned** ·
 
 ## Next release
 
-**Done: the coherence review of the DRE theme and modules (2026-11-10).**
-Merged, not yet released; no reindex needed.
-
-| Area    | Item                                                                                                                                                                     | Status                      |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| Client  | The result views (list, grid, map) come from the profile in the bootstrap, not from the profile's name (#55).                                                            | **done**                    |
-| Client  | The header bar's styling surface: documented custom properties on `.dre-search-bar` (#59). The theme still overrides the internal classes until it switches.             | **done**                    |
-| Indexer | The mappers share one document skeleton; no vocabulary fallbacks in mapper code; a snapshot of every profile's documents; one list of kinds, checked (#56).              | **done**                    |
-| Server  | The health endpoint reports when public search has fallen back to the admin key; one table definition for install and uninstall (#57).                                   | **done**                    |
-| Tests   | WebKit browser tests; controller, circuit breaker, export menu and view toggle tests; one visually hidden rule; a formatted Project records count; spacing tokens (#58). | **in progress**: see below. |
+**Done: the repository audit of 2026-12-01.** Merged, not yet released. The
+coherence review's items #55, #56, #57 and #59 shipped in 1.36.0, and the theme
+now styles the header bar through its `--dre-search-bar-*` properties; the rest
+of #58 is below. The audit's fixes (indexing, privacy, the client, the theme
+contract, the AMIRA data model) are listed in the changelog, whose
+**Upgrade:** line names the corpora to rebuild. Considered and left as they
+are: deriving a research section's phase from `dcterms:temporal` (the
+leadership properties give the same answer for all thirteen sections, and the
+interval would phase the synthetic External section) and guards in
+`upgrade()` (Omeka's upgrade action catches nothing, so a guard would be a 500
+where the module already degrades).
 
 ## Planned
 
@@ -97,5 +98,5 @@ token rules. The spacing scale is now read from the tokens and
   budgets. Then a restricted full-text policy (1.34.0) and a stable project
   key (1.35.0).
 - **Repository:** Dependabot security updates, secret scanning and push
-  protection on (2026-10-07); issue #22 closed; the AMIRA deployment pins
-  v1.25.0.
+  protection on (2026-10-07); issue #22 closed. The deployed version is pinned
+  in `omeka-s-docker` (`deploy/amira/modules.txt`).

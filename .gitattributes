@@ -1,8 +1,10 @@
 # Normalise line endings to LF in the repository and on checkout — this module
-# runs on Linux (Docker) and ships a precompiled bundle in asset/dist.
+# runs on Linux (Docker). Its compiled bundle, asset/dist, is built by the
+# release workflow into DRESearch.zip and is not committed (.gitignore).
 * text=auto eol=lf
 
-# Minified vendor/runtime tables can contain literal whitespace character sets.
+# Minified vendor/runtime tables can contain literal whitespace character sets
+# (a locally built asset/dist, should one ever be added).
 asset/dist/*.js -whitespace
 
 # Binary assets (none yet, but keep Git from munging them if added).
@@ -17,9 +19,10 @@ asset/dist/*.js -whitespace
 # --- Release hygiene ---------------------------------------------------------
 # `export-ignore` keeps development-only files out of anything produced by
 # `git archive` — which is what GitHub serves as the "Source code (zip/tar.gz)"
-# assets on a release page, and what `composer archive` builds. Someone who
-# downloads that tarball should get a module they can drop into Omeka, not a
-# Node/PHPUnit workspace.
+# assets on a release page, and what `composer archive` builds. That tarball
+# is the source without vendor/ or asset/dist, so it is not installable as it
+# stands; it should at least not be a Node/PHPUnit workspace. Sites install
+# DRESearch.zip.
 #
 # The installable DRESearch.zip is built separately by .github/workflows/
 # release.yml (it needs vendor/, which is untracked, so it cannot come from

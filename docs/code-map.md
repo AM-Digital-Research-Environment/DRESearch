@@ -180,7 +180,7 @@ DRESearch/
 │       │   ├── tokenBridge.ts · entity.ts               # DRE-theme tokens from JS
 │       │   └── filterChips · headings · identifiers · keyboard · popover · searchHistory ·
 │       │       sparkline · text · thumbnail · typeGlyph
-│       └── styles/                  #   buttons.css · card.css, shared by the components
+│       └── styles/                  #   a11y.css · buttons.css · card.css, shared by the components
 ├── scripts/                         # Tooling (Node unless .php); none of it ships
 │   ├── shared/versions.mjs          #   the version sites: read by lint:version, written by bump
 │   ├── shared/audit-exceptions.mjs  #   documented npm audit exceptions (empty)
@@ -211,9 +211,10 @@ DRESearch/
 │   │                                #   (fixture.ts): search.spec.ts (axe, toggles, skip link) ·
 │   │                                #   touch-targets.spec.ts (measured, not read from the CSS)
 │   └── lighthouse/                  # fixtures (captured from AMIRA), placeholder thumbnails;
-│                                    #   baseline.json once CI has measured it
+│                                    #   baseline.json, measured on the CI runner
 ├── .github/workflows/
-│   ├── ci.yml                       # frontend · browser · php (8.4, 8.5) · release-shape
+│   ├── ci.yml                       # frontend · browser · php (8.4, 8.5) · php-parse-floor (8.2) ·
+│   │                                #   release-shape
 │   ├── release.yml                  # gates (ci.yml) → build (read-only) → publish
 │   ├── lighthouse.yml               # Lighthouse budgets, every PR and push to main
 │   ├── maplibre-pins.yml            # weekly MapLibre lockstep with DRE Visualizations

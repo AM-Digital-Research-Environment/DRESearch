@@ -96,20 +96,31 @@ don't want a search backend.
     by date, plus Relevance / Title.
   - Search covers the title, abstract, transcript, and the people in each episode.
 - A **YouTube videos search** page block: cards show the video's own poster-frame
-  thumbnail, the date, the title, a playlist chip, the speakers (linked to their
+  thumbnail, the date, the title, a chip per playlist, the speakers (linked to their
   person pages), the language, the abstract, a **Transcript** badge when the video
   is full-text searchable, and a **Watch** link to YouTube.
   - Facets: a **Year** range slider, **Playlist**, **Speaker**, and **Language**.
   - Sort: **Newest / Oldest** by date (newest first by default), plus Relevance /
     Title.
   - Search covers the title, abstract, transcript, and the speakers in each video.
+- A **Cluster Chronicles search** page block: the works of the cluster's
+  writers in residence. Cards show the form (Essay, Poem, Image, Event, Video,
+  from the record's class), the people by role, the abstract, and a **Full
+  text** badge for an essay or poem whose text is searchable.
+  - Facets: a **Year** range slider, **Type**, **People**, **Subject**,
+    **Place**, and **Language**.
+  - Search covers the title, the translated title, the people, the abstract,
+    subjects, places and the full text.
 - A **People search** page block: cards show the person's name, affiliation(s),
   role chips, and how many research items and publications they're associated
   with (laid out two-up on wide screens, since the cards are compact).
   - Facets: **Affiliation** and **Role** — Principal investigator, Project member,
     Author, Editor, plus the specific contributor role each person plays on a
     research item (Author, Photographer, Interviewee, Translator, Collector, … —
-    one per `marcrel:*` relator actually in use).
+    one per `marcrel:*` relator actually in use), and the roles they hold on
+    podcasts, videos, Cluster Chronicles and research sections.
+  - Search also covers their other names (`dcterms:alternative`), as it does
+    for organisations, locations and subjects.
 - A **Research sections search** page block: cards show the section name, its
   phase, the project count, the leaders (PIs or spokesperson), the member count,
   and the abstract — including the **External** section. The phase and each
@@ -236,7 +247,7 @@ field dropped below the header row inside 12px gutters:
   module does not install, and an existing install reports search unavailable
   instead of failing the site.
 - A Typesense 30 server (optional)
-- For development only: Node `^20.19`, `^22.13` or `>=24`, and Composer. Sites
+- For development only: Node 24 or later (`.nvmrc`), and Composer. Sites
   install the release archive, which carries the compiled bundle and `vendor/`.
 
 ## Install
@@ -303,12 +314,11 @@ collection and swaps that profile's alias (`dre_research_current`,
 [docs/data-model.md](docs/data-model.md#the-corpora-at-a-glance)) to it
 atomically, so live searches never hit a half-built index.
 
-Run **Reindex all corpora** after deploying this release. Every union profile
-needs its new source markers, Publications needs the full-text availability
-fields, and Locations needs its coordinates. The Locations result toolbar then
-offers an opt-in, lazy-loaded MapLibre map; list remains the default. Research
-items offer list and image-forward gallery views, with the chosen view stored in
-the shareable URL and as a local preference.
+After an upgrade, rebuild what the changelog's **Upgrade:** line for that
+release names. The Locations result toolbar offers an opt-in, lazy-loaded
+MapLibre map; list remains the default. Research items offer list and
+image-forward gallery views, with the chosen view stored in the shareable URL
+and as a local preference.
 
 ### Optional search analytics
 
@@ -459,8 +469,8 @@ no PHP restart.
   `dre_search.profiles`) holds one `SearchProfile` per corpus. The schema
   builder, paged reindexer, query builder, search proxy, and page blocks are all
   parameterised by a profile; a profile's `kind` (`item` | `project` |
-  `publication` | `podcast` | `video` | `person` | `section` | `organisation` |
-  `term`)
+  `publication` | `podcast` | `video` | `chronicle` | `person` | `section` |
+  `organisation` | `term`)
   selects its indexer mapper and its result card.
 - **Search is server-side.** The browser calls the module's own JSON endpoints
   (`/dre-search/api/search`, `/dre-search/api/suggest` per corpus;
@@ -500,7 +510,7 @@ If you use DRE Search in research, cite it via the repository's
 repository** and will export APA or BibTeX for you.
 
 > Madore, F. (2026). _DRE Search: Typesense-backed faceted search for Omeka S_
-> (Version 1.19.1) [Computer software].
+> (Version 1.37.2) [Computer software].
 > https://github.com/AM-Digital-Research-Environment/DRESearch
 
 ## Licence
