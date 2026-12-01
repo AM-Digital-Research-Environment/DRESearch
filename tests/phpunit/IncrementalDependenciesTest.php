@@ -24,10 +24,11 @@ final class IncrementalDependenciesTest extends TestCase
     }
 
     /**
-     * Saving a country reaches the records placed in its cities (city →
-     * country is an isPartOf hierarchy the documents read), but saving a
-     * university does not reach every record of every person affiliated
-     * with it: a document embeds its people's names, not their employers.
+     * Saving a country reaches the records placed in its cities (a record's
+     * country is its place's dcterms:isPartOf), but saving a university does
+     * not reach every record of every person affiliated with it, although
+     * people link their institution through the same dcterms:isPartOf: a
+     * document embeds its people's names, not their employers.
      */
     public function testTheSecondHopFollowsOnlyTheAuthorityHierarchy(): void
     {
@@ -39,7 +40,7 @@ final class IncrementalDependenciesTest extends TestCase
 
         $this->item(10, 'University of Bayreuth');
         $this->item(11, 'Doe, Jane');
-        $this->linkValue(11, 'schema:affiliation', 10);
+        $this->linkValue(11, 'dcterms:isPartOf', 10);
         $this->item(12, 'An interview');
         $this->linkValue(12, 'marcrel:ive', 11);
 

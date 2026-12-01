@@ -60,12 +60,15 @@ final class IncrementalIndexer
      * to, what links to them, and the second hop that carries authority
      * hierarchies (city → country). One batched query per 500 ids.
      *
-     * The second hop follows only dcterms:type and dcterms:isPartOf, the two
-     * properties of a linked authority a document reads
-     * ({@see AuthorityResolver}). Following every property made saving a hub
-     * (a university, a research section) queue everything linked to anything
-     * linked to it — thousands of records, past the pending limit, which
-     * paused public search until the worker caught up.
+     * The second hop is the one path a document reads through: a record's
+     * place (the property its profile reads `country_ss` from) and that
+     * place's dcterms:isPartOf, whose title is the record's country
+     * ({@see ResearchItemMapper}, {@see AuthorityResolver}). Following every
+     * property made saving a hub queue everything linked to anything linked
+     * to it: people link their institution through dcterms:isPartOf, so
+     * saving the University of Bayreuth reached every record of every
+     * affiliated person, past the pending limit, which paused public search
+     * until the worker caught up.
      *
      * @param list<int> $itemIds
      * @return list<int>
@@ -77,13 +80,22 @@ final class IncrementalIndexer
             return [];
         }
         $out = [];
-        $hierarchy = array_values($this->properties->ids(['dcterms:type', 'dcterms:isPartOf']));
+        $places = [];
+        foreach ($this->registry->all() as $profile) {
+            $term = $profile->property('country_ss');
+            if ($term !== null) {
+                $places[$term] = true;
+            }
+        }
+        $placeIds = array_values($this->properties->ids(array_keys($places)));
+        $partOf = $this->properties->id('dcterms:isPartOf');
         foreach (array_chunk($itemIds, 500) as $chunk) {
             $list = implode(',', $chunk);
             $sql = "SELECT DISTINCT value_resource_id AS id FROM value WHERE resource_id IN ($list) AND value_resource_id IS NOT NULL"
                 . " UNION SELECT resource_id AS id FROM value WHERE value_resource_id IN ($list)"
-                . ($hierarchy === [] ? '' : ' UNION SELECT a.resource_id AS id FROM value a JOIN value b ON a.value_resource_id = b.resource_id'
-                . " WHERE b.value_resource_id IN ($list) AND b.property_id IN (" . implode(',', $hierarchy) . ')');
+                . ($placeIds === [] || $partOf === null ? '' : ' UNION SELECT a.resource_id AS id FROM value a JOIN value b ON a.value_resource_id = b.resource_id'
+                . " WHERE b.value_resource_id IN ($list) AND b.property_id = $partOf"
+                . ' AND a.property_id IN (' . implode(',', $placeIds) . ')');
             for ($attempt = 1;; $attempt++) {
                 try {
                     array_push($out, ...array_map('intval', $this->connection->executeQuery($sql)->fetchFirstColumn()));
