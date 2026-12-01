@@ -941,6 +941,17 @@ return [
                         // single query, replacing the former catch-all "Research
                         // contributor" bucket that hid which role each person played.
                         ['per_property' => true, 'from_template' => 10, 'vocabulary' => 'marcrel'],
+                        // The corpora beyond research items and publications, so a
+                        // person who appears only there (a podcast guest, a section
+                        // spokesperson, a writer in residence) has a role to find
+                        // them by. Chronicles' roles are per relator, as above.
+                        ['label' => 'Section principal investigator', 'from_template' => 7, 'properties' => ['dcterms:creator']],
+                        ['label' => 'Section spokesperson', 'from_template' => 7,  'properties' => ['marcrel:spk']],
+                        ['label' => 'Section member',       'from_template' => 7,  'properties' => ['foaf:member']],
+                        ['label' => 'Podcast host',         'from_template' => 21, 'properties' => ['marcrel:hst', 'marcrel:sht']],
+                        ['label' => 'Podcast guest',        'from_template' => 21, 'properties' => ['marcrel:spk']],
+                        ['label' => 'Video speaker',        'from_template' => 22, 'properties' => ['marcrel:spk']],
+                        ['per_property' => true, 'from_template' => 34, 'vocabulary' => 'marcrel'],
                     ],
                 ],
             ],
@@ -1034,15 +1045,19 @@ return [
                     'counts' => [
                         // Projects funded by this institution (frapo:isFundedBy).
                         'project_count' => ['from_template' => 5,  'properties' => ['frapo:isFundedBy']],
-                        // Research items crediting this organisation in any role
-                        // (marcrel:* etc.) — the "contributed items" figure groups have.
-                        'item_count'    => ['from_template' => 10],
+                        // Research items crediting this organisation in a role
+                        // (marcrel:*) — the "contributed items" figure groups have.
+                        // Not any link: an item names an organisation as its
+                        // subject (dcterms:subject), funder or current location
+                        // (dcterms:provenance) without the organisation having
+                        // contributed to it.
+                        'item_count'    => ['from_template' => 10, 'vocabulary' => 'marcrel'],
                         // People who name this organisation as their affiliation.
                         'people_count'  => ['from_template' => 4,  'properties' => ['dcterms:isPartOf']],
                     ],
                     'roles' => [
                         ['label' => 'Funder',           'from_template' => 5,  'properties' => ['frapo:isFundedBy']],
-                        ['label' => 'Contributor',      'from_template' => 10],
+                        ['label' => 'Contributor',      'from_template' => 10, 'vocabulary' => 'marcrel'],
                         ['label' => 'Host institution', 'from_template' => 4,  'properties' => ['dcterms:isPartOf']],
                     ],
                 ],

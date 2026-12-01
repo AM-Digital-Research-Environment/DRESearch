@@ -328,7 +328,7 @@ final class OmekaSourceRepository
      * both the project item-count and the person counts/roles. One query per rule.
      *
      * @param list<int> $ids
-     * @param array{properties?:?list<string>, from_template?:?int, from_item_set?:?int} $rule
+     * @param array{vocabulary?:string, properties?:?list<string>, from_template?:?int, from_item_set?:?int} $rule
      * @return array<int, int>
      */
     public function reverseCount(array $ids, array $rule): array
@@ -340,6 +340,16 @@ final class OmekaSourceRepository
 
         $where = ["v.value_resource_id IN ($idList)", "v.is_public = 1", "r.is_public = 1"];
         $params = [];
+        $join = '';
+
+        // Narrow to a whole vocabulary (every marcrel:* role), as the
+        // per-property roles do: a count of "items crediting" an entity must
+        // not take its subject or current-location links for credits.
+        if (!empty($rule['vocabulary'])) {
+            $join = ' JOIN property p ON p.id = v.property_id JOIN vocabulary vo ON vo.id = p.vocabulary_id';
+            $where[] = 'vo.prefix = :vocab';
+            $params['vocab'] = (string) $rule['vocabulary'];
+        }
 
         $props = $rule['properties'] ?? null;
         if (is_array($props) && $props !== []) {
@@ -361,6 +371,7 @@ final class OmekaSourceRepository
         $sql = 'SELECT v.value_resource_id AS pid, COUNT(DISTINCT v.resource_id) AS cnt'
             . ' FROM value v'
             . ' JOIN resource r ON v.resource_id = r.id'
+            . $join
             . ' WHERE ' . implode(' AND ', $where)
             . ' GROUP BY v.value_resource_id';
 

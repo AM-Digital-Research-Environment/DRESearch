@@ -80,6 +80,10 @@ final class DocumentAssemblerTest extends TestCase
         $this->linkValue(51, 'frapo:isFundedBy', 40);
         $this->item(60, 'Recording', 10);
         $this->linkValue(60, 'marcrel:ctb', 41);
+        // Named as a record's subject and current location: no contribution.
+        $this->item(61, 'A photograph of the university', 10);
+        $this->linkValue(61, 'dcterms:subject', 40);
+        $this->linkValue(61, 'dcterms:provenance', 40);
         $this->item(70, 'Doe, Jane', 4);
         $this->linkValue(70, 'dcterms:isPartOf', 40);
         $source = new OmekaSourceRepository($this->db, $profile);
@@ -116,6 +120,22 @@ final class DocumentAssemblerTest extends TestCase
 
         self::assertSame('Essay', $docs[0]['type_s'] ?? null, 'The class read by the source reaches the mapper.');
         self::assertArrayNotHasKey('type_s', $docs[1]);
+    }
+
+    /** A person who appears only in a podcast or a research section still has roles. */
+    public function testPeopleTakeRolesFromPodcastsAndSections(): void
+    {
+        $profile = $this->configProfile('research_people');
+        $this->item(70, 'Doe, Jane', 4, [18]);
+        $this->item(90, 'An episode', 21);
+        $this->linkValue(90, 'marcrel:spk', 70);
+        $this->item(91, 'Mobilities', 7);
+        $this->linkValue(91, 'foaf:member', 70);
+        $source = new OmekaSourceRepository($this->db, $profile);
+
+        $docs = (new DocumentAssembler($source, new ReverseLinkMapper($profile), $profile))->documents($source->rows([70]));
+
+        self::assertSame(['Section member', 'Podcast guest'], $docs[0]['roles_ss'] ?? null);
     }
 
     public function testItemLinkCountsTheResearchItemsOfAProject(): void
