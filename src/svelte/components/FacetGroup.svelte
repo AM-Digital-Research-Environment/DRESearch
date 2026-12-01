@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { FacetCount, FacetSearch } from '../lib/types';
   import { formatNumber, t } from '../lib/i18n';
   import { foldAccents } from '../lib/text';
@@ -42,7 +43,10 @@
       remote = null;
     }
     failed = false;
-    loading = value !== '' && !!search && remote === null;
+    // Untracked: the answer this effect stores in `remote` must not re-run it,
+    // or every answer schedules the next request, four a second for as long as
+    // the box holds text.
+    loading = value !== '' && !!search && untrack(() => remote === null);
     if (!value || !search) {
       answeredQuery = '';
       return;
@@ -70,7 +74,10 @@
 
   // Once a facet has more values than fit comfortably, offer a type-to-filter box
   // and scroll the list — no "show N more" expander.
-  const searchable = $derived(counts.length > COLLAPSED);
+  // Kept while the box holds text: a narrowed result set can drop the facet to
+  // a few values, and unmounting the box then would strand its filter with no
+  // way to clear it.
+  const searchable = $derived(counts.length > COLLAPSED || query.trim() !== '');
 
   const searching = $derived(query.trim() !== '');
   // Match accent-insensitively (fold diacritics + lowercase on both sides), so

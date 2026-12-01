@@ -81,6 +81,41 @@ describe('facet value search', () => {
     await waitFor(() => expect(resolvers).toHaveLength(2), { timeout: 2000 });
   });
 
+  it('asks once per search, not again after each answer', async () => {
+    const search = vi.fn().mockResolvedValue([{ value: 'Rare topic', count: 1 }]);
+    render(FacetGroup, {
+      field: 'subject_ss',
+      label: 'Subjects',
+      counts: Array.from({ length: 20 }, (_, i) => ({ value: `Subject ${i}`, count: 3 })),
+      selected: [],
+      searchValues: search,
+      onToggle: vi.fn(),
+    });
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'rare' } });
+    await screen.findByRole('checkbox', { name: /Rare topic/ });
+    // Three more debounce windows: an answer that re-ran the effect would
+    // have asked again in each.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(search).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the search box while it holds text, even when the facet narrows', async () => {
+    const props = {
+      field: 'type_s',
+      label: 'Type',
+      counts: Array.from({ length: 20 }, (_, i) => ({ value: `Type ${i}`, count: 3 })),
+      selected: [] as string[],
+      onToggle: vi.fn(),
+    };
+    const view = render(FacetGroup, props);
+    await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Type 1' } });
+    await view.rerender({ ...props, counts: props.counts.slice(0, 3) });
+    const box = screen.getByRole('searchbox');
+    await fireEvent.input(box, { target: { value: '' } });
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
   it('names each checkbox list after its facet', async () => {
     render(FacetGroup, {
       field: 'type_s',
