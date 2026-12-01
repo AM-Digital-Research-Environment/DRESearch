@@ -768,7 +768,7 @@ msgstr ""
 msgid "Recent searches"
 msgstr ""
 
-#: view/common/resource-page-block-layout/dre-search-project-records.phtml:25
+#: view/common/resource-page-block-layout/dre-search-project-records.phtml:23
 msgid "Records of this project"
 msgstr ""
 

@@ -181,10 +181,11 @@ function projectRecordsPage(): string {
     endpoints: ENDPOINTS,
     initial_response: searchResponse(HITS),
   };
-  return `<details class="dre-search-project-records dre-search-block" aria-labelledby="dre-search-title-r1797" open>
+  return `<h2 class="dre-search-project-records__heading" id="dre-search-title-r1797">Records of this project</h2>
+<details class="dre-search-project-records dre-search-block" aria-labelledby="dre-search-title-r1797" open>
   <summary class="dre-search-project-records__head">
     <span class="dre-search-project-records__headwrap">
-      <h2 class="dre-search-project-records__title" id="dre-search-title-r1797">Records of this project</h2>
+      <span class="dre-search-project-records__title">Records of this project</span>
       <span class="dre-search-project-records__count">2</span>
     </span>
     <span class="dre-search-project-records__chevron" aria-hidden="true"></span>

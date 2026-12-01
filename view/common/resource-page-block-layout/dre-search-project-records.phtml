@@ -13,16 +13,20 @@
  *
  * The block replaces the theme's Linked resources on a project's page and sits
  * beside DRE Visualizations' dashboard, so it wears the same disclosure they
- * do: a <details>, open by default, whose summary holds the page-section h2
- * (the theme's global h2, not the search block's own title style) and a
- * chevron.
+ * do: a <details>, open by default, whose summary shows the section title at
+ * the theme's h2 scale and a chevron. The section's real <h2> sits, visually
+ * hidden, before the <details>, as in the theme's Linked resources: a heading
+ * may not sit inside the summary's <span> wrapper, and inside a <summary>
+ * (a button) assistive technology flattens it to text anyway.
  */
 $id = 'r' . (int) $itemId;
+$title = $this->translate('Records of this project');
 ?>
+<h2 class="dre-search-project-records__heading" id="dre-search-title-<?= $this->escapeHtmlAttr($id) ?>"><?= $this->escapeHtml($title) ?></h2>
 <details class="dre-search-project-records dre-search-block" aria-labelledby="dre-search-title-<?= $this->escapeHtmlAttr($id) ?>" open>
     <summary class="dre-search-project-records__head">
         <span class="dre-search-project-records__headwrap">
-            <h2 class="dre-search-project-records__title" id="dre-search-title-<?= $this->escapeHtmlAttr($id) ?>"><?= $this->escapeHtml($this->translate('Records of this project')) ?></h2>
+            <span class="dre-search-project-records__title"><?= $this->escapeHtml($title) ?></span>
             <span class="dre-search-project-records__count"><?= $this->escapeHtml(\DRESearch\Site\ResourcePageBlockLayout\ProjectRecords::formatCount((int) $found)) ?></span>
         </span>
         <span class="dre-search-project-records__chevron" aria-hidden="true"></span>

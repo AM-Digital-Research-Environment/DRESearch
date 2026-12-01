@@ -382,11 +382,14 @@
         </div>
       {:else if isLoading}<ResultSkeleton count={activeProfile === ALL ? 8 : 6} />
       {:else if activeProfile === ALL && unionResponse}
+        <!-- The h2 between the page's h1 and the cards' h3, as a corpus tab
+             (App) gives its results. -->
+        <h2 class="dre-sr-only">{t('search_results')}</h2>
         <header class="dre-fed__all-summary">
           <span>
             <strong>{formatNumber(unionResponse.found)}</strong>
             {resultWord(unionResponse.found)}
-          </span><span>{t('all_no_facets')}</span><CopyLinkButton />
+          </span><span class="dre-fed__all-hint">{t('all_no_facets')}</span><CopyLinkButton />
         </header>
         {#if unionResponse.found === 0}<div class="dre-fed__empty">
             {query ? t('no_results_title') : t('corpus_empty')}
@@ -626,6 +629,7 @@
     .dre-fed__search,
     .dre-fed__chooser,
     .dre-fed__tabs,
+    .dre-fed__all-hint,
     .dre-fed__error {
       display: none;
     }

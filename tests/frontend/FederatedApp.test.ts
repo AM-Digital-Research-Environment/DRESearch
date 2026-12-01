@@ -76,6 +76,9 @@ describe('the All results page in the URL', () => {
     vi.mocked(searchUnion).mockImplementation(async (_url, req) => union(req.page ?? 1, 100));
     mount();
     await screen.findByText('Hit on page 3');
+    // The merged hits' h3 titles sit under an h2, as a corpus tab's do.
+    expect(screen.getByRole('heading', { level: 2, name: 'Search results' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Hit on page 3' })).toBeTruthy();
     expect(vi.mocked(searchUnion).mock.calls[0]?.[1]).toMatchObject({ q: 'islam', page: 3 });
     await fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     await screen.findByText('Hit on page 4');
