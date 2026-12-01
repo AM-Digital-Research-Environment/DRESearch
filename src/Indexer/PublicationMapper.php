@@ -40,6 +40,23 @@ final class PublicationMapper extends AbstractMapper
     {
         $bag = new ValueBag($values);
         $doc = $this->skeleton($item, $bag, 'bibo:abstract');
+        // A bilingual publication has one bibo:abstract per language
+        // (@language-tagged). All of them are searchable; the first leads, as
+        // the card shows the start or the window around a match.
+        $abstracts = [];
+        foreach ($bag->rows('bibo:abstract') as $row) {
+            // Literal text only: a link or URI value is not an abstract.
+            if ($row['vrid'] !== null || ($row['uri'] ?? null) !== null) {
+                continue;
+            }
+            $text = trim((string) ($row['value'] ?? ''));
+            if ($text !== '' && !in_array($text, $abstracts, true)) {
+                $abstracts[] = $text;
+            }
+        }
+        if (count($abstracts) > 1) {
+            $doc['abstract'] = implode("\n\n", $abstracts);
+        }
 
         // Extracted publication full text is a search-only payload.
         $fulltext = $bag->firstLiteral($this->displayProperty('fulltext'));
@@ -124,14 +141,15 @@ final class PublicationMapper extends AbstractMapper
         }
         $start = $bag->firstLiteral('bibo:pageStart');
         $end = $bag->firstLiteral('bibo:pageEnd');
-        if ($start !== null && $end !== null) {
+        if ($start !== null && $end !== null && $end !== $start) {
             return $start . '–' . $end; // en dash
         }
         if ($start !== null) {
-            return $start;
+            return $start; // alone, or a one-page item ("42", not "42–42")
         }
         if (($num = $bag->firstLiteral('bibo:numPages')) !== null) {
-            return $num . ' pp.';
+            // Some records already say "250 pp." or "xii, 250 p.".
+            return preg_match('/\bpp?\.?$/i', $num) === 1 ? $num : $num . ' pp.';
         }
         return null;
     }
