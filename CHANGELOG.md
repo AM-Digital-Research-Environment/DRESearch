@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-01
+
 **Upgrade:** rebuild Subjects & tags (`research_subjects`). No database change; the Typesense schema is unchanged.
 
 ### Added
