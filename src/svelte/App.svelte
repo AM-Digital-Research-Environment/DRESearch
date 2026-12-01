@@ -789,6 +789,7 @@
             found={mapResults.response?.found ?? 0}
             mapped={mapResults.response?.mapped ?? 0}
             itemUrlBase={bootstrap.item_url_base}
+            dataFailed={mapResults.failed}
           />
         {:else if response}
           <!-- Previous results stay visible, dimmed, while the next page or scope

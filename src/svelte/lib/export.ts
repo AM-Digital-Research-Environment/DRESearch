@@ -1,5 +1,5 @@
 import type { ActiveFilters, CardKind, Doc } from './types';
-import { matchFieldLabel, t } from './i18n';
+import { filterFieldLabel, t } from './i18n';
 import { safeExternalUrl } from './text';
 import { pagesOf } from './resultCard';
 
@@ -199,7 +199,8 @@ function bareDoi(d: Doc): string {
 type PubClass = 'article' | 'chapter' | 'book' | 'thesis' | 'report' | 'conference' | 'other';
 function pubClass(d: Doc, kind: CardKind): PubClass {
   const s = (d.type_s ?? '').toLowerCase();
-  if (/(chapter|chapitre|contribution|kapitel)/.test(s)) return 'chapter';
+  // "Book section" (Zotero's and EPub's name for a chapter) before `book`.
+  if (/(chapter|chapitre|contribution|kapitel|book\s*section)/.test(s)) return 'chapter';
   if (/(thesis|dissertation|th[èe]se|phd|doctoral|habilitation)/.test(s)) return 'thesis';
   if (/(report|rapport|working\s*paper|preprint)/.test(s)) return 'report';
   if (/(conference|proceeding|communication|congr[èe]s|symposium)/.test(s)) return 'conference';
@@ -230,7 +231,9 @@ function filterLines(meta: ExportMeta): string[] {
   const lines: string[] = [];
   for (const [field, values] of Object.entries(meta.filters ?? {})) {
     if (!values || values.length === 0) continue;
-    const label = meta.facetLabels?.[field] ?? matchFieldLabel(field);
+    // A filter's name, as its chip shows it ("Project", not the "In" that
+    // reads after "Matched in", nor a raw project_id_s).
+    const label = meta.facetLabels?.[field] ?? filterFieldLabel(field);
     lines.push(`  ${label}: ${values.join(', ')}`);
   }
   const yr = yearLabel(meta.yearFrom, meta.yearTo);
@@ -450,7 +453,8 @@ function toBibtex(docs: Doc[], kind: CardKind, base: string): string {
       add('journal', cont);
       add('volume', d.volume_s);
       add('number', d.issue_s);
-    } else if (type === 'incollection') {
+    } else if (type === 'incollection' || type === 'inproceedings') {
+      // A conference paper's container is its proceedings volume.
       add('booktitle', cont);
       add('publisher', d.publisher_ss?.[0]);
     } else if (type === 'phdthesis') {

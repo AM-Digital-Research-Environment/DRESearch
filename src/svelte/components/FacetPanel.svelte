@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import type { ActiveFilters, Facet, FacetSearch } from '../lib/types';
-  import { t, matchFieldLabel } from '../lib/i18n';
+  import { t, filterFieldLabel } from '../lib/i18n';
   import FacetGroup from './FacetGroup.svelte';
   import FilterChip from './FilterChip.svelte';
   import { buildFilterChips, type FilterChipModel, type ValueLabels } from '../lib/filterChips';
@@ -47,7 +47,7 @@
     // Sidebar facets carry a server-translated label; a filter added from a result
     // card may target a non-sidebar field (e.g. an author) — fall back to its
     // friendly name so the active-filter chip never reads a raw field id.
-    return labels[field] ?? matchFieldLabel(field);
+    return labels[field] ?? filterFieldLabel(field);
   }
 
   // Order the response facets by the configured order; drop empty ones.

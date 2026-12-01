@@ -42,8 +42,27 @@
     /** Matching locations, and how many of them carry coordinates. */
     found?: number;
     mapped?: number;
+    /**
+     * The locations request failed. The parent shows the error and its
+     * retry; the map then announces nothing of its own, where it said
+     * "no locations" right below "the map could not be loaded".
+     */
+    dataFailed?: boolean;
   }
-  const { docs, loading, capped, itemUrlBase, found = 0, mapped = 0 }: Props = $props();
+  const {
+    docs,
+    loading,
+    capped,
+    itemUrlBase,
+    found = 0,
+    mapped = 0,
+    dataFailed = false,
+  }: Props = $props();
+
+  /** Camera moves jump rather than glide for visitors who asked for less motion. */
+  function reducedMotion(): boolean {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  }
   let listOpen = $state(false);
   let container = $state<HTMLDivElement>();
   let map: MapLike | null = null;
@@ -80,9 +99,10 @@
         // The THEME's mode, not the OS's. Asking matchMedia here meant a
         // system-dark visitor who chose light got a light page carrying a
         // dark-matter basemap — the one surface that ignored the toggle.
+        const paintedDark = isDark();
         map = new loaded.Map({
           container: el,
-          style: basemapStyle(isDark()),
+          style: basemapStyle(paintedDark),
           center: [2, 10],
           zoom: 3.2,
           cooperativeGestures: true,
@@ -95,7 +115,8 @@
         // everything the outgoing style owned — custom layers included — so a
         // basemap swap has to re-add them.
         const addDataLayers = () => {
-          if (!map) return;
+          // Already there: a style event that kept the custom layers.
+          if (!map || map.getSource(source)) return;
           const ink = palette();
           map.addSource(source, {
             type: 'geojson',
@@ -152,9 +173,13 @@
             const src = map?.getSource(source) as
               { getClusterExpansionZoom(id: number): Promise<number> } | undefined;
             if (feature && src)
-              void src
-                .getClusterExpansionZoom(feature.properties.cluster_id)
-                .then((zoom) => map?.easeTo({ center: feature.geometry.coordinates, zoom }));
+              void src.getClusterExpansionZoom(feature.properties.cluster_id).then((zoom) =>
+                map?.easeTo({
+                  center: feature.geometry.coordinates,
+                  zoom,
+                  ...(reducedMotion() ? { duration: 0 } : {}),
+                }),
+              );
           });
           map.on('click', 'dre-point', (raw: unknown) => {
             const event = raw as {
@@ -189,6 +214,13 @@
             });
           }
           ready = true;
+          // The theme switched while the map was loading: the toggle handler
+          // below ignores a map that is not ready, so catch up here.
+          if (isDark() !== paintedDark) {
+            const target = map;
+            target.once('styledata', () => addDataLayers());
+            target.setStyle(basemapStyle(isDark()));
+          }
         });
 
         // Follow the theme toggle. A WebGL map resolves its colours once, so
@@ -230,7 +262,7 @@
           [Math.min(...lng), Math.min(...lat)],
           [Math.max(...lng), Math.max(...lat)],
         ],
-        { padding: 48, maxZoom: 8 },
+        { padding: 48, maxZoom: 8, animate: !reducedMotion() },
       );
     }
   });
@@ -243,18 +275,23 @@
   <p class="dre-sr-only" role="status" aria-live="polite" aria-atomic="true">
     {failed
       ? t('map_error')
-      : loading || !ready
-        ? t('loading')
-        : geojson.features.length === 0
-          ? t('map_empty')
-          : ''}
+      : dataFailed
+        ? ''
+        : loading || !ready
+          ? t('loading')
+          : geojson.features.length === 0
+            ? t('map_empty')
+            : ''}
   </p>
   {#if failed}<div class="dre-map__status dre-map__status--error">
       <span>{t('map_error')}</span>
       <button type="button" class="dre-button-secondary" onclick={() => attempt++}>
         {t('try_again')}
       </button>
-    </div>{:else if loading || !ready}<p class="dre-map__status" aria-hidden="true">
+    </div>{:else if dataFailed}{:else if loading || !ready}<p
+      class="dre-map__status"
+      aria-hidden="true"
+    >
       {t('loading')}
     </p>{:else if geojson.features.length === 0}<p class="dre-map__status" aria-hidden="true">
       {t('map_empty')}

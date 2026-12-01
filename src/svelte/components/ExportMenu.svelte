@@ -85,13 +85,25 @@
     });
   });
 
+  // Unmounted while a pull was in flight (another tab, a new search): its
+  // file is not wanted any more.
+  let mounted = true;
+  $effect(() => () => {
+    mounted = false;
+  });
+
   async function run(format: ExportFormat, pressed: HTMLElement | null = null): Promise<void> {
     if (busy) return;
     busy = true;
     error = null;
     let done = false;
+    // What the visitor asked to export, read before the wait: the filters
+    // can change while the documents download, and the file's header must
+    // describe the documents in it.
+    const asked = { query: query.trim(), filters, yearFrom, yearTo, facetLabels };
     try {
       const res = await fetchDocs();
+      if (!mounted) return;
       if (!res.available || !res.complete || res.exported !== res.docs.length) {
         throw new Error(res.error?.message || 'Export response incomplete');
       }
@@ -99,14 +111,7 @@
         error = t('export_empty');
         return;
       }
-      const meta: ExportMeta = {
-        query: query.trim(),
-        found: res.found,
-        filters,
-        yearFrom,
-        yearTo,
-        facetLabels,
-      };
+      const meta: ExportMeta = { ...asked, found: res.found };
       const spec = EXPORT_FORMATS.find((f) => f.format === format)!;
       download(
         exportFilename(spec.extension),

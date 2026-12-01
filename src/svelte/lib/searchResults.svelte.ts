@@ -286,6 +286,9 @@ export function createMapResults(
             console.error('[dre-search] map request failed', e);
             failed = true;
             loading = false;
+            // The previous search's markers are not this search's: clear them
+            // rather than leave them under the error.
+            response = null;
           });
       }, debounceMs);
       return () => {

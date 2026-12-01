@@ -204,7 +204,15 @@ async function loadFromCdn(): Promise<MapLibreGlobal> {
   if (RELATIVE_IMPORT.test(entry) || RELATIVE_IMPORT.test(worker)) {
     throw new Error('MapLibre: unexpected build layout.');
   }
-  const lib: unknown = await import(/* @vite-ignore */ moduleUrl(entry));
+  // The entry's blob (about a megabyte) is needed only until it is imported;
+  // the worker's stays, as MapLibre starts workers from it later.
+  const entryUrl = moduleUrl(entry);
+  let lib: unknown;
+  try {
+    lib = await import(/* @vite-ignore */ entryUrl);
+  } finally {
+    URL.revokeObjectURL(entryUrl);
+  }
   if (!isMapLibre(lib) || typeof lib.setWorkerUrl !== 'function') {
     throw new Error('MapLibre loaded without exposing its browser API.');
   }
