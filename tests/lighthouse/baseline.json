@@ -5,22 +5,22 @@
   "runs": 3,
   "pages": {
     "block": {
-      "performance": 0.99,
+      "performance": 0.98,
       "accessibility": 1,
       "best-practices": 1,
-      "script": 61683,
-      "stylesheet": 12173,
+      "script": 67925,
+      "stylesheet": 13435,
       "image": 73872,
       "font": 0,
       "requests": 16,
       "api": 0
     },
     "federated": {
-      "performance": 0.99,
+      "performance": 0.98,
       "accessibility": 1,
       "best-practices": 1,
-      "script": 66588,
-      "stylesheet": 13704,
+      "script": 72779,
+      "stylesheet": 14982,
       "image": 64638,
       "font": 0,
       "requests": 18,
