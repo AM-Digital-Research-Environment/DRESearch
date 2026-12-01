@@ -117,7 +117,7 @@ jobs:
         run: |
           mkdir -p package/DRESearch
           rsync -a \
-            --exclude='.git' --exclude='node_modules' \
+            --exclude='/.git' --exclude='/node_modules' \
             --exclude='/.gitattributes' --exclude='/.gitignore' \
             --exclude='/.github' --exclude='/.agents' --exclude='/.claude' \
             --exclude='/package' \
@@ -131,7 +131,9 @@ jobs:
             --exclude='/.editorconfig' --exclude='/.nvmrc' --exclude='/CLAUDE.md' \
             ./ package/DRESearch/
           find package -exec touch -d '1980-01-01T00:00:00Z' {} +
-          (cd package && zip -X -r ../DRESearch.zip DRESearch)
+          # Entries in one byte order whatever the filesystem lists first,
+          # so the same tree zips to the same bytes.
+          (cd package && find DRESearch -print | LC_ALL=C sort | zip -X -@ ../DRESearch.zip)
           sha256sum DRESearch.zip > DRESearch.zip.sha256
       - name: Assert the archive has the right shape
         run: |
@@ -140,7 +142,7 @@ jobs:
           # legitimately ship their own tests/ and package.json inside vendor/,
           # and failing the release over those would be noise.
           leaked=$(grep -v '^DRESearch/vendor/' entries.txt | grep -E \
-            '^DRESearch/(tests|scripts|node_modules|\.github|\.agents)/|^DRESearch/(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|playwright\.config\.ts|eslint\.config\.js|svelte\.config\.js|phpcs\.xml\.dist|phpunit\.xml\.dist|phpstan\.neon\.dist|\.prettierrc\.json|\.prettierignore|\.gitattributes|\.gitignore|\.editorconfig|\.nvmrc|CLAUDE\.md)$' || true)
+            '^DRESearch/(tests|scripts|node_modules|\.git|\.github|\.agents|\.claude)/|^DRESearch/(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|playwright\.config\.ts|eslint\.config\.js|svelte\.config\.js|phpcs\.xml\.dist|phpunit\.xml\.dist|phpstan\.neon\.dist|\.prettierrc\.json|\.prettierignore|\.gitattributes|\.gitignore|\.editorconfig|\.nvmrc|CLAUDE\.md)$' || true)
           if [ -n "$leaked" ]; then
             echo "::error::development files present in DRESearch.zip:"; echo "$leaked"; exit 1
           fi

@@ -11,6 +11,7 @@ foreach (['DateDefinition', 'FieldDefinition', 'SortDefinition', 'SourceScope'] 
     require_once $root . '/src/Settings/Definition/' . $class . '.php';
 }
 require_once $root . '/src/Settings/SearchProfile.php';
+require_once $root . '/src/Settings/ProfileRegistry.php';
 // Profile validation reads the valid kinds from the mapper registry.
 require_once $root . '/src/Indexer/MapperRegistry.php';
 require_once $root . '/src/Indexer/SchemaProvider.php';
@@ -23,7 +24,22 @@ $config = require $root . '/config/module.config.php';
 $profiles = $config['dre_search']['profiles'] ?? [];
 $clientTypes = (string) file_get_contents($root . '/src/svelte/lib/types.ts');
 $i18n = (string) file_get_contents($root . '/src/svelte/lib/i18n.ts');
+// Only the label map counts: a field name anywhere else in the file (a
+// FILTER_FIELD_KEYS entry, a comment) would satisfy a search of the whole.
+$matchLabels = preg_match('/const MATCH_FIELD_KEYS[^=]*=\s*\{(.*?)\n\};/s', $i18n, $block) ? $block[1] : '';
+if ($matchLabels === '') {
+    fwrite(STDERR, "src/svelte/lib/i18n.ts: MATCH_FIELD_KEYS not found\n");
+    exit(1);
+}
 $errors = [];
+
+// Checks that span profiles, as the running module applies them: two
+// profiles on one collection alias would index into each other.
+try {
+    \DRESearch\Settings\ProfileRegistry::fromArray($profiles);
+} catch (Throwable $exception) {
+    $errors[] = 'profiles: ' . $exception->getMessage();
+}
 
 foreach ($profiles as $name => $definition) {
     try {
@@ -38,7 +54,7 @@ foreach ($profiles as $name => $definition) {
                 $errors[] = "$name: query_by field $field is missing or unindexed";
             }
             if (!in_array($field, ['title', 'abstract', 'description'], true)
-                && !preg_match('/^\s*' . preg_quote($field, '/') . '\s*:/m', $i18n)
+                && !preg_match('/^\s*' . preg_quote($field, '/') . '\s*:/m', $matchLabels)
             ) {
                 $errors[] = "$name: searchable field $field has no client field-label mapping";
             }

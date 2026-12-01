@@ -342,7 +342,11 @@ async function main() {
     lighthouse: meta.lighthouse,
     userAgent: meta.userAgent,
     runs: args.runs,
-    pages: { ...committed.pages, ...measured },
+    // A full run measures every page in PAGES, so its pages ARE the baseline:
+    // keeping the committed ones would carry a page removed from PAGES
+    // forever, and its "not in PAGES" failure could never be cleared. Only a
+    // run narrowed with --only merges into what is committed.
+    pages: args.only ? { ...committed.pages, ...measured } : measured,
   };
   writeFileSync(join(OUT, 'baseline.json'), `${JSON.stringify(candidate, null, 2)}\n`);
   writeFileSync(join(OUT, 'details.json'), `${JSON.stringify(details, null, 2)}\n`);
