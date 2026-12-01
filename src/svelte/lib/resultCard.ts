@@ -162,7 +162,7 @@ export interface PublicationReference {
   /** The journal or book (the venue), or ''. */
   container: string;
   publisher: string;
-  /** "vol. 4(2), pp. 25–48", or ''. */
+  /** "vol. 4 (2), pp. 25–48", or ''. */
   metrics: string;
   /** What follows the venue: ", " before the metrics, ". " before a publisher, else ''. */
   sepAfterVenue: string;
@@ -191,7 +191,7 @@ export function pagesOf(doc: Doc): { range: string } | { total: string } | null 
 }
 
 /**
- * Volume, issue and pages: "vol. 4(2)", "vol. 4" or "no. 2", then "pp. 25–48".
+ * Volume, issue and pages: "vol. 4 (2)", "vol. 4" or "no. 2", then "pp. 25–48".
  * A range takes the "pp." prefix; a monograph's page COUNT already reads
  * "370 pp." (PublicationMapper), and prefixing it gave "pp. 370 pp.".
  */
@@ -199,7 +199,7 @@ export function publicationMetrics(doc: Doc): string {
   const bits: string[] = [];
   const vol = doc.volume_s ?? '';
   const issue = doc.issue_s ?? '';
-  if (vol && issue) bits.push(`${t('vol_short')} ${vol}(${issue})`);
+  if (vol && issue) bits.push(`${t('vol_short')} ${vol} (${issue})`);
   else if (vol) bits.push(`${t('vol_short')} ${vol}`);
   else if (issue) bits.push(`${t('no_short')} ${issue}`);
   const pages = pagesOf(doc);

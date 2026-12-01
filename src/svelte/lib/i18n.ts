@@ -53,6 +53,7 @@ const ENGLISH_STRINGS: Record<string, string> = {
   result_actions: 'Share and export',
   copy_link: 'Copy link',
   recent_searches: 'Recent searches',
+  forget_search: 'Remove from recent searches',
   popular_searches: 'Popular searches',
 
   // Result export menu.

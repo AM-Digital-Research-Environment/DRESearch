@@ -5,6 +5,18 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+
+- **Remove a recent search.** Each row under _Recent searches_ in the search box has a × that drops it from the list; with the keyboard, highlight it and press Delete, as in a browser's address bar. The × is pointer-only and outside the accessibility tree, since an option's children are presentational and a button there would be nested-interactive.
+
+### Changed
+
+- The issue number now sits a space after the volume on publication cards: "vol. 11 (1)", not "vol. 11(1)".
+
+### Fixed
+
+- **The filter column no longer leaves a header-sized gap above it** once the DRE theme's header slides away while scrolling down. It pins at the theme's new `--sticky-top` (DRE theme 2.56), which drops to the bare gap while the header is hidden, and follows the header back down when it returns. With an older theme it falls back to the header's default height.
+
 ## [1.39.0] - 2026-12-01
 
 ### Added

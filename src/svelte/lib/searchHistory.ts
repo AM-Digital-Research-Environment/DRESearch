@@ -29,3 +29,14 @@ export function rememberSearch(query: string): void {
     // Browsing/searching must still work when storage is blocked.
   }
 }
+
+/** Drop one query from the list (the × beside it, or Delete on its row). */
+export function forgetSearch(query: string): void {
+  const folded = query.toLocaleLowerCase();
+  try {
+    const kept = recentSearches().filter((old) => old.toLocaleLowerCase() !== folded);
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // Storage blocked: there is no list to remove it from.
+  }
+}

@@ -78,6 +78,8 @@ export interface Typeahead<T> {
   blur(): void;
   /** Open the list if there is now something to show (e.g. search starters that just loaded). */
   refresh(): void;
+  /** Highlight option `index` (-1 for none), clamped to the current options. */
+  highlight(index: number): void;
   keydown(e: KeyboardEvent): void;
   /** Abort and clear timers (the component is unmounting). */
   destroy(): void;
@@ -186,6 +188,9 @@ export function createTypeahead<T>(opts: TypeaheadOptions<T>): Typeahead<T> {
     },
     refresh(): void {
       if (focused && hasOptions()) open = true;
+    },
+    highlight(index: number): void {
+      activeIndex = Math.min(index, opts.optionCount() - 1);
     },
     keydown(e: KeyboardEvent): void {
       // An IME uses Enter to confirm the composed characters; that is not a search.

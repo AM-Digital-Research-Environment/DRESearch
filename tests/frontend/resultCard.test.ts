@@ -116,7 +116,7 @@ describe('section leaders', () => {
 describe('publication reference', () => {
   it('writes volume, issue and pages, without doubling a page count', () => {
     expect(publicationMetrics(doc({ volume_s: '4', issue_s: '2', pages_s: '25–48' }))).toBe(
-      'vol. 4(2), pp. 25–48',
+      'vol. 4 (2), pp. 25–48',
     );
     expect(publicationMetrics(doc({ volume_s: '4' }))).toBe('vol. 4');
     expect(publicationMetrics(doc({ issue_s: '2' }))).toBe('no. 2');

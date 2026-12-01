@@ -2,7 +2,7 @@
   import type { SearchApi } from '../lib/api';
   import type { Suggestion } from '../lib/types';
   import { t } from '../lib/i18n';
-  import { recentSearches } from '../lib/searchHistory';
+  import { forgetSearch, recentSearches } from '../lib/searchHistory';
   import { installSlashFocus } from '../lib/keyboard';
   import { createTypeahead, type Typeahead } from '../lib/typeahead.svelte';
 
@@ -138,6 +138,25 @@
     emit(box.text);
   }
 
+  /** Drop a recent search; the highlight stays on the row that takes its place. */
+  function forget(query: string): void {
+    forgetSearch(query);
+    recent = recentSearches();
+    box.highlight(box.activeIndex);
+    if (starters.length === 0) box.close();
+  }
+
+  /** Delete on a highlighted recent search removes it, as in a browser's address bar. */
+  function handleKeydown(e: KeyboardEvent): void {
+    const index = box.activeIndex;
+    if (e.key === 'Delete' && showingStarters && index >= 0 && index < recent.length) {
+      e.preventDefault();
+      forget(recent[index] as string);
+      return;
+    }
+    box.keydown(e);
+  }
+
   function reuseRecent(query: string): void {
     box.setText(query);
     emit(query);
@@ -204,7 +223,7 @@
         box.blur();
         onTypingEnd?.();
       }}
-      onkeydown={(e) => box.keydown(e)}
+      onkeydown={handleKeydown}
     />
     {#if box.text !== ''}
       <button
@@ -253,7 +272,21 @@
                   onmousedown={(e) => e.preventDefault()}
                   onclick={() => reuseRecent(query)}
                 >
-                  {query}
+                  <span class="dre-search-box__recent-text">{query}</span>
+                  {#if group.kind === 'recent'}
+                    <!-- Pointer only, outside the accessibility tree: an option's
+                         children are presentational, so a real button here is
+                         nested-interactive. Keyboard users press Delete. -->
+                    <span
+                      class="dre-search-box__forget"
+                      aria-hidden="true"
+                      title={t('forget_search')}
+                      onclick={(e) => {
+                        e.stopPropagation();
+                        forget(query);
+                      }}
+                    ></span>
+                  {/if}
                 </li>
               {/each}
             </ul>
@@ -426,7 +459,9 @@
     letter-spacing: var(--tracking-wide, 0.04em);
   }
   .dre-search-box__recent {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
     width: 100%;
     margin: 0;
     padding: var(--space-2, 0.5rem);
@@ -440,5 +475,30 @@
   }
   .dre-search-box__recent:hover {
     background: var(--surface-sunken, #f3f0eb);
+  }
+  .dre-search-box__recent-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .dre-search-box__forget {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block: calc(-1 * var(--space-1, 0.25rem));
+    border-radius: var(--radius-sm, 0.375rem);
+    color: var(--muted, #716a66);
+    font-size: var(--text-lg, 1.1875rem);
+    line-height: 1;
+  }
+  /* Drawn here so the row's text stays the query alone. */
+  .dre-search-box__forget::before {
+    content: '×';
+  }
+  .dre-search-box__forget:hover {
+    background: var(--border, #dbd7d1);
+    color: var(--ink, #3c342d);
   }
 </style>

@@ -865,13 +865,15 @@
   .dre-search__facets {
     position: sticky;
     /* Clear DRE-theme's sticky header, as its own record rail does:
-       --scroll-offset is the header's measured height plus a gap. */
-    top: var(--scroll-offset, calc(4.625rem + 1.5rem));
+       --sticky-top is the header's measured height plus a gap, and only the
+       gap once the header has slid away (DRE-theme 2.56+). */
+    top: var(--sticky-top, calc(4.625rem + 1.5rem));
+    transition: top 0.3s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
     align-self: start;
     /* Let the grid item shrink below its content's min-content width so its
        contents (which truncate internally) can never widen the column. */
     min-width: 0;
-    max-height: calc(100vh - var(--scroll-offset, calc(4.625rem + 1.5rem)) - var(--space-md, 1rem));
+    max-height: calc(100vh - var(--sticky-top, calc(4.625rem + 1.5rem)) - var(--space-md, 1rem));
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong, #bfbab3) transparent;
@@ -879,6 +881,12 @@
        lands the headings on the search box's text edge (both = --space-md). */
     padding-inline: var(--space-md, 1rem);
     border-inline-end: 1px solid var(--border-light, #eae8e3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dre-search__facets {
+      transition: none;
+    }
   }
 
   .dre-search__results {

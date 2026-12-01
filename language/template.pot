@@ -823,6 +823,10 @@ msgstr ""
 msgid "Remove filter {label}: {value}"
 msgstr ""
 
+#: src/svelte/lib/i18n.ts (forget_search)
+msgid "Remove from recent searches"
+msgstr ""
+
 #: config/module.config.php (research_items)
 msgid "Research items"
 msgstr ""

@@ -119,6 +119,21 @@ describe('popular searches in the search box', () => {
     expect(input.value).toBe('ivory coast');
   });
 
+  it('removes a recent search with its × or with Delete on the highlighted row', async () => {
+    rememberSearch('benin');
+    rememberSearch('kenya');
+    const { input, onQueryChange } = box([]);
+    await fireEvent.focus(input);
+    const kenya = await screen.findByRole('option', { name: 'kenya' });
+    await fireEvent.click(kenya.querySelector('.dre-search-box__forget') as Element);
+    expect(onQueryChange).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['benin']);
+    await fireEvent.keyDown(input, { key: 'ArrowDown' });
+    await fireEvent.keyDown(input, { key: 'Delete' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(window.localStorage.getItem('dre-search:recent')).toBe('[]');
+  });
+
   it('shows nothing when the instance has no popular searches', async () => {
     const { input } = box([]);
     await fireEvent.focus(input);

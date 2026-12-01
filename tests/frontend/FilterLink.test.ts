@@ -129,7 +129,7 @@ describe('inline filter values', () => {
     } as unknown as Doc);
     expect(document.querySelector('.dre-bcard__ref')?.textContent).toBe(
       "In: Pérouse de Montclos, Marc-Antoine; Dasré, Aurélien (eds.), L'Afrique des religions, " +
-        'vol. 4(2), pp. 25–48. Maisonneuve & Larose-Hémisphères éditions',
+        'vol. 4 (2), pp. 25–48. Maisonneuve & Larose-Hémisphères éditions',
     );
     expect(document.querySelector('.dre-bcard__authors')?.textContent).toBe('Madore, Frédérick');
   });
