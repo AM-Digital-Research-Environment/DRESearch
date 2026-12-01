@@ -415,8 +415,7 @@
             "country_ss": [
                 "Parent country",
                 "dcterms:spatial literal",
-                "dcterms:spatial uri",
-                "   "
+                "dcterms:spatial uri"
             ],
             "provenance_ss": [
                 "dcterms:provenance A",

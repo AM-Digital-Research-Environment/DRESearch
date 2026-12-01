@@ -46,6 +46,9 @@ final class ResearchItemMapperTest extends TestCase
             'slashed range' => ['1999/2001', 1999, self::utc('1999-01-01')],
             'approximate' => ['ca. 1950', 1950, self::utc('1950-01-01')],
             'impossible day' => ['2024-02-30', 2024, self::utc('2024-01-01')],
+            // The first run of four digits is not always a year.
+            'shelf mark first' => ['MS 12345, 1950', 1950, self::utc('1950-01-01')],
+            'identifier digits' => ['Box 3004 (1962)', 1962, self::utc('1962-01-01')],
         ];
     }
 

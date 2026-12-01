@@ -167,7 +167,7 @@ final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
         foreach ($values[$pCountry] ?? [] as $v) {
             if ($v['vrid'] === null) {
                 if (($v['value'] ?? '') !== '') {
-                    $countries[] = $v['value']; // rare literal region
+                    $countries[] = trim((string) $v['value']); // rare literal region
                 }
                 continue;
             }
@@ -239,7 +239,9 @@ final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
         foreach (self::DATE_TERMS as $term) {
             foreach ($values[$term] ?? [] as $v) {
                 $raw = $v['value'] ?? '';
-                if ($raw === '' || !preg_match('/(\d{4})/', $raw, $m)) {
+                // A plausible year, standing alone: not the first four digits of
+                // a shelf mark or an identifier ("MS 12345", "abj-99-0000").
+                if ($raw === '' || !preg_match('/(?<!\d)(1\d{3}|20\d{2})(?!\d)/', $raw, $m)) {
                     continue;
                 }
                 $year = (int) $m[1];
@@ -250,8 +252,18 @@ final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
                 $parts = date_parse($raw);
                 $complete = $parts['error_count'] === 0 && $parts['warning_count'] === 0
                     && $parts['year'] === $year && $parts['month'] !== false && $parts['day'] !== false;
-                $ts = $complete ? strtotime($raw) : false;
-                $epoch = $ts !== false ? $ts : gmmktime(0, 0, 0, 1, 1, $year);
+                // Read in UTC, as the fallback is: strtotime() used the server's
+                // zone, so the same record sorted differently on servers west
+                // and east of Greenwich. An explicit offset in the value wins.
+                $date = null;
+                if ($complete) {
+                    try {
+                        $date = new \DateTimeImmutable($raw, new \DateTimeZone('UTC'));
+                    } catch (\Exception) {
+                        $date = null;
+                    }
+                }
+                $epoch = $date !== null ? $date->getTimestamp() : gmmktime(0, 0, 0, 1, 1, $year);
                 return [$year, $epoch !== false ? $epoch : null];
             }
         }

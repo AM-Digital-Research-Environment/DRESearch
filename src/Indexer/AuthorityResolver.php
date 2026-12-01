@@ -135,7 +135,11 @@ final class AuthorityResolver
             . " WHERE v.resource_id IN ($idList)"
             . ' AND v.property_id IN (' . implode(',', array_keys($discriminators)) . ')'
             . ' AND v.is_public = 1'
-            . ' AND v.value_resource_id IN (SELECT id FROM resource WHERE is_public = 1)';
+            . ' AND v.value_resource_id IN (SELECT id FROM resource WHERE is_public = 1)'
+            // In value order, keeping the first: an authority with two types
+            // or two parents resolved to whichever row the database returned
+            // last, which could differ from one rebuild to the next.
+            . ' ORDER BY v.resource_id, v.id';
         foreach ($this->connection->executeQuery($sql)->fetchAllNumeric() as [$rid, $pid, $vrid]) {
             $rid = (int) $rid;
             if (!isset($this->byId[$rid])) {
@@ -144,9 +148,9 @@ final class AuthorityResolver
             $entry = $this->byId[$rid];
             $term = $discriminators[(int) $pid] ?? null;
             if ($term === 'dcterms:type') {
-                $entry['typeItemId'] = (int) $vrid;
+                $entry['typeItemId'] ??= (int) $vrid;
             } elseif ($term === 'dcterms:isPartOf') {
-                $entry['partOfId'] = (int) $vrid;
+                $entry['partOfId'] ??= (int) $vrid;
             }
             $this->byId[$rid] = $entry;
         }
