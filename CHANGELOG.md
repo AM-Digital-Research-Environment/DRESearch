@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-01
+
 ### Added
 
 - **Remove a recent search.** Each row under _Recent searches_ in the search box has a × that drops it from the list; with the keyboard, highlight it and press Delete, as in a browser's address bar. The × is pointer-only and outside the accessibility tree, since an option's children are presentational and a button there would be nested-interactive.
