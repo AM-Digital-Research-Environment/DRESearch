@@ -12,6 +12,9 @@ All notable changes to DRE Search are documented here. The project follows
 - Cluster Chronicles records are indexed with their type again. The indexer read each record's class (Essay, Poem, Image, Event, Video) but did not hand it to the mapper, so every record lacked `type_s`: the Type facet, the type chip on cards and the type line in autocomplete were empty. Rebuild the corpus to fill them.
 - Typing in a facet's search box sends one request, not one every quarter-second. Each answer re-ran the search, so a filled box kept requesting values from the server until it was cleared, the visitor left or the rate limit answered 429.
 - A facet's search box stays on screen while it holds text. When a narrower search left the facet eight values or fewer, the box disappeared with its text still filtering the list, and nothing could clear it.
+- The filter sidebar no longer slides under the DRE theme's sticky header while the results scroll. It sticks below the header, as the theme's own record sidebar does.
+- Map popups are legible in dark mode. MapLibre painted them white whatever the mode, under the page's light dark-mode text; they now take the theme's surface, text colour and shadow, as DRE Visualizations' maps do.
+- The Wikidata mark's light tile in dark mode uses the theme's fixed light plaque colour. It borrowed the strong text colour, which turned the tile dark wherever the theme's tokens were absent.
 
 ## [1.37.2] - 2026-11-30
 

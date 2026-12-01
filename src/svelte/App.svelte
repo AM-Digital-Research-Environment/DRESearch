@@ -862,12 +862,14 @@
 
   .dre-search__facets {
     position: sticky;
-    top: var(--space-md, 1rem);
+    /* Clear DRE-theme's sticky header, as its own record rail does:
+       --scroll-offset is the header's measured height plus a gap. */
+    top: var(--scroll-offset, calc(4.625rem + 1.5rem));
     align-self: start;
     /* Let the grid item shrink below its content's min-content width so its
        contents (which truncate internally) can never widen the column. */
     min-width: 0;
-    max-height: calc(100vh - var(--space-xl, 2rem));
+    max-height: calc(100vh - var(--scroll-offset, calc(4.625rem + 1.5rem)) - var(--space-md, 1rem));
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong, #bfbab3) transparent;

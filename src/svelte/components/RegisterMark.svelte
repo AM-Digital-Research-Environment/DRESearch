@@ -103,6 +103,6 @@
      client follows (styles/card.css); light-dark() would not do, since the
      build rewrites it into variables only its own color-scheme rules set. */
   :global([data-theme='dark']) .dre-mark--wikidata {
-    background-color: var(--ink-strong, #261d15);
+    background-color: var(--plaque-bg, #fcfcf9);
   }
 </style>

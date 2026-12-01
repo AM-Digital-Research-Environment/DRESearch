@@ -352,6 +352,44 @@
     outline: 2px solid var(--focus-color, #007a50);
     outline-offset: -2px;
   }
+  /* MapLibre paints its popup white whatever the mode, and the text inside
+     inherits the page's ink: light on white in dark mode. Paint it from the
+     theme's surface and ink, as DRE Visualizations' maps do; the tip is a
+     border triangle, coloured on the side that points at the marker. */
+  .dre-map :global(.maplibregl-popup-content) {
+    background: var(--surface, #fdfcf9);
+    color: var(--ink, #3c342d);
+    border-radius: var(--radius-md, 0.5rem);
+    box-shadow: var(
+      --shadow-md,
+      0 4px 6px -1px rgba(42, 28, 16, 0.14),
+      0 2px 4px -2px rgba(52, 37, 26, 0.07)
+    );
+  }
+  .dre-map :global(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
+  .dre-map :global(.maplibregl-popup-anchor-top-left .maplibregl-popup-tip),
+  .dre-map :global(.maplibregl-popup-anchor-top-right .maplibregl-popup-tip) {
+    border-bottom-color: var(--surface, #fdfcf9);
+  }
+  .dre-map :global(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip),
+  .dre-map :global(.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip),
+  .dre-map :global(.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip) {
+    border-top-color: var(--surface, #fdfcf9);
+  }
+  .dre-map :global(.maplibregl-popup-anchor-left .maplibregl-popup-tip) {
+    border-right-color: var(--surface, #fdfcf9);
+  }
+  .dre-map :global(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
+    border-left-color: var(--surface, #fdfcf9);
+  }
+  .dre-map :global(.maplibregl-popup-close-button) {
+    color: var(--ink, #3c342d);
+    background: transparent;
+  }
+  .dre-map :global(.maplibregl-popup-close-button:hover) {
+    color: var(--ink-strong, #261d15);
+    background: var(--surface-sunken, #f3f0eb);
+  }
   /* A WebGL canvas does not print; the list of places is the printable map. */
   @media print {
     .dre-map,
