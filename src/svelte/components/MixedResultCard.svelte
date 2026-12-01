@@ -21,7 +21,8 @@
 </script>
 
 <div class="dre-mixed">
-  <button type="button" class="dre-mixed__source" onclick={() => onHandoff(profile)}>
+  <!-- data-print: the corpus label is part of the hit, so it prints. -->
+  <button type="button" data-print class="dre-mixed__source" onclick={() => onHandoff(profile)}>
     {doc._profile_label ?? profile}
   </button>
   <Card {doc} {itemUrlBase} {profile} />

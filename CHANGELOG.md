@@ -15,6 +15,7 @@ All notable changes to DRE Search are documented here. The project follows
 - The filter sidebar no longer slides under the DRE theme's sticky header while the results scroll. It sticks below the header, as the theme's own record sidebar does.
 - Map popups are legible in dark mode. MapLibre painted them white whatever the mode, under the page's light dark-mode text; they now take the theme's surface, text colour and shadow, as DRE Visualizations' maps do.
 - The Wikidata mark's light tile in dark mode uses the theme's fixed light plaque colour. It borrowed the strong text colour, which turned the tile dark wherever the theme's tokens were absent.
+- Printed results keep their active filters and, on the federated "All" tab, each hit's corpus label. The DRE theme's print stylesheet drops every button not marked as content, and both are buttons; the chip's remove cross still drops.
 
 ## [1.37.2] - 2026-11-30
 

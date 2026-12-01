@@ -8,15 +8,18 @@
   const { chip, onRemove }: Props = $props();
 </script>
 
+<!-- data-print: the chip's text is the active filter, which the printed
+     results keep (DRE-theme's print sheet drops every other button). -->
 <button
   type="button"
+  data-print
   class="dre-filter-chip"
   aria-label={t('remove_filter', { label: chip.label, value: chip.display })}
   onclick={() => onRemove(chip)}
 >
   <span class="dre-filter-chip__label">{chip.label}:</span>
   <strong>{chip.display}</strong>
-  <span aria-hidden="true">×</span>
+  <span class="dre-filter-chip__remove" aria-hidden="true">×</span>
 </button>
 
 <style>
@@ -51,5 +54,10 @@
   }
   strong {
     overflow-wrap: anywhere;
+  }
+  @media print {
+    .dre-filter-chip__remove {
+      display: none;
+    }
   }
 </style>

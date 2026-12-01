@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/svelte/App.svelte';
 import CiteMenu from '../../src/svelte/components/CiteMenu.svelte';
 import CopyLinkButton from '../../src/svelte/components/CopyLinkButton.svelte';
+import FilterChip from '../../src/svelte/components/FilterChip.svelte';
+import MixedResultCard from '../../src/svelte/components/MixedResultCard.svelte';
 import type { Bootstrap, SearchResponse } from '../../src/svelte/lib/types';
 
 // The shared widgets of DRE-theme's integration contract ("Shared widgets"):
@@ -174,5 +176,39 @@ describe('heading levels', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     await waitFor(() => expect(screen.getByRole('status').textContent?.trim()).toBe('Copied'));
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
+  });
+});
+
+// DRE-theme's print sheet drops every button without data-print; these two
+// carry content the printed results keep.
+describe('print', () => {
+  it('keeps the active-filter chips and the corpus label of a merged hit', () => {
+    render(FilterChip, {
+      chip: {
+        id: 'type_s:Book',
+        field: 'type_s',
+        value: 'Book',
+        label: 'Type',
+        display: 'Book',
+        kind: 'facet',
+      },
+      onRemove: vi.fn(),
+    });
+    expect(screen.getByRole('button', { name: /Type/ }).hasAttribute('data-print')).toBe(true);
+
+    render(MixedResultCard, {
+      doc: {
+        id: '1',
+        title: 'A record',
+        _profile: 'research_items',
+        _profile_label: 'Research items',
+        _kind: 'item',
+      },
+      itemUrlBase: 'https://example.org/s/amira/item',
+      onHandoff: vi.fn(),
+    });
+    expect(screen.getByRole('button', { name: 'Research items' }).hasAttribute('data-print')).toBe(
+      true,
+    );
   });
 });
