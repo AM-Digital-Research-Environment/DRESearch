@@ -29,6 +29,14 @@ final class ItemEventListener
 {
     /** @var array<int,list<int>> item id => dependants before the write */
     private array $beforeDependencies = [];
+    /**
+     * item id => the link-gated scope of its dependants before the write: a
+     * save that drops the last subject link to a person moves the person out
+     * of Subjects & tags, which nothing after the write can tell.
+     *
+     * @var array<int,array<string,list<int>>>
+     */
+    private array $beforeDependantScope = [];
     /** @var array<string,list<int>> profile => ids scoped before the write */
     private array $formerScope = [];
     /** @var list<int> */
@@ -66,6 +74,7 @@ final class ItemEventListener
         }
         foreach ($ids as $id) {
             $this->beforeDependencies[$id] = $this->indexer->dependencies($id);
+            $this->beforeDependantScope[$id] = $this->indexer->linkGatedMembership($this->beforeDependencies[$id]);
         }
         $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->membership($ids));
     }
@@ -80,12 +89,13 @@ final class ItemEventListener
         $former = [];
         foreach ($ids as $id) {
             array_push($affected, ...($this->beforeDependencies[$id] ?? []));
-            unset($this->beforeDependencies[$id]);
+            $former = ScopeMatcher::merge($former, $this->beforeDependantScope[$id] ?? []);
+            unset($this->beforeDependencies[$id], $this->beforeDependantScope[$id]);
         }
         foreach ($this->formerScope as $profile => $scoped) {
             $mine = array_values(array_intersect($scoped, $ids));
             if ($mine !== []) {
-                $former[$profile] = $mine;
+                $former[$profile] = ScopeMatcher::normalize(array_merge($former[$profile] ?? [], $mine));
                 $this->formerScope[$profile] = array_values(array_diff($scoped, $ids));
             }
         }
@@ -100,8 +110,12 @@ final class ItemEventListener
             return;
         }
         $this->pendingItemDeletes = array_values(array_unique(array_merge($this->pendingItemDeletes, $ids)));
-        array_push($this->pendingDeleteDependencies, ...$this->indexer->dependenciesOf($ids));
+        $dependencies = $this->indexer->dependenciesOf($ids);
+        array_push($this->pendingDeleteDependencies, ...$dependencies);
         $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->membership($ids));
+        // A deleted research item may have been the last to name a person
+        // as a subject.
+        $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->linkGatedMembership($dependencies));
     }
 
     public function onItemDelete(Event $event): void
@@ -177,7 +191,10 @@ final class ItemEventListener
         $members = ScopeMatcher::normalize($this->pendingSetMembers);
         if ($members !== []) {
             $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->membership($members));
-            array_push($this->pendingDeleteDependencies, ...$this->indexer->dependenciesOf($members));
+            $dependencies = $this->indexer->dependenciesOf($members);
+            array_push($this->pendingDeleteDependencies, ...$dependencies);
+            // Deleting the publications set unlinks the subjects its members named.
+            $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->linkGatedMembership($dependencies));
         }
     }
 

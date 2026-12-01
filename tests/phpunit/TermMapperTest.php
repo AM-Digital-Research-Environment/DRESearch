@@ -69,6 +69,32 @@ final class TermMapperTest extends TestCase
         ], $doc);
     }
 
+    public function testSubjectsKeepTheirTypeAndFoldedInRecordsAreTypedByClass(): void
+    {
+        $mapper = new TermMapper($this->configProfile('research_subjects'));
+        $tag = $mapper->map(
+            $this->record(25582, 'Colonial Zimbabwe', ['resource_class' => 'fabio:AuthorityFile']),
+            ['dcterms:type' => [$this->link(22199, 'Tag')]],
+            null,
+        );
+        self::assertSame('Tag', $tag['type_s']);
+
+        $cases = [
+            ['foaf:Person', 'Person', 'Person'],
+            ['foaf:Organization', 'Institution', 'Organisation'],
+            ['dcterms:Location', 'Country', 'Place'],
+        ];
+        foreach ($cases as [$class, $ownType, $expected]) {
+            $doc = $mapper->map(
+                $this->record(50814, 'Linked record', ['resource_class' => $class, 'counts' => ['item_count' => 2]]),
+                ['dcterms:type' => [$this->link(1, $ownType)]],
+                null,
+            );
+            self::assertSame($expected, $doc['type_s'], $class);
+            self::assertSame(2, $doc['item_count']);
+        }
+    }
+
     public function testTermsWithoutAGeopointFieldCarryNoCoordinates(): void
     {
         $doc = (new TermMapper($this->configProfile('research_languages')))->map(

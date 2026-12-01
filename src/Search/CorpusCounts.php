@@ -59,7 +59,9 @@ final class CorpusCounts
             if ($profile === null) {
                 continue;
             }
-            $predicate = SourcePredicate::compile($profile, $propertyId);
+            // corpus_count: false sources (the people and places folded into
+            // Subjects & tags) are counted under their own corpus already.
+            $predicate = SourcePredicate::compile($profile, $propertyId, true);
             $sql = 'SELECT COUNT(*) FROM resource WHERE resource_type = :type AND is_public = 1';
             $params = ['type' => 'Omeka\Entity\Item'];
             if ($predicate !== '') {

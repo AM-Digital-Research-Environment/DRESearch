@@ -38,6 +38,16 @@ final class TermMapper implements MapperInterface
     {
         $doc = $this->entity->map($item, $values, $thumbnailUrl);
 
+        // A corpus that folds in records of other kinds (Subjects & tags takes
+        // the people, organisations and places named as subjects) types them by
+        // resource class: their own dcterms:type ("Institution", "Country")
+        // would scatter one kind over several facet values. A class the profile
+        // does not map keeps the type its dcterms:type gave it.
+        $classType = $this->profile->classTypes()[$item['resource_class'] ?? ''] ?? null;
+        if ($classType !== null && $this->profile->hasFacet('type_s')) {
+            $doc['type_s'] = $classType;
+        }
+
         // Location profiles opt into a geopoint field. Typesense's coordinate
         // order is [latitude, longitude]; MapLibre swaps it at presentation time.
         if (isset($this->profile->displayFields()['geo'])) {

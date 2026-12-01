@@ -143,6 +143,40 @@ final class IncrementalIndexer
     }
 
     /**
+     * {@see membership()} restricted to the profiles whose scope depends on
+     * links held by other items (`require_linked_by`), for the items a write
+     * links to or from. Removing the last subject link to a person moves that
+     * person out of Subjects & tags although the person was not saved: only
+     * this capture, taken before the write, still names the profile whose
+     * document must go. Empty when no profile gates on links.
+     *
+     * @param list<int> $itemIds
+     * @return array<string,list<int>>
+     */
+    public function linkGatedMembership(array $itemIds): array
+    {
+        $profiles = [];
+        foreach ($this->registry->all() as $profile) {
+            if ($profile->hasLinkGatedSources()) {
+                $profiles[] = $profile->name();
+            }
+        }
+        $itemIds = ScopeMatcher::normalize($itemIds);
+        if ($profiles === [] || $itemIds === [] || !$this->provider->isConfigured()) {
+            return [];
+        }
+        try {
+            return $this->scope->match($itemIds, $profiles);
+        } catch (\Throwable $error) {
+            $this->logger->warn(
+                'DRESearch: linked-scope lookup failed; queueing for every link-gated corpus: ' . $error->getMessage(),
+                ['items' => count($itemIds), 'error' => $error->getMessage()],
+            );
+            return array_fill_keys($profiles, $itemIds);
+        }
+    }
+
+    /**
      * Queue items for the profiles whose scope holds them now, plus any
      * profiles that held them before the write ($former), then make sure a
      * worker will run.

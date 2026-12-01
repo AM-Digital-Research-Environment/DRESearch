@@ -40,7 +40,8 @@ template, item set and Omeka properties behind each are in
   (Country / geographic location), with a per-place research-item count.
 - **Subjects & tags search** — the subject authority terms, both LCSH headings
   and tags in one corpus split by a Type facet, with per-term research-item and
-  publication counts.
+  publication counts; with them, the people, organisations and places that
+  research items or publications name as a subject.
 
 All are **search profiles**: independent Typesense collections + facet/index
 mappings, all config-driven. Adding a further corpus of an existing kind is a
@@ -146,8 +147,9 @@ don't want a search backend.
   - **Locations**: a **Type** facet (Country / geographic location) and a
     **Relationship** facet — **Place of origin** (`dcterms:spatial`) vs **Current
     location** (`dcterms:provenance`); per-place research-item count.
-  - **Subjects & tags**: a **Type** facet (LCSH subject / tag); per-term
-    research-item and publication counts.
+  - **Subjects & tags**: a **Type** facet (LCSH subject / tag, and Person /
+    Organisation / Place for the authority records named as a subject);
+    per-term research-item and publication counts.
 - A dashboard **Reindex** action per corpus (Admin → DRE Search) that rebuilds
   an index as a background job, reading the Omeka database and pushing to
   Typesense in batches.

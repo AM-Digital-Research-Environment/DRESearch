@@ -37,9 +37,10 @@ final class ScopeMatcher
 
     /**
      * @param list<int> $ids
+     * @param list<string>|null $profiles only these profiles (null: every one)
      * @return array<string,list<int>> profile name => ids in its scope
      */
-    public function match(array $ids): array
+    public function match(array $ids, ?array $profiles = null): array
     {
         $ids = self::normalize($ids);
         if ($ids === []) {
@@ -51,11 +52,17 @@ final class ScopeMatcher
             $parts = [];
             $params = [];
             foreach ($this->registry->all() as $profile) {
+                if ($profiles !== null && !in_array($profile->name(), $profiles, true)) {
+                    continue;
+                }
                 $scope = SourcePredicate::compile($profile, $this->properties->id(...));
                 $parts[] = 'SELECT ? AS profile, id FROM resource WHERE resource_type = ? AND id IN (' . $idList . ')'
                     . ($scope !== '' ? ' AND ' . $scope : '');
                 $params[] = $profile->name();
                 $params[] = Item::class;
+            }
+            if ($parts === []) {
+                break;
             }
             foreach ($this->connection->executeQuery(implode(' UNION ALL ', $parts), $params)->fetchAllNumeric() as [$profile, $id]) {
                 $out[(string) $profile][] = (int) $id;

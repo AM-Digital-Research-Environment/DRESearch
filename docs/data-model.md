@@ -40,7 +40,7 @@ collection.
 | Genres             | `research_genres`        | `term`         | item set 21                                                              | `dre_genres_current`        |
 | Languages          | `research_languages`     | `term`         | item set 19                                                              | `dre_languages_current`     |
 | Locations          | `research_locations`     | `term`         | item set 1851, plus the geocoded institutions (template 2, item set 110) | `dre_locations_current`     |
-| Subjects & tags    | `research_subjects`      | `term`         | item set 1852                                                            | `dre_subjects_current`      |
+| Subjects & tags    | `research_subjects`      | `term`         | item set 1852, + sets 18 / 110 / 1851 where named as a subject           | `dre_subjects_current`      |
 
 A profile's `kind` selects its indexer mapper and its result card; the four
 authority-term corpora share the generic `term` kind.
@@ -296,6 +296,15 @@ Notes:
 - The **Type** facet is the term's _own_ `dcterms:type` linked-item title — the same
   discriminator items the research-items mapper uses to split Subject vs Tag
   (`3167` / `22199`) and Country vs geographic location (`3168` / `22431`).
+- **Subjects & tags** also holds the people (set 18), organisations (110) and
+  places (1851) that a public research item (template 10) or publication (set
+  29918) links through `dcterms:subject` (`extra_sources` with
+  `require_linked_by`). Their Type is their resource class (`class_types`):
+  `foaf:Person` → Person, `foaf:Organization` → Organisation,
+  `dcterms:Location` → Place; subjects and tags (`fabio:AuthorityFile`) keep
+  their `dcterms:type`. Their counts are subject links only (Nigeria's
+  `item_count` here is the items about Nigeria, not those from it), and the home
+  banner's Subjects & tags figure leaves them out (`corpus_count: false`).
 - The Locations **Relationship** facet is derived (reverse) from _how_ a record
   references the place: **Place of origin** (`dcterms:spatial`, from
   `location.origin`) vs **Current location** (`dcterms:provenance`, from

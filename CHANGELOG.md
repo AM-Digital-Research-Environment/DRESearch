@@ -5,6 +5,13 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild Subjects & tags (`research_subjects`). No database change; the Typesense schema is unchanged.
+
+### Added
+
+- **People, organisations and places named as subjects appear in Subjects & tags.** A research item or publication can name a person (Wilhelmine von Bayreuth), an organisation (the Royal African Company) or a place (Zimbabwe) as its subject, but the corpus indexed only the subject item set, so some 150 such records were missing from the page. They are now folded in while at least one public research item or publication names them, typed Person, Organisation or Place in the Type facet, with counts of the records that name them as a subject. Saved Subjects & tags blocks already show the Type facet. The home banner's Subjects & tags figure is unchanged: those records are counted as people, organisations and places.
+- Profiles: an `extra_sources` entry can require that a public record links to the item (`require_linked_by`, rules shaped like `reverse_links` counts) and can stay out of the public corpus count (`corpus_count: false`); the `term` kind honours `class_types` as a type override. Saving or deleting the record that holds the last such link queues the linked item, so it leaves the corpus without a rebuild.
+
 ## [1.40.0] - 2026-12-01
 
 ### Added

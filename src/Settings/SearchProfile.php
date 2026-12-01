@@ -855,13 +855,31 @@ final class SearchProfile
      * geocoded institutions (template 2 with geo:lat) alongside the place
      * authority — they surface as a new Type ("Institution"), and the existing
      * dcterms:provenance reverse-link gives each its held-items count and
-     * "Current location" relationship. Every other corpus omits the key → [].
+     * "Current location" relationship. The Subjects & tags corpus folds in the
+     * people, organisations and places that research items or publications
+     * name as a subject (`require_linked_by`). Every other corpus omits the key → [].
      *
-     * @return list<array{template_id:?int,item_set_id:?int,require_property:?string}>
+     * @return list<array{template_id:?int,item_set_id:?int,require_property:?string,require_linked_by:list<array{properties:list<string>,from_template:?int,from_item_set:?int}>,corpus_count:bool}>
      */
     public function extraSources(): array
     {
         return array_values($this->extraSources);
+    }
+
+    /**
+     * Whether an item's membership depends on links held by OTHER items (an
+     * extra source with `require_linked_by`): saving the linking record can
+     * move the linked one in or out of this corpus, so the write listeners
+     * capture the linked items' membership before such a save.
+     */
+    public function hasLinkGatedSources(): bool
+    {
+        foreach ($this->extraSources as $source) {
+            if (($source['require_linked_by'] ?? []) !== []) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

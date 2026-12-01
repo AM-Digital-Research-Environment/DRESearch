@@ -45,7 +45,34 @@ with `class_types`, a map from class term to label:
 
 The reindexer then reads each record's class, and the mapper stores the label
 in `type_s` (a `derived` facet). A class missing from the map gives no type.
-Only the `chronicle` kind reads it today.
+The `term` kind reads it too, as an override: a mapped class replaces the type
+the record's `dcterms:type` gave it, and any other class keeps that type.
+
+`extra_sources` folds records of another template or item set into a corpus.
+Each entry names a `template_id` and/or `item_set_id` and may narrow it:
+
+- `require_property`: only records with a public value for that property (the
+  Locations corpus takes the institutions that carry `geo:lat`);
+- `require_linked_by`: only records that a public value of a public record
+  links to, through one of a rule's `properties`, from its `from_template` or
+  `from_item_set` (each rule needs one of the two). The rules have the shape of
+  `reverse_links` counts, so a corpus that gates on the links it counts never
+  indexes a record whose counts are all zero;
+- `corpus_count: false`: leave the source out of the public corpus count
+  (`CorpusCounts`, the home banner), when its records are counted under a
+  corpus of their own.
+
+```php
+'extra_sources' => [[
+    'item_set_id'       => 18,
+    'require_linked_by' => [['properties' => ['dcterms:subject'], 'from_template' => 10]],
+    'corpus_count'      => false,
+]],
+```
+
+A `require_linked_by` source's membership changes when another record is
+saved, so before every item update or deletion the write listeners capture
+which link-gated corpora hold the items it links to.
 
 A publication profile may name a `fulltext_source`: a `property` and an http(s)
 `url_prefix`. The first value of that property under the prefix marks the record

@@ -200,6 +200,56 @@ final class OmekaIntegrationTest extends TestCase
         self::assertSame([1, 6], $this->queued());
     }
 
+    /**
+     * A person enters Subjects & tags when a research item names them as a
+     * subject, and must leave it when the last such link goes — although the
+     * person is never saved: the scope captured before the linking item's
+     * update or deletion is what routes the change to that corpus.
+     */
+    public function testSubjectLinksMoveTheLinkedPersonInAndOutOfSubjectsAndTags(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $definition = $config['dre_search']['profiles']['research_subjects'];
+        $definition['collection'] = $this->prefix . '_current';
+        $this->profile = SearchProfile::fromArray('research_subjects', $definition);
+        $this->registry = new ProfileRegistry(['research_subjects' => $this->profile]);
+        $listener = new ItemEventListener($this->incremental(), $this->db);
+        $this->property(4, 'dcterms:subject');
+        $this->template(10);
+        $this->item(20, 'Research item');
+        $this->db->executeStatement('UPDATE resource SET resource_template_id = 10 WHERE id = 20');
+        $this->item(21, 'Wilhelmine von Bayreuth');
+        $this->member(21, 18);
+        $this->item(22, 'Unlinked person');
+        $this->member(22, 18);
+        $update = new Request('update', 'items');
+        $update->setId(20);
+
+        // Linked: the person is in scope after the write, the unlinked one never.
+        $listener->onItemUpdatePre(new Event('api.update.pre', null, ['request' => $update]));
+        $this->value(40, 20, 4, 21);
+        $listener->onItemUpdate(new Event('api.update.post', null, ['request' => $update, 'response' => new Response($this->entity(20))]));
+        self::assertSame([21], $this->queued());
+        $this->db->executeStatement('DELETE FROM dre_search_change');
+
+        // Unlinked: out of scope now, so only the pre-write capture names it.
+        $listener->onItemUpdatePre(new Event('api.update.pre', null, ['request' => $update]));
+        $this->db->executeStatement('DELETE FROM value WHERE id = 40');
+        $listener->onItemUpdate(new Event('api.update.post', null, ['request' => $update, 'response' => new Response($this->entity(20))]));
+        self::assertSame([21], $this->queued());
+        $this->db->executeStatement('DELETE FROM dre_search_change');
+
+        // The linking item deleted.
+        $this->value(41, 20, 4, 21);
+        $delete = new Request('delete', 'items');
+        $delete->setId(20);
+        $listener->onItemDeletePre(new Event('api.delete.pre', null, ['request' => $delete]));
+        $this->db->executeStatement('DELETE FROM value WHERE resource_id = 20');
+        $this->db->executeStatement('DELETE FROM resource WHERE id = 20');
+        $listener->onItemDelete(new Event('api.delete.post', null, ['request' => $delete]));
+        self::assertSame([21], $this->queued());
+    }
+
     public function testDeletedOrDescopedItemsAreRemovedFromTheCorpusThatIndexedThem(): void
     {
         $this->item(8, 'Second publication');

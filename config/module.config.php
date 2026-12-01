@@ -1234,6 +1234,15 @@ return [
             // tag) drives the Type facet, so this one corpus covers both. Research
             // items and publications both reference them via dcterms:subject; two
             // reverse counts (items + publications).
+            //
+            // dcterms:subject also links people (set 18), organisations (110) and
+            // places (1851) — Wilhelmine von Bayreuth, the Royal African Company,
+            // Zimbabwe. Those named as a subject by a public research item or
+            // publication are folded in (`require_linked_by`, the same links the
+            // counts read, so none has a zero count) and typed by class: Person,
+            // Organisation, Place. They stay out of the home banner's
+            // Subjects & tags figure (`corpus_count`), being counted as people,
+            // organisations and places already.
             'research_subjects' => [
                 'label'       => 'Subjects & tags', // @translate
                 'placeholder' => 'Search subjects & tags…', // @translate
@@ -1241,6 +1250,23 @@ return [
                 'kind'        => 'term',
                 'template_id' => null,
                 'item_set_id' => 1852,
+                'extra_sources' => array_map(
+                    static fn(int $set): array => [
+                        'item_set_id'       => $set,
+                        'require_linked_by' => [
+                            ['properties' => ['dcterms:subject'], 'from_template' => 10],
+                            ['properties' => ['dcterms:subject'], 'from_item_set' => 29918],
+                        ],
+                        'corpus_count'      => false,
+                    ],
+                    [18, 110, 1851],
+                ),
+                // Subjects and tags (fabio:AuthorityFile) keep their dcterms:type.
+                'class_types' => [
+                    'foaf:Person'       => 'Person',
+                    'foaf:Organization' => 'Organisation',
+                    'dcterms:Location'  => 'Place',
+                ],
                 'query_by'    => 'title,alternative_ss',
                 'date'        => ['mode' => 'none'],
                 'default_sort' => 'count',
