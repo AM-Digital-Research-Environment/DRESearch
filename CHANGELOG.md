@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+
+- **OpenAlex identifiers on person and publication cards.** An `openalex.org` link in a record's identifiers (authors `A…`, works `W…`, which the publication and person syncs now write) appears among the card's register links with OpenAlex's own mark, after Wikidata, GND and the Library of Congress; until now the host was unknown and the link was dropped. The mark is OpenAlex's favicon (public domain), the same path as the DRE theme's, drawn in `--ink-strong` so it survives dark mode. No reindex: `same_as_ss` already carries every identifier URI.
+
 ### Changed
 
 - Development tooling only: the `glob` override moves from 14.0.4 to 14.0.7, past an advisory on unbounded brace expansion in `ignore` patterns (fixed in 14.0.6). Nothing in the release zip changes.

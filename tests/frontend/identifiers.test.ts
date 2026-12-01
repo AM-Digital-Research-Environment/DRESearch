@@ -36,6 +36,15 @@ describe('parseExternalId', () => {
       key: 'doi',
       id: '10.1163/9789004512345',
     });
+    expect(parseExternalId('https://openalex.org/A5078178580')).toMatchObject({
+      key: 'openalex',
+      label: 'OpenAlex',
+      id: 'A5078178580',
+    });
+    expect(parseExternalId('https://openalex.org/works/W2741809807')).toMatchObject({
+      key: 'openalex',
+      id: 'W2741809807',
+    });
     expect(parseExternalId('https://sws.geonames.org/2950159/about.rdf')).toMatchObject({
       key: 'geonames',
       id: '2950159',
@@ -68,6 +77,7 @@ describe('identifier links on cards', () => {
     title: 'Vierke, Ulf',
     same_as_ss: [
       'https://d-nb.info/gnd/132450585',
+      'https://openalex.org/A5078178580',
       'https://orcid.org/0000-0002-1825-0097',
       'http://www.wikidata.org/entity/Q1234567',
     ],
@@ -84,7 +94,9 @@ describe('identifier links on cards', () => {
       'ORCID 0000-0002-1825-0097',
       'Wikidata Q1234567',
       'GND 132450585',
+      'OpenAlex A5078178580',
     ]);
+    expect(list.querySelector('svg.dre-mark--openalex')).not.toBeNull();
     expect(links[0]?.getAttribute('href')).toBe('https://orcid.org/0000-0002-1825-0097');
     expect(links[0]?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(links.every((a) => a.querySelector('svg[aria-hidden="true"]'))).toBe(true);
@@ -101,13 +113,14 @@ describe('identifier links on cards', () => {
     expect(queryByRole('list', { name: 'Identifiers in other registers' })).toBeNull();
   });
 
-  it('a publication shows its Wikidata item beside the marked DOI pill, never the DOI twice', () => {
+  it('a publication shows its Wikidata and OpenAlex items beside the marked DOI pill, never the DOI twice', () => {
     const { container } = render(PublicationCard, {
       doc: {
         id: '9',
         title: 'Mobile Sounds',
         doi_s: 'https://doi.org/10.1163/9789004512345',
         same_as_ss: [
+          'https://openalex.org/W2741809807',
           'http://www.wikidata.org/entity/Q98765432',
           'https://doi.org/10.1163/9789004512345',
         ],
@@ -119,7 +132,11 @@ describe('identifier links on cards', () => {
       [...(actions?.children ?? [])].map((el) =>
         (el.querySelector('summary') ?? el).textContent?.trim(),
       ),
-    ).toEqual(['Wikidata Q98765432', 'DOI', 'Cite']);
+    ).toEqual(['Wikidata Q98765432OpenAlex W2741809807', 'DOI', 'Cite']);
+    // Both share the one identifiers list, Wikidata first.
+    expect(
+      [...(actions?.querySelectorAll('.dre-shell__ids a') ?? [])].map((a) => a.textContent),
+    ).toEqual(['Wikidata Q98765432', 'OpenAlex W2741809807']);
     expect(actions?.querySelector('a.dre-shell__external svg.dre-mark--doi')).not.toBeNull();
   });
 });

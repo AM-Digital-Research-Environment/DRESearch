@@ -3,7 +3,7 @@ import { safeExternalUrl } from './text';
 /**
  * Reconciled identifiers — the records a person, subject, place or
  * organisation is the same as in another register (ORCID, Wikidata, GND,
- * LCSH), and a publication's DOI.
+ * LCSH, OpenAlex), and a publication's DOI.
  *
  * The indexer ships them as bare URIs (same_as_ss ← dcterms:identifier, and
  * doi_s); the register and the identifier are read off the host and path here,
@@ -12,7 +12,7 @@ import { safeExternalUrl } from './text';
  * would recognise is not shown.
  */
 export type RegisterKey =
-  'doi' | 'orcid' | 'wikidata' | 'gnd' | 'loc' | 'viaf' | 'geonames' | 'ror' | 'isni';
+  'doi' | 'orcid' | 'wikidata' | 'gnd' | 'loc' | 'openalex' | 'viaf' | 'geonames' | 'ror' | 'isni';
 
 export interface ExternalId {
   key: RegisterKey;
@@ -30,6 +30,7 @@ const REGISTERS: ReadonlyArray<{ key: RegisterKey; label: string; host: string }
   { key: 'wikidata', label: 'Wikidata', host: 'wikidata.org' },
   { key: 'gnd', label: 'GND', host: 'd-nb.info' },
   { key: 'loc', label: 'Library of Congress', host: 'id.loc.gov' },
+  { key: 'openalex', label: 'OpenAlex', host: 'openalex.org' },
   { key: 'viaf', label: 'VIAF', host: 'viaf.org' },
   { key: 'geonames', label: 'GeoNames', host: 'geonames.org' },
   { key: 'ror', label: 'ROR', host: 'ror.org' },
@@ -37,7 +38,14 @@ const REGISTERS: ReadonlyArray<{ key: RegisterKey; label: string; host: string }
 ];
 
 /** Registers with a mark of their own (RegisterMark); the rest get a link glyph. */
-const MARKED: ReadonlySet<RegisterKey> = new Set(['doi', 'orcid', 'wikidata', 'gnd', 'loc']);
+const MARKED: ReadonlySet<RegisterKey> = new Set([
+  'doi',
+  'orcid',
+  'wikidata',
+  'gnd',
+  'loc',
+  'openalex',
+]);
 
 export function hasMark(key: RegisterKey): boolean {
   return MARKED.has(key);

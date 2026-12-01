@@ -3,10 +3,13 @@
 
   /**
    * A register's own mark — the ORCID iD, the Wikidata barcode, the GND
-   * hexagon, the DOI disc, the Library of Congress tile — from each register's
-   * published artwork, the same paths as the DRE theme's
+   * hexagon, the DOI disc, the Library of Congress tile, the OpenAlex favicon —
+   * from each register's published artwork, the same paths as the DRE theme's
    * helper/RecordIdentifiers.php. Brand colours are part of the mark, so they
-   * stay literal. Decorative: the register's name always travels as text.
+   * stay literal, except OpenAlex's: a single black shape with no ground of its
+   * own, drawn in the theme's strongest ink so it survives dark mode. Its path
+   * is the theme's: the Commons tracing rounded to whole units.
+   * Decorative: the register's name always travels as text.
    */
   interface Props {
     key: RegisterKey;
@@ -65,6 +68,18 @@
       d="M1.71 4.05q4.74.015 9.48 0c.03 15.68.04 31.36.07 47.04 2.01-.01 4.01.01 6.02 0-.03 2.95-.06 5.9-.07 8.85H1.71zM24.22 4.29c3.98-1.05 8.75-1.22 12.27 1.23 3.21 2.4 3.66 6.73 3.63 10.44-.06 11.36.04 22.72-.04 34.08.01 3.58-1.35 7.51-4.68 9.29-3.45 1.71-7.65 1.63-11.28.51-4.01-1.38-5.81-5.81-5.75-9.77-.02-12.06-.07-24.13.02-36.2-.03-3.92 1.8-8.33 5.83-9.58m4.14 8.35c-.51 11.41-.01 22.89-.24 34.32.18 2-.72 4.9 1.98 5.48.34-13.63.4-27.32-.03-40.95-.43.29-1.29.86-1.71 1.15M45.93 4.88c3.37-1.66 7.42-1.57 11.01-.72 3.07.76 5.24 3.71 5.42 6.82.39 5.51.03 11.03.15 16.54-3.09-.01-6.17 0-9.25 0-.14-5.24.28-10.51-.2-15.73-2.26-1.44-1.47 2.09-1.78 3.16.04 11.36.04 22.71-.01 34.07.03 1.46-.04 3.35 1.83 3.83.29-6.11.1-12.23.16-18.34 3.08.01 6.16 0 9.24.01-.08 5.82.18 11.65-.08 17.47-.03 3.79-2.64 7.55-6.48 8.26-3.39.62-7.14.62-10.25-1.02-3.23-1.82-4.11-5.79-4.08-9.22-.01-11.99-.02-23.98 0-35.97-.03-3.47 1.03-7.41 4.32-9.16"
     />
   </svg>
+{:else if key === 'openalex'}
+  <svg
+    class="dre-mark dre-mark--openalex"
+    viewBox="0 0 520 488"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      fill="currentColor"
+      d="M61 473Q44 462 40 458Q28 448 18 431Q9 418 6 403Q2 389 2 386Q0 371 2 357Q2 353 7 335Q7 334 9 329Q10 326 11 323Q15 315 21 306C28 296 35 288 45 281Q54 273 62 269Q65 267 72 264Q74 264 74 264Q75 263 75 263Q75 263 75 263Q87 260 100 257L101 256Q101 256 101 256Q102 256 102 256Q116 255 129 248Q144 240 153 224Q153 223 154 223Q154 223 154 222Q155 221 155 220Q155 220 155 219Q155 219 155 219Q166 195 156 171Q155 168 154 166Q154 166 154 165Q155 165 154 164Q153 160 152 158Q151 155 150 152Q150 150 147 140Q145 132 145 128Q144 114 145 105Q147 93 150 81Q152 74 156 66Q159 60 164 52Q171 43 173 40C181 31 191 23 201 17Q209 12 221 8Q224 7 237 4Q248 1 254 1Q266 0 274 2Q279 3 296 7C311 11 324 19 337 30C347 38 355 50 362 61Q366 69 370 80Q370 81 372 89Q373 95 374 96Q377 110 376 124C375 133 372 144 370 153Q368 161 363 170L363 171Q363 172 363 174Q357 190 360 205Q363 222 374 234Q386 248 406 254L407 254Q410 256 414 256L415 256Q426 258 439 261Q446 263 453 266Q459 269 465 273C474 279 483 285 489 293Q497 303 504 313Q509 322 513 334Q514 337 516 349Q519 358 519 364Q520 378 517 390Q514 404 512 412Q508 423 502 432Q497 440 492 446Q488 451 480 458Q475 462 461 472Q460 472 457 474Q455 475 453 476Q452 477 451 477Q447 479 446 479Q442 480 440 481Q438 481 426 484Q417 486 412 487Q399 488 389 486Q379 484 364 480Q363 480 359 478Q358 478 358 478Q358 478 358 478L357 477Q356 477 355 477Q347 473 339 468C329 461 321 454 314 445Q308 437 305 433Q298 421 294 410Q293 404 289 388Q286 373 289 355Q290 351 293 337Q296 327 300 318Q304 310 305 307Q308 297 308 292Q308 275 298 263Q290 252 278 247Q266 242 252 244Q239 246 229 255C217 265 211 280 212 295Q213 306 217 313Q223 322 225 330Q230 346 232 361Q233 365 233 375Q232 382 231 390Q227 404 226 409Q223 420 216 431Q213 435 207 444C199 455 189 462 179 469Q172 473 165 477Q164 477 163 477Q163 477 163 478L162 478Q158 480 140 484Q124 488 110 487Q103 486 95 485Q82 481 80 481Q79 481 74 479Q74 479 74 479L73 478L67 476Q66 475 65 475Q64 474 63 474Q62 473 61 473Z"
+    />
+  </svg>
 {:else}
   <svg
     class="dre-mark dre-mark--generic"
@@ -90,13 +105,19 @@
     width: 1.125em;
     height: 1.125em;
   }
-  /* The two marks that are not square: the barcode is 810 × 500, the hexagon
-     120 × 139. */
+  /* The marks that are not square: the barcode is 810 × 500, the hexagon
+     120 × 139, the OpenAlex mark 520 × 488. */
   .dre-mark--wikidata {
     width: 1.82em;
   }
   .dre-mark--gnd {
     width: 0.975em;
+  }
+  /* Black in OpenAlex's own artwork: the theme's strongest ink, which turns
+     light in dark mode, rather than the link colour the chip takes on hover. */
+  .dre-mark--openalex {
+    width: 1.2em;
+    color: var(--ink-strong, #261d15);
   }
   /* The barcode's dark red bars vanish on a dark surface, so in dark mode it
      gets a light tile of its own. [data-theme] is the switch the rest of the
