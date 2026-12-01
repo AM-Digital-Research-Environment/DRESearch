@@ -125,7 +125,7 @@ $keyProblems = [
     'lookup_failed' => $this->translate('Typesense could not be asked about the key:'),
     'gone' => $this->translate('Typesense no longer has the key the module created; a new one is created with the next search.'),
     'unmatched' => $this->translate('Typesense has no single key matching the configured one.'),
-    'too_broad' => $this->translate('The key may do more than search documents. Give public search a key with only the documents:search action.'),
+    'too_broad' => $this->translate('The key may do more than search the module’s collections. Give public search a key with only the documents:search action, on the module’s collection aliases only.'),
 ];
 ?>
 <?php if ($searchKey['problem'] !== null): ?>

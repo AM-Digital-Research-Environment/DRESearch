@@ -104,7 +104,8 @@ final class TypesenseSearchKeyProvider
      * key in use may do. `problem` is null or one of: `lookup_failed` (with
      * `detail`), `gone` (a minted key Typesense no longer has; forgotten, so the
      * next search mints another), `unmatched` (no single key matches the
-     * configured one), `too_broad` (the key may do more than search).
+     * configured one), `too_broad` (the key may do more than search, or
+     * search collections other than the module's aliases).
      *
      * @return array{source:string, scope:list<string>, actions:?list<string>, collections:?list<string>,
      *     problem:?string, detail:?string, failure:?array{at:string,message:string}}
@@ -141,7 +142,13 @@ final class TypesenseSearchKeyProvider
         }
         $status['actions'] = array_values(array_map('strval', (array) ($match['actions'] ?? [])));
         $status['collections'] = array_values(array_map('strval', (array) ($match['collections'] ?? [])));
-        if ($status['actions'] !== ['documents:search']) {
+        // A key that may only search can still read too much: a configured
+        // key scoped to `*` reaches analytics and retired collections. Each
+        // collection must be one of the module's aliases, by name or by the
+        // anchored pattern a minted key carries.
+        $allowed = array_merge($this->scope(), $this->aliases);
+        $outside = array_diff($status['collections'], $allowed);
+        if ($status['actions'] !== ['documents:search'] || $status['collections'] === [] || $outside !== []) {
             $status['problem'] = 'too_broad';
         }
         return $status;

@@ -31,7 +31,11 @@ final class HealthReport
      * @param list<string> $profiles every configured profile name
      * @param array<string,array{ready:bool,exclude:list<int>}> $states the readiness gate's answer for them
      * @param callable(\Throwable):void $onFailure told about a failed reachability probe (the breaker)
-     * @param bool|null $searchOnlyKey whether public searches use the search-only key; null when unconfigured
+     * @param bool|(\Closure():?bool)|null $searchOnlyKey whether public searches use the
+     *        search-only key; null when unconfigured. A closure is asked only once
+     *        Typesense answered: resolving the key may mint one, and a mint
+     *        attempted during an outage fails and pins search to the admin key
+     *        for minutes after Typesense is back.
      * @return array<string,mixed>
      */
     public function build(
@@ -40,7 +44,7 @@ final class HealthReport
         array $profiles,
         array $states,
         callable $onFailure,
-        ?bool $searchOnlyKey = null,
+        bool|\Closure|null $searchOnlyKey = null,
     ): array {
         $reachable = false;
         if ($client !== null) {
@@ -50,6 +54,9 @@ final class HealthReport
             } catch (\Throwable $error) {
                 $onFailure($error);
             }
+        }
+        if ($searchOnlyKey instanceof \Closure) {
+            $searchOnlyKey = $reachable ? $searchOnlyKey() : null;
         }
         [$pending, $oldest] = $this->pending();
         $corpora = [];

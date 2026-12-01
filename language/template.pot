@@ -1072,7 +1072,7 @@ msgid "The export could not be completed."
 msgstr ""
 
 #: view/dre-search/admin/maintenance/index.phtml:128
-msgid "The key may do more than search documents. Give public search a key with only the documents:search action."
+msgid "The key may do more than search the module’s collections. Give public search a key with only the documents:search action, on the module’s collection aliases only."
 msgstr ""
 
 #: src/Form/ConfigForm.php:77

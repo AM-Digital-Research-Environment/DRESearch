@@ -114,6 +114,13 @@ final class TypesenseSearchKeyProviderTest extends TestCase
 
         $keys->listed = [['id' => 8, 'value_prefix' => 'oper', 'actions' => ['*'], 'collections' => ['*']]];
         self::assertSame('too_broad', $this->provider($keys, $settings, self::ALIASES, 'operator-key')->status()['problem']);
+        // Only searching, but on every collection: analytics and retired
+        // generations too.
+        $keys->listed = [['id' => 9, 'value_prefix' => 'oper', 'actions' => ['documents:search'], 'collections' => ['*']]];
+        self::assertSame('too_broad', $this->provider($keys, $settings, self::ALIASES, 'operator-key')->status()['problem']);
+        // An operator may name the aliases plainly rather than anchored.
+        $keys->listed = [['id' => 10, 'value_prefix' => 'oper', 'actions' => ['documents:search'], 'collections' => self::ALIASES]];
+        self::assertNull($this->provider($keys, $settings, self::ALIASES, 'operator-key')->status()['problem']);
 
         // Typesense lost the minted key (a volume reset): forgotten, minted again next time.
         $keys->listed = [];

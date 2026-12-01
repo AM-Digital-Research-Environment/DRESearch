@@ -76,6 +76,56 @@ final class HealthReportTest extends TestCase
         self::assertNull($build(null)['search_key']);
     }
 
+    /**
+     * Resolving the key may mint one. While Typesense is down a mint fails and
+     * pins public search to the admin key for minutes, so the probe asks only
+     * once Typesense has answered.
+     */
+    public function testTheKeyIsResolvedOnlyWhenTypesenseAnswers(): void
+    {
+        $asked = 0;
+        $key = static function () use (&$asked): bool {
+            $asked++;
+            return true;
+        };
+        $down = new class {
+            public object $health;
+
+            public function __construct()
+            {
+                $this->health = new class {
+                    /** @return array<string,mixed> */
+                    public function retrieve(): array
+                    {
+                        throw new \RuntimeException('Connection refused');
+                    }
+                };
+            }
+        };
+        $report = (new HealthReport(null))->build(true, $down, [], [], static function (): void {
+        }, $key);
+        self::assertSame(0, $asked);
+        self::assertNull($report['search_key']);
+
+        $up = new class {
+            public object $health;
+
+            public function __construct()
+            {
+                $this->health = new class {
+                    /** @return array<string,mixed> */
+                    public function retrieve(): array
+                    {
+                        return ['ok' => true];
+                    }
+                };
+            }
+        };
+        self::assertSame('search_only', (new HealthReport(null))->build(true, $up, [], [], static function (): void {
+        }, $key)['search_key']);
+        self::assertSame(1, $asked);
+    }
+
     /** The provider answers from the key provider it was given, without a request. */
     public function testTheClientProviderReportsTheAdminKeyFallback(): void
     {
