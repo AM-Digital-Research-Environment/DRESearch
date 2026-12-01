@@ -24,4 +24,23 @@ final class HtmlSanitizerTest extends TestCase
         self::assertStringContainsString('href="https://example.test"', $html);
         self::assertStringContainsString('rel="noopener noreferrer"', $html);
     }
+
+    /** Pasted HTML with an unmatched end tag keeps everything after it. */
+    public function testAStrayEndTagTruncatesNothing(): void
+    {
+        self::assertSame('<p>first</p><p>second</p>', HtmlSanitizer::sanitize('<p>first</p></div><p>second</p>'));
+        self::assertSame('<p>Café – “quoted”</p>', HtmlSanitizer::sanitize('<p>Café – “quoted”</p>'));
+    }
+
+    public function testOnlySiteRelativePathsCountAsRelative(): void
+    {
+        self::assertSame('<a href="/s/amira/page/about" rel="noopener noreferrer">ok</a>', HtmlSanitizer::sanitize('<a href="/s/amira/page/about">ok</a>'));
+        self::assertSame('<a>a</a>', HtmlSanitizer::sanitize('<a href="//evil.example/x">a</a>'));
+        self::assertSame('<a>b</a>', HtmlSanitizer::sanitize('<a href="/\evil.example">b</a>'));
+    }
+
+    public function testCommentsAreDropped(): void
+    {
+        self::assertSame('<p>kept</p>', HtmlSanitizer::sanitize('<!-- a note --><p>kept<!--[if IE]>x<![endif]--></p>'));
+    }
 }

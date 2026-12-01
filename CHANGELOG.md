@@ -26,6 +26,7 @@ All notable changes to DRE Search are documented here. The project follows
 - A search block saved with every facet unticked keeps an empty sidebar. The form posted nothing for the facets, and a block with no facet list reads as one saved before the setting existed, which shows them all.
 - Saving the module's configuration no longer sets the Typesense protocol to http. The protocol list had no empty choice, so it showed "http" when nothing was saved, and saving the form for any other field stored http, overriding an https `TYPESENSE_PROTOCOL`. Its new first choice, "From the environment or default", stores nothing. On an install where the form was saved while the environment sets https, choose it once and save.
 - The federated results page opens with no query when its `q` parameter is not text (`?q[]=x`), instead of searching for "Array" and logging a PHP warning.
+- A search block's introduction keeps all its text when the pasted HTML has an unmatched closing tag; a stray `</div>` dropped everything after it. Links to `//other.host` or `/\other.host` are no longer kept as site-relative, and HTML comments are dropped.
 
 ## [1.37.2] - 2026-11-30
 
