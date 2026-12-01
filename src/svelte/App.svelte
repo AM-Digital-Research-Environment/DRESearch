@@ -681,7 +681,6 @@
             {facets}
             order={bootstrap.facets}
             labels={bootstrap.facet_labels}
-            {valueLabels}
             selected={filters}
             {activeCount}
             {headingLevel}

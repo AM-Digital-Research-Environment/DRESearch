@@ -16,7 +16,6 @@ const ENGLISH_STRINGS: Record<string, string> = {
 
   facet_search_failed: 'Could not load facet values. Edit your search to retry.',
   filters: 'Filters',
-  active_filters: 'Active filters',
   remove_filter: 'Remove filter {label}: {value}',
   add_filter: 'Filter by {label}: {value}',
   search_to_see_options: 'No filter options for the current results.',

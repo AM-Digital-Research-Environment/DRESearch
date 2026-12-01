@@ -1,10 +1,8 @@
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import type { ActiveFilters, Facet, FacetSearch } from '../lib/types';
   import { t, filterFieldLabel } from '../lib/i18n';
   import FacetGroup from './FacetGroup.svelte';
-  import FilterChip from './FilterChip.svelte';
-  import { buildFilterChips, type FilterChipModel, type ValueLabels } from '../lib/filterChips';
 
   interface Props {
     /** Facet counts from the latest response (arbitrary order). */
@@ -16,8 +14,6 @@
     order: string[];
     /** field => label. */
     labels: Record<string, string>;
-    /** What a chip shows for an id filter value (lib/filterChips.ts). */
-    valueLabels?: ValueLabels;
     selected: ActiveFilters;
     activeCount: number;
     onToggle: (field: string, value: string, checked: boolean) => void;
@@ -32,7 +28,6 @@
     facets,
     order,
     labels,
-    valueLabels = {},
     selected,
     activeCount,
     onToggle,
@@ -56,30 +51,13 @@
       .map((field) => facets.find((f) => f.field === field))
       .filter((f): f is Facet => !!f && f.counts.length > 0),
   );
-
-  const chips = $derived(buildFilterChips(selected, labels, null, null, '', valueLabels));
-  let rootEl = $state<HTMLElement>();
-  let headingEl = $state<HTMLElement>();
-  async function removeChip(chip: FilterChipModel): Promise<void> {
-    const index = chips.indexOf(chip);
-    onToggle(chip.field, chip.value, false);
-    // The pressed chip unmounts with its filter: hand focus to the chip that
-    // takes its place, else the previous one, else the Filters heading,
-    // rather than drop it to the page.
-    await tick();
-    const left = rootEl?.querySelectorAll<HTMLButtonElement>('.dre-facets__chips button') ?? [];
-    (left[Math.min(index, left.length - 1)] ?? headingEl)?.focus();
-  }
 </script>
 
-<div class="dre-facets" bind:this={rootEl}>
+<!-- The active filters show once, as chips beside the result count
+     (ResultSummary); a second row here only repeated them. -->
+<div class="dre-facets">
   <header class="dre-facets__header">
-    <svelte:element
-      this={`h${headingLevel}`}
-      class="dre-facets__heading"
-      tabindex="-1"
-      bind:this={headingEl}
-    >
+    <svelte:element this={`h${headingLevel}`} class="dre-facets__heading" tabindex="-1">
       {t('filters')}
     </svelte:element>
     {#if activeCount > 0}
@@ -88,18 +66,6 @@
       </button>
     {/if}
   </header>
-
-  {#if chips.length > 0}
-    <section class="dre-facets__active" aria-label={t('active_filters')}>
-      <ul class="dre-facets__chips">
-        {#each chips as chip (chip.field + '|' + chip.value)}
-          <li>
-            <FilterChip {chip} onRemove={(c) => void removeChip(c)} />
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
 
   {#if orderedFacets.length === 0 && !prepend}
     <p class="dre-facets__empty">{t('search_to_see_options')}</p>
@@ -186,17 +152,6 @@
     outline-offset: 2px;
   }
 
-  .dre-facets__active {
-    padding-block: var(--space-sm, 0.5rem);
-  }
-  .dre-facets__chips {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs, 0.25rem);
-  }
   .dre-facets__groups {
     display: flex;
     flex-direction: column;

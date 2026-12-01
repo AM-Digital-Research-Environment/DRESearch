@@ -36,10 +36,6 @@ msgstr ""
 msgid "Abstract"
 msgstr ""
 
-#: src/svelte/lib/i18n.ts (active_filters)
-msgid "Active filters"
-msgstr ""
-
 #: config/module.config.php (research_people) src/svelte/lib/i18n.ts (field_affiliation)
 msgid "Affiliation"
 msgstr ""

@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Active filters show once.** Each active filter appeared twice, as a chip under the Filters heading and again beside the result count. Only the chips beside the count remain; the Filters panel keeps its "Clear all filters" link.
+
 ## [1.41.0] - 2026-12-01
 
 **Upgrade:** rebuild Subjects & tags (`research_subjects`). No database change; the Typesense schema is unchanged.
