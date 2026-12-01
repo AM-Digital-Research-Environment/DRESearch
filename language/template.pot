@@ -135,11 +135,11 @@ msgstr ""
 msgid "Clear search"
 msgstr ""
 
-#: src/Form/ConfigForm.php:60
+#: src/Form/ConfigForm.php:65
 msgid "Clear the saved API key"
 msgstr ""
 
-#: src/Form/ConfigForm.php:81
+#: src/Form/ConfigForm.php:86
 msgid "Clear the saved search-only key"
 msgstr ""
 
@@ -314,6 +314,10 @@ msgstr ""
 
 #: src/svelte/lib/i18n.ts (year_from)
 msgid "From"
+msgstr ""
+
+#: src/Form/ConfigForm.php:46
+msgid "From the environment or default"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (field_fulltext) src/svelte/lib/i18n.ts (fulltext_link)
@@ -700,7 +704,7 @@ msgstr ""
 msgid "Project records (DRE Search)"
 msgstr ""
 
-#: src/Form/ConfigForm.php:41
+#: src/Form/ConfigForm.php:45
 msgid "Protocol"
 msgstr ""
 
@@ -1071,7 +1075,7 @@ msgstr ""
 msgid "The key may do more than search documents. Give public search a key with only the documents:search action."
 msgstr ""
 
-#: src/Form/ConfigForm.php:72
+#: src/Form/ConfigForm.php:77
 msgid "The key public searches use: create it in Typesense with only the documents:search action, on the module’s collection aliases. Leave blank to keep the saved key. With none saved and no TYPESENSE_SEARCH_API_KEY environment variable, the module creates one with the API key above."
 msgstr ""
 
@@ -1148,7 +1152,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/Form/ConfigForm.php:50
+#: src/Form/ConfigForm.php:55
 msgid "Typesense API key"
 msgstr ""
 
@@ -1182,7 +1186,7 @@ msgstr ""
 msgid "Typesense rejected %d record(s); they are out of search until fixed and saved again:"
 msgstr ""
 
-#: src/Form/ConfigForm.php:71
+#: src/Form/ConfigForm.php:76
 msgid "Typesense search-only key (optional)"
 msgstr ""
 
@@ -1210,7 +1214,7 @@ msgstr ""
 msgid "Use ⌘ + scroll to zoom the map"
 msgstr ""
 
-#: src/Form/ConfigForm.php:51
+#: src/Form/ConfigForm.php:56
 msgid "Used server-side only. Leave blank to keep the saved secret. A saved key takes precedence over the TYPESENSE_API_KEY environment variable; clear it to use the environment."
 msgstr ""
 

@@ -37,8 +37,13 @@ class ConfigForm extends Form
         $this->add([
             'name'    => 'dre_search_typesense_protocol',
             'type'    => Element\Select::class,
+            // The empty choice stores nothing, so TYPESENSE_PROTOCOL or the
+            // default applies. Without it the select showed "http" for an
+            // unset value, and saving any other field pinned http over an
+            // https environment.
             'options' => [
                 'label'         => 'Protocol', // @translate
+                'empty_option'  => 'From the environment or default', // @translate
                 'value_options' => ['http' => 'http', 'https' => 'https'],
             ],
         ]);
