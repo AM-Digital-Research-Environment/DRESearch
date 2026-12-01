@@ -22,9 +22,9 @@ use DRESearch\Settings\SearchProfile;
  */
 final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
 {
-    /** Roles folded into creator_ss for search + byline. */
     /**
-     * The people behind a record: AMIRA's research items record contributors
+     * Roles folded into creator_ss for search and the byline: the people
+     * behind a record. AMIRA's research items record contributors
      * in MARC relator properties (template 10 has 54), not dcterms:creator.
      * Every role a person holds is here; the institutional ones are not
      * (his host institution, spn sponsor, rps repository, cph copyright
