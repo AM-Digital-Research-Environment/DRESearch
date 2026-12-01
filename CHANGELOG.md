@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-12-01
+
 ### Added
 
 - **OpenAlex identifiers on person and publication cards.** An `openalex.org` link in a record's identifiers (authors `A…`, works `W…`, which the publication and person syncs now write) appears among the card's register links with OpenAlex's own mark, after Wikidata, GND and the Library of Congress; until now the host was unknown and the link was dropped. The mark is OpenAlex's favicon (public domain), the same path as the DRE theme's, drawn in `--ink-strong` so it survives dark mode. No reindex: `same_as_ss` already carries every identifier URI.
