@@ -352,15 +352,22 @@ class Module extends AbstractModule
     {
         $defaults = $this->typesenseDefaults($this->getServiceLocator());
         $rows = [];
+        // Each label is translated at run time; the markers list them for the
+        // extractor (scripts/build-translations.php).
         foreach (
             [
-                'Host' => ['dre_search_typesense_host', 'TYPESENSE_HOST', $defaults['host'] ?? ''],
-                'Port' => ['dre_search_typesense_port', 'TYPESENSE_PORT', $defaults['port'] ?? ''],
-                'Protocol' => ['dre_search_typesense_protocol', 'TYPESENSE_PROTOCOL', $defaults['protocol'] ?? ''],
-                'API key' => ['dre_search_typesense_api_key', 'TYPESENSE_API_KEY', ''],
+                ['Host', // @translate
+                    'dre_search_typesense_host', 'TYPESENSE_HOST', $defaults['host'] ?? ''],
+                ['Port', // @translate
+                    'dre_search_typesense_port', 'TYPESENSE_PORT', $defaults['port'] ?? ''],
+                ['Protocol', // @translate
+                    'dre_search_typesense_protocol', 'TYPESENSE_PROTOCOL', $defaults['protocol'] ?? ''],
+                ['API key', // @translate
+                    'dre_search_typesense_api_key', 'TYPESENSE_API_KEY', ''],
                 // Unset, the module mints one: the maintenance page shows which.
-                'Search-only key' => [Search\TypesenseSearchKeyProvider::SETTING, Service\Search\TypesenseSearchKeyProviderFactory::ENV, ''],
-            ] as $label => [$setting, $env, $default]
+                ['Search-only key', // @translate
+                    Search\TypesenseSearchKeyProvider::SETTING, Service\Search\TypesenseSearchKeyProviderFactory::ENV, ''],
+            ] as [$label, $setting, $env, $default]
         ) {
             if ((string) $settings->get($setting, '') !== '') {
                 $source = $renderer->translate('saved in these settings');

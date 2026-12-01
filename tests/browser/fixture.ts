@@ -396,7 +396,7 @@ export async function serve(
               author_ss: ['Vierke, Clarissa'],
               container_ss: ['Journal of African Cultural Studies'],
               year: 2014,
-              _profile: 'publications',
+              _profile: 'research_publications',
               _profile_label: 'Publications',
               _kind: 'publication',
             },

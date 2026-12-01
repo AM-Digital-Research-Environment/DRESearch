@@ -80,6 +80,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
   did_you_mean: 'Did you mean “{q}”?',
 
   search_unavailable: 'Search is temporarily unavailable.',
+  mount_failed: 'Search could not be loaded.',
+  reload_page: 'Reload the page',
   search_unavailable_hint: 'The search service is not reachable right now.',
   map_label: 'Map of matching locations',
   map_empty: 'No matching locations have coordinates.',

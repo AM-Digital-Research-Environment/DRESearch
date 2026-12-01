@@ -187,7 +187,7 @@ final class OmekaSourceRepository
         $propertyList = implode(',', array_keys($terms));
 
         $sql = "SELECT v.resource_id AS rid, v.property_id AS pid,"
-            . ' v.value_resource_id AS vrid, v.value AS val, v.uri AS turi, t.title AS ttitle'
+            . ' v.value_resource_id AS vrid, v.value AS val, v.uri AS turi'
             . ' FROM value v'
             . ' LEFT JOIN resource t ON v.value_resource_id = t.id'
             . " WHERE v.resource_id IN ($idList)"

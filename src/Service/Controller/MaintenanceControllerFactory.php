@@ -31,6 +31,8 @@ final class MaintenanceControllerFactory implements FactoryInterface
             new PopularModeration($connection),
             (array) ($config['popular_searches'] ?? []),
             $container->get(TypesenseSearchKeyProvider::class),
+            // The same default as ReindexOrchestratorFactory, which enforces it.
+            (float) ($config['operations']['min_retained_ratio'] ?? 0.5),
         );
     }
 }

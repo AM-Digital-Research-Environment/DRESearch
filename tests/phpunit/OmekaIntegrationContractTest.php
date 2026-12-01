@@ -46,6 +46,10 @@ final class OmekaIntegrationContractTest extends TestCase
             (string) file_get_contents($root . '/bin/dre-search'),
         );
         self::assertStringContainsString('PHP ' . $min . '+', (string) file_get_contents($root . '/README.md'));
+        // Omeka itself refuses to install the module below it.
+        $ini = parse_ini_file($root . '/config/module.ini');
+        self::assertIsArray($ini);
+        self::assertSame('>=' . $min, $ini['php_version_constraint'] ?? null);
     }
 
     /**

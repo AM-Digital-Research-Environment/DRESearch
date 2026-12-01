@@ -16,6 +16,7 @@ import { mount } from 'svelte';
 import SearchBar from './components/SearchBar.svelte';
 import type { Bootstrap, FederatedBootstrap, SearchBarBootstrap } from './lib/types';
 import { parseHeadingLevel } from './lib/headings';
+import { t } from './lib/i18n';
 
 /**
  * Walk every not-yet-mounted root matching `selector`, read its sibling state
@@ -62,10 +63,10 @@ function mountRoots(
         const notice = document.createElement('p');
         notice.className = 'dre-search-mount-error';
         notice.setAttribute('role', 'alert');
-        notice.textContent = 'Search could not be loaded. ';
+        notice.textContent = `${t('mount_failed')} `;
         const reload = document.createElement('a');
         reload.href = window.location.href;
-        reload.textContent = 'Reload the page';
+        reload.textContent = t('reload_page');
         notice.append(reload);
         root.prepend(notice);
       });

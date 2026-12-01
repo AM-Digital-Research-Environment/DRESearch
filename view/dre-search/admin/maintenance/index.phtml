@@ -4,6 +4,7 @@
  * @var bool $configured
  * @var list<array{name:string, label:string, collection:string, reachable:bool, documents:?int, error:?string, state:array<string,mixed>}> $profiles
  * @var \DRESearch\Form\MaintenanceForm $form
+ * @var float $min_retained_ratio share of the live documents a rebuild must keep
  * @var array{enabled:bool,rows:list<array{profile:string,kind:string,q:string,count:int}>} $analytics
  * @var array{requested:bool,heartbeat:?string,alive:bool}|null $worker
  * @var array{source:string, scope:list<string>, actions:?list<string>, collections:?list<string>, problem:?string, detail:?string, failure:?array{at:string,message:string}}|null $search_key
@@ -15,26 +16,26 @@ $form->prepare();
 ?>
 <?= $this->pageTitle($this->translate('DRE Search'), 1, $this->translate('Maintenance')) ?>
 
-<h2><?= $this->translate('Typesense status') ?></h2>
+<h2><?= $this->escapeHtml($this->translate('Typesense status')) ?></h2>
 
 <p>
-    <strong><?= $this->translate('Configured') ?>:</strong>
+    <strong><?= $this->escapeHtml($this->translate('Configured')) ?>:</strong>
     <?php if ($configured): ?>
-        <?= $this->translate('Yes') ?>
+        <?= $this->escapeHtml($this->translate('Yes')) ?>
     <?php else: ?>
-        <?= $this->translate('No — set the connection under Modules → DRE Search → Configure.') ?>
+        <?= $this->escapeHtml($this->translate('No — set the connection under Modules → DRE Search → Configure.')) ?>
     <?php endif; ?>
 </p>
 
 <table class="tablesaw" data-tablesaw-mode="stack">
     <thead>
         <tr>
-            <th><?= $this->translate('Search') ?></th>
-            <th><?= $this->translate('Collection alias') ?></th>
-            <th><?= $this->translate('Server reachable') ?></th>
-            <th><?= $this->translate('Documents indexed') ?></th>
-            <th><?= $this->translate('Index state') ?></th>
-            <th><?= $this->translate('Last run') ?></th>
+            <th><?= $this->escapeHtml($this->translate('Search')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Collection alias')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Server reachable')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Documents indexed')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Index state')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Last run')) ?></th>
         </tr>
     </thead>
     <tbody>
@@ -51,11 +52,11 @@ $form->prepare();
             </td>
             <td>
                 <?php $state = $p['state']; ?>
-                <strong><?= $this->escapeHtml($this->translate((string) ($state['status'] ?? 'Not built'))) ?></strong>
+                <strong><?= $this->escapeHtml(isset($state['status']) ? $this->translate((string) $state['status']) : $this->translate('Not built')) ?></strong>
                 <?php if ($p['public'] === 'paused'): ?>
-                    <div class="error"><strong><?= $this->translate('Public search paused') ?></strong></div>
+                    <div class="error"><strong><?= $this->escapeHtml($this->translate('Public search paused')) ?></strong></div>
                     <?php if (!empty($state['dirty'])): ?>
-                        <div><?= $this->translate('A full rebuild is required before this corpus answers again.') ?></div>
+                        <div><?= $this->escapeHtml($this->translate('A full rebuild is required before this corpus answers again.')) ?></div>
                         <?php if (!empty($state['dirty_reason'])): ?>
                             <div><small><?= $this->escapeHtml((string) $state['dirty_reason']) ?></small></div>
                         <?php endif; ?>
@@ -90,7 +91,7 @@ $form->prepare();
                 <?php if (isset($state['documents_imported'])): ?>
                     <div>
                         <?= $this->escapeHtml((string) $state['documents_imported']) ?> / <?= $this->escapeHtml((string) ($state['documents_attempted'] ?? 0)) ?>
-                        <?= $this->translate('documents imported') ?>
+                        <?= $this->escapeHtml($this->translate('documents imported')) ?>
                     </div>
                 <?php endif; ?>
                 <?php if (!empty($state['last_error_code'])): ?>
@@ -104,15 +105,15 @@ $form->prepare();
 
 <?php $searchKey = $search_key ?? null; ?>
 <?php if ($searchKey !== null): ?>
-<h2><?= $this->translate('Public search key') ?></h2>
+<h2><?= $this->escapeHtml($this->translate('Public search key')) ?></h2>
 <p>
     <?php if ($searchKey['source'] === 'configured'): ?>
-        <?= $this->translate('Public searches use the search-only key configured for the module.') ?>
+        <?= $this->escapeHtml($this->translate('Public searches use the search-only key configured for the module.')) ?>
     <?php elseif ($searchKey['source'] === 'minted'): ?>
-        <?= $this->translate('Public searches use a search-only key the module created with the API key.') ?>
+        <?= $this->escapeHtml($this->translate('Public searches use a search-only key the module created with the API key.')) ?>
     <?php else: ?>
-        <strong class="error"><?= $this->translate('Public searches use the API key: no search-only key could be found or created.') ?></strong>
-        <?= $this->translate('Search works, but with more privileges than it needs. Configure a search-only key under Modules → DRE Search → Configure, or let the API key create keys.') ?>
+        <strong class="error"><?= $this->escapeHtml($this->translate('Public searches use the API key: no search-only key could be found or created.')) ?></strong>
+        <?= $this->escapeHtml($this->translate('Search works, but with more privileges than it needs. Configure a search-only key under Modules → DRE Search → Configure, or let the API key create keys.')) ?>
     <?php endif; ?>
 </p>
 <?php if ($searchKey['actions'] !== null): ?>
@@ -142,30 +143,30 @@ $keyProblems = [
 <p><small><?= $this->escapeHtml(sprintf($this->translate('Scope it needs: documents:search on %s.'), implode(', ', $searchKey['scope']))) ?></small></p>
 <?php endif; ?>
 
-<h2><?= $this->translate('Incremental worker') ?></h2>
+<h2><?= $this->escapeHtml($this->translate('Incremental worker')) ?></h2>
 <p>
     <?php if ($worker === null): ?>
-        <?= $this->translate('Worker state is unavailable.') ?>
+        <?= $this->escapeHtml($this->translate('Worker state is unavailable.')) ?>
     <?php elseif ($worker['alive']): ?>
         <?= $this->escapeHtml(sprintf($this->translate('Applying changes — last heartbeat %s UTC.'), (string) $worker['heartbeat'])) ?>
     <?php elseif ($worker['requested']): ?>
-        <?= $this->translate('Changes are waiting for a worker. One starts with the next edit or search; use "Retry pending changes" to start it now.') ?>
+        <?= $this->escapeHtml($this->translate('Changes are waiting for a worker. One starts with the next edit or search; use "Retry pending changes" to start it now.')) ?>
     <?php else: ?>
-        <?= $this->translate('Idle — no changes waiting.') ?>
+        <?= $this->escapeHtml($this->translate('Idle — no changes waiting.')) ?>
     <?php endif; ?>
 </p>
 
-<h2><?= $this->translate('Search analytics') ?></h2>
+<h2><?= $this->escapeHtml($this->translate('Search analytics')) ?></h2>
 <p>
-    <?= $this->translate('Popular and zero-result queries reveal missing terminology and cataloguing gaps. Analytics is optional and requires Typesense search analytics with persistent storage.') ?>
+    <?= $this->escapeHtml($this->translate('Popular and zero-result queries reveal missing terminology and cataloguing gaps. Analytics is optional and requires Typesense search analytics with persistent storage.')) ?>
 </p>
 <?php if ($analytics['enabled'] && $analytics['rows'] !== []): ?>
     <table class="tablesaw" data-tablesaw-mode="stack">
         <thead><tr>
-            <th><?= $this->translate('Search') ?></th>
-            <th><?= $this->translate('Signal') ?></th>
-            <th><?= $this->translate('Query') ?></th>
-            <th><?= $this->translate('Count') ?></th>
+            <th><?= $this->escapeHtml($this->translate('Search')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Signal')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Query')) ?></th>
+            <th><?= $this->escapeHtml($this->translate('Count')) ?></th>
         </tr></thead>
         <tbody>
         <?php foreach ($analytics['rows'] as $row): ?>
@@ -179,10 +180,10 @@ $keyProblems = [
         </tbody>
     </table>
 <?php else: ?>
-    <p><?= $this->translate('No analytics data is available yet.') ?></p>
+    <p><?= $this->escapeHtml($this->translate('No analytics data is available yet.')) ?></p>
 <?php endif; ?>
 
-<h2 id="dre-search-popular"><?= $this->translate('Popular searches') ?></h2>
+<h2 id="dre-search-popular"><?= $this->escapeHtml($this->translate('Popular searches')) ?></h2>
 <p>
     <?= $this->escapeHtml(sprintf(
         $this->translate('Visitors see a query in the empty search box only once an editor approves it here. A candidate was run at least %1$d times and found something, but anyone can repeat a search until it counts: read each one before approving it. Up to %2$d approved queries are shown per corpus, most-run first.'),
@@ -191,10 +192,10 @@ $keyProblems = [
     )) ?>
 </p>
 <?php if (!$popular['enabled']): ?>
-    <p class="warning"><?= $this->translate('Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on.') ?></p>
+    <p class="warning"><?= $this->escapeHtml($this->translate('Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on.')) ?></p>
 <?php endif; ?>
 <?php if (!$popular['store']): ?>
-    <p class="error"><?= $this->translate('Popular-search decisions cannot be read: run the DRE Search upgrade under Modules. Until then no popular search is shown.') ?></p>
+    <p class="error"><?= $this->escapeHtml($this->translate('Popular-search decisions cannot be read: run the DRE Search upgrade under Modules. Until then no popular search is shown.')) ?></p>
 <?php elseif ($popular['profiles'] === []): ?>
     <p>
         <?= $popular['analytics']
@@ -237,10 +238,10 @@ $keyProblems = [
             <?php if ($corpus['rows'] !== []): ?>
                 <table class="tablesaw" data-tablesaw-mode="stack">
                     <thead><tr>
-                        <th><?= $this->translate('Query') ?></th>
-                        <th><?= $this->translate('Times run') ?></th>
-                        <th><?= $this->translate('Status') ?></th>
-                        <th><?= $this->translate('Decision') ?></th>
+                        <th><?= $this->escapeHtml($this->translate('Query')) ?></th>
+                        <th><?= $this->escapeHtml($this->translate('Times run')) ?></th>
+                        <th><?= $this->escapeHtml($this->translate('Status')) ?></th>
+                        <th><?= $this->escapeHtml($this->translate('Decision')) ?></th>
                     </tr></thead>
                     <tbody>
                     <?php foreach ($corpus['rows'] as $row): ?>
@@ -274,10 +275,10 @@ $keyProblems = [
                     <summary><?= $this->escapeHtml(sprintf($this->translate('Hidden queries (%d)'), count($corpus['hidden']))) ?></summary>
                     <table class="tablesaw" data-tablesaw-mode="stack">
                         <thead><tr>
-                            <th><?= $this->translate('Query') ?></th>
-                            <th><?= $this->translate('Times run') ?></th>
-                            <th><?= $this->translate('Hidden on') ?></th>
-                            <th><?= $this->translate('Decision') ?></th>
+                            <th><?= $this->escapeHtml($this->translate('Query')) ?></th>
+                            <th><?= $this->escapeHtml($this->translate('Times run')) ?></th>
+                            <th><?= $this->escapeHtml($this->translate('Hidden on')) ?></th>
+                            <th><?= $this->escapeHtml($this->translate('Decision')) ?></th>
                         </tr></thead>
                         <tbody>
                         <?php foreach ($corpus['hidden'] as $row): ?>
@@ -296,62 +297,65 @@ $keyProblems = [
     <?php endforeach; ?>
 <?php endif; ?>
 
-<h2><?= $this->translate('Reindex') ?></h2>
+<h2><?= $this->escapeHtml($this->translate('Reindex')) ?></h2>
 <p>
-    <?= $this->translate('Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes.') ?>
+    <?= $this->escapeHtml($this->translate('Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes.')) ?>
 </p>
 
 <?php if ($configured): ?>
     <?= $this->form()->openTag($form) ?>
     <?= $this->formHidden($form->get('csrf')) ?>
     <p class="dre-search-reindex-all">
-        <button type="submit" class="button" name="drain_queue" value="1"><?= $this->translate('Retry pending changes') ?></button>
+        <button type="submit" class="button" name="drain_queue" value="1"><?= $this->escapeHtml($this->translate('Retry pending changes')) ?></button>
         <button type="submit" class="button" name="reindex_all" value="1">
-            <?= $this->translate('Reindex all corpora') ?>
+            <?= $this->escapeHtml($this->translate('Reindex all corpora')) ?>
         </button>
         <span class="dre-search-reindex-all__hint" style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->translate('Rebuilds every index in one background job, one corpus at a time.') ?>
+            <?= $this->escapeHtml($this->translate('Rebuilds every index in one background job, one corpus at a time.')) ?>
         </span>
     </p>
     <p>
         <label>
             <input type="checkbox" name="allow_shrink" value="1">
-            <?= $this->translate('Allow a smaller corpus') ?>
+            <?= $this->escapeHtml($this->translate('Allow a smaller corpus')) ?>
         </label>
         <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->translate('A rebuild that would leave less than half of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended.') ?>
+            <?= $this->escapeHtml(sprintf(
+                $this->translate('A rebuild that would keep less than %s%% of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended.'),
+                (string) round(100 * (float) ($min_retained_ratio ?? 0.5)),
+            )) ?>
         </span>
     </p>
 
-    <h3><?= $this->translate('Or reindex a single corpus') ?></h3>
+    <h3><?= $this->escapeHtml($this->translate('Or reindex a single corpus')) ?></h3>
     <div class="dre-search-reindex-buttons">
         <?php foreach ($profiles as $p): ?>
             <button type="submit" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>">
-                <?= $this->translate('Reindex') ?>: <?= $this->escapeHtml($this->translate($p['label'])) ?>
+                <?= $this->escapeHtml($this->translate('Reindex')) ?>: <?= $this->escapeHtml($this->translate($p['label'])) ?>
             </button>
         <?php endforeach; ?>
     </div>
 
-    <h3><?= $this->translate('Stopwords and synonyms') ?></h3>
+    <h3><?= $this->escapeHtml($this->translate('Stopwords and synonyms')) ?></h3>
     <p>
         <button type="submit" class="button" name="sync_stopwords" value="1">
-            <?= $this->translate('Sync stopwords and synonyms') ?>
+            <?= $this->escapeHtml($this->translate('Sync stopwords and synonyms')) ?>
         </button>
         <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->translate('Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too.') ?>
+            <?= $this->escapeHtml($this->translate('Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too.')) ?>
         </span>
     </p>
 
-    <h3><?= $this->translate('Search analytics') ?></h3>
+    <h3><?= $this->escapeHtml($this->translate('Search analytics')) ?></h3>
     <p>
         <button type="submit" class="button" name="provision_analytics" value="1">
-            <?= $this->translate('Provision analytics') ?>
+            <?= $this->escapeHtml($this->translate('Provision analytics')) ?>
         </button>
         <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->translate('Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server.') ?>
+            <?= $this->escapeHtml($this->translate('Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server.')) ?>
         </span>
     </p>
     <?= $this->form()->closeTag() ?>
 <?php else: ?>
-    <p class="error"><?= $this->translate('Configure the Typesense connection before reindexing.') ?></p>
+    <p class="error"><?= $this->escapeHtml($this->translate('Configure the Typesense connection before reindexing.')) ?></p>
 <?php endif; ?>

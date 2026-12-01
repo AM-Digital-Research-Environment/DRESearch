@@ -49,6 +49,8 @@ class MaintenanceController extends AbstractActionController
         /** @var array{enabled?:bool,min_count?:int,limit?:int} the `popular_searches` config */
         private readonly array $popularSearches = [],
         private readonly ?TypesenseSearchKeyProvider $searchKeys = null,
+        /** The share of the live documents a rebuild must keep (operations.min_retained_ratio). */
+        private readonly float $minRetainedRatio = 0.5,
     ) {
     }
 
@@ -71,6 +73,7 @@ class MaintenanceController extends AbstractActionController
             'analytics'  => $analytics,
             'popular'    => $this->collectPopular($analytics['enabled']),
             'search_key' => $this->searchKeyStatus(),
+            'min_retained_ratio' => $this->minRetainedRatio,
             'form'       => $this->getForm(MaintenanceForm::class),
         ]);
         $view->setTemplate('dre-search/admin/maintenance/index');
