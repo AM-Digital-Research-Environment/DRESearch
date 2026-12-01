@@ -212,20 +212,47 @@ final class RebuildStateStore
      * the live index until their source record is fixed and saved again (or a
      * rebuild succeeds); the admin page lists them.
      *
-     * @param list<int> $ids
+     * Merged into the list already recorded, less $cleared (ids the drain has
+     * since indexed): overwriting it dropped the ids an earlier batch or
+     * drain had rejected, which were still out of search.
+     *
+     * @param list<int> $ids rejected now
+     * @param list<int> $cleared indexed now
      */
-    public function recordRejected(string $profile, array $ids): void
+    public function recordRejected(string $profile, array $ids, array $cleared = []): void
     {
+        $stored = $this->connection->executeQuery(
+            'SELECT rejected_ids FROM dre_search_profile_state WHERE profile = :profile',
+            ['profile' => $profile],
+        )->fetchOne();
+        $before = array_values(array_filter(array_map('intval', explode(',', is_string($stored) ? $stored : ''))));
+        $after = array_values(array_unique(array_merge(
+            array_diff($before, array_map('intval', $cleared)),
+            array_map('intval', $ids),
+        )));
+        if ($after === $before) {
+            return;
+        }
         $now = gmdate('Y-m-d H:i:s');
+        if ($after === []) {
+            // Every rejected record has since been indexed.
+            $this->connection->executeStatement(
+                'UPDATE dre_search_profile_state SET rejected_ids = NULL,'
+                . " last_error_code = CASE WHEN last_error_code = 'documents_rejected' THEN NULL ELSE last_error_code END,"
+                . ' updated_at = :now WHERE profile = :profile',
+                ['now' => $now, 'profile' => $profile],
+            );
+            return;
+        }
         $this->connection->executeStatement(
-            'UPDATE dre_search_profile_state SET last_error_code = :code, last_failure_at = :now,'
-            . ' rejected_ids = :ids, updated_at = :now WHERE profile = :profile',
+            'UPDATE dre_search_profile_state SET rejected_ids = :ids, updated_at = :now'
+            . ($ids !== [] ? ', last_error_code = :code, last_failure_at = :now' : '')
+            . ' WHERE profile = :profile',
             [
-                'code' => 'documents_rejected',
                 'now' => $now,
-                'ids' => mb_substr(implode(',', array_slice(array_map('intval', $ids), 0, 500)), 0, 4000),
+                'ids' => mb_substr(implode(',', array_slice($after, 0, 500)), 0, 4000),
                 'profile' => $profile,
-            ],
+            ] + ($ids !== [] ? ['code' => 'documents_rejected'] : []),
         );
     }
 

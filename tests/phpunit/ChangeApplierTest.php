@@ -132,7 +132,38 @@ final class ChangeApplierTest extends TestCase
         self::assertSame([], $this->queued());
     }
 
-    private function applier(?\Closure $invalidate = null): ChangeApplier
+    /**
+     * The admin page's list of rejected records is kept with each batch:
+     * merged with what earlier drains recorded (overwriting dropped records
+     * still out of search), and cleared of a record once it is indexed.
+     */
+    public function testRejectedRecordsAreMergedAndClearedOnceIndexed(): void
+    {
+        $this->db->executeStatement(
+            'CREATE TABLE dre_search_profile_state (profile TEXT PRIMARY KEY, rejected_ids TEXT,'
+            . ' last_error_code TEXT, last_failure_at TEXT, updated_at TEXT)',
+        );
+        $this->db->insert('dre_search_profile_state', ['profile' => 'records']);
+        $store = new \DRESearch\Indexer\RebuildStateStore($this->db);
+        $state = fn(): array => $this->db->fetchAssociative('SELECT rejected_ids, last_error_code FROM dre_search_profile_state') ?: [];
+
+        $this->server->importDecision = static fn(array $doc): bool => $doc['id'] !== '1';
+        $this->queueFor('records', [1]);
+        $this->applier(null, $store)->drain(new ChangeQueue($this->db), 'records_g1');
+        self::assertSame(['rejected_ids' => '1', 'last_error_code' => 'documents_rejected'], $state());
+
+        $this->server->importDecision = static fn(array $doc): bool => $doc['id'] !== '5';
+        $this->queueFor('records', [5], 'r2');
+        $this->applier(null, $store)->drain(new ChangeQueue($this->db), 'records_g1');
+        self::assertSame('1,5', $state()['rejected_ids'], "The first drain's record is still out of search.");
+
+        $this->server->importDecision = null;
+        $this->queueFor('records', [1, 5], 'r3');
+        $this->applier(null, $store)->drain(new ChangeQueue($this->db), 'records_g1');
+        self::assertSame(['rejected_ids' => null, 'last_error_code' => null], $state(), 'Both were fixed and saved.');
+    }
+
+    private function applier(?\Closure $invalidate = null, ?\DRESearch\Indexer\RebuildStateStore $store = null): ChangeApplier
     {
         $logger = new Logger();
         $logger->addWriter($this->log);
@@ -141,7 +172,7 @@ final class ChangeApplierTest extends TestCase
             new CollectionOps($this->server->client()),
             $this->profile(),
             $logger,
-            null,
+            $store,
             $invalidate ?? function (): void {
                 $this->invalidated++;
             },

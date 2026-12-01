@@ -63,12 +63,13 @@ class MaintenanceController extends AbstractActionController
         } elseif (!\DRESearch\Module::dependenciesAvailable()) {
             $this->messenger()->addError('DRE Search is missing its vendor/ directory, so search is unavailable. Install the DRESearch.zip release asset or run "composer install --no-dev" in the module directory.'); // @translate
         }
+        $analytics = $this->collectAnalytics();
         $view = new ViewModel([
             'configured' => $this->provider->isConfigured(),
             'profiles'   => $this->collectStatuses(),
             'worker'     => $this->workerStatus(),
-            'analytics'  => $this->collectAnalytics(),
-            'popular'    => $this->collectPopular(),
+            'analytics'  => $analytics,
+            'popular'    => $this->collectPopular($analytics['enabled']),
             'search_key' => $this->searchKeyStatus(),
             'form'       => $this->getForm(MaintenanceForm::class),
         ]);
@@ -230,6 +231,18 @@ class MaintenanceController extends AbstractActionController
         $oldest = $this->queue->oldest();
         $healthy = $this->probeHealth();
         $rows = [];
+        // Every live collection's size in two calls (the aliases, then the
+        // collections), not one call per corpus: thirteen round trips on
+        // each page load, and thirteen timeouts when Typesense stalled.
+        $sizes = null;
+        $listError = null;
+        if ($client !== null && $healthy) {
+            try {
+                $sizes = $this->collectionSizes($client);
+            } catch (\Throwable $e) {
+                $listError = $e->getMessage();
+            }
+        }
 
         foreach ($this->registry->all() as $profile) {
             $state = $states[$profile->name()] ?? [];
@@ -251,19 +264,13 @@ class MaintenanceController extends AbstractActionController
                 'rejected'   => array_values(array_filter(array_map('intval', explode(',', (string) ($state['rejected_ids'] ?? ''))))),
             ];
 
-            if ($client !== null && $healthy) {
-                try {
-                    $info = $client->collections[$profile->collection()]->retrieve();
-                    $row['reachable'] = true;
-                    $row['documents'] = isset($info['num_documents']) ? (int) $info['num_documents'] : null;
-                } catch (\Throwable $e) {
-                    $row['reachable'] = true;
-                    if ($e instanceof \Typesense\Exceptions\ObjectNotFound) {
-                        $row['documents'] = 0;
-                    } else {
-                        $row['error'] = $e->getMessage();
-                    }
-                }
+            if ($sizes !== null) {
+                $row['reachable'] = true;
+                // A corpus never built has no alias and no collection: 0.
+                $row['documents'] = $sizes[$profile->collection()] ?? 0;
+            } elseif ($listError !== null) {
+                $row['reachable'] = true;
+                $row['error'] = $listError;
             }
 
             if (!$healthy) {
@@ -273,6 +280,30 @@ class MaintenanceController extends AbstractActionController
         }
 
         return $rows;
+    }
+
+    /**
+     * Document counts by the name a profile uses: each alias resolved to its
+     * collection, and each collection under its own name.
+     *
+     * @return array<string,int>
+     */
+    private function collectionSizes(object $client): array
+    {
+        $sizes = [];
+        // @phpstan-ignore property.notFound (a Typesense\Client)
+        foreach ((array) $client->collections->retrieve() as $collection) {
+            if (is_array($collection) && isset($collection['name'])) {
+                $sizes[(string) $collection['name']] = (int) ($collection['num_documents'] ?? 0);
+            }
+        }
+        // @phpstan-ignore property.notFound
+        foreach ((array) ($client->aliases->retrieve()['aliases'] ?? []) as $alias) {
+            if (is_array($alias) && isset($alias['name'], $alias['collection_name'])) {
+                $sizes[(string) $alias['name']] = $sizes[(string) $alias['collection_name']] ?? 0;
+            }
+        }
+        return $sizes;
     }
 
     /** @return array{requested:bool,heartbeat:?string,alive:bool}|null */
@@ -334,11 +365,13 @@ class MaintenanceController extends AbstractActionController
      *         rows:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>,
      *         hidden:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>}>}
      */
-    private function collectPopular(): array
+    private function collectPopular(bool $analyticsEnabled): array
     {
         $minCount = max(1, (int) ($this->popularSearches['min_count'] ?? 5));
         $limit = max(1, min(10, (int) ($this->popularSearches['limit'] ?? 5)));
-        $client = $this->probeHealth() ? $this->provider->getClient() : null;
+        // No analytics collection answered: thirteen more lookups would find
+        // none either.
+        $client = $analyticsEnabled && $this->probeHealth() ? $this->provider->getClient() : null;
         $store = $this->moderation !== null;
         $analytics = false;
         $profiles = [];
@@ -356,7 +389,9 @@ class MaintenanceController extends AbstractActionController
                     $analytics = $analytics || $fetched['available'];
                     $candidates = PopularSearches::candidates($fetched['popular'], $fetched['nohits'], $minCount);
                 } catch (\Throwable) {
-                    // Unreachable analytics: list the decisions alone.
+                    // Unreachable analytics: list the decisions alone, and ask
+                    // no further corpus (each would wait out its own timeout).
+                    $client = null;
                 }
             }
             $approved = array_map(

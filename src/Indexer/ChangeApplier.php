@@ -134,9 +134,19 @@ final class ChangeApplier
             if ($cancel !== null && $cancel()) {
                 break;
             }
-            array_push($rejected, ...$this->apply(array_map('intval', array_column($rows, 'item_id')), $collection, true));
+            $ids = array_map('intval', array_column($rows, 'item_id'));
+            $batchRejected = $this->apply($ids, $collection, true);
+            array_push($rejected, ...$batchRejected);
             ($this->invalidate)();
             $queue->acknowledge($this->profile->name(), $rows);
+            // Recorded with the batch it belongs to: a later batch that throws
+            // must not lose this one's rejections, which are already out of
+            // the live index and acknowledged.
+            $this->stateStore?->recordRejected(
+                $this->profile->name(),
+                $batchRejected,
+                array_values(array_diff($ids, $batchRejected)),
+            );
             if ($beat !== null) {
                 $beat();
             }
@@ -153,7 +163,6 @@ final class ChangeApplier
                 $this->profile->name(),
                 implode(', ', array_slice($rejected, 0, 50)),
             ), ['profile' => $this->profile->name(), 'collection' => $collection, 'ids' => array_slice($rejected, 0, 500)]);
-            $this->stateStore?->recordRejected($this->profile->name(), $rejected);
         }
         return $rejected;
     }

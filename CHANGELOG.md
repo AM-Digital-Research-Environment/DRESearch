@@ -47,6 +47,11 @@ All notable changes to DRE Search are documented here. The project follows
 - A filtered search during a Typesense outage fails once. It tried the filter recount, then the plain search, waiting out two connection timeouts and logging the outage twice.
 - After Typesense refuses the search-only key, the plain search that follows in the same request uses a newly created key instead of the refused one.
 - The federated page's tab counts are cached only when every corpus answered. One failed count used to leave its tab blank for half a minute.
+- Saving a widely linked record (a university, a research section) no longer queues every record linked to anything linked to it. The second step of that lookup now follows only the type and part-of links that documents read (a city's country), so such a save stays under the pending limit instead of pausing search until the worker caught up.
+- While a rebuild runs, the background worker no longer locks and checks every corpus every five seconds; it visits only corpora with queued changes.
+- The maintenance page reads every corpus's document count in two Typesense calls instead of one per corpus, skips the popular-search lookups when no analytics collection exists, and stops asking once Typesense stops answering, instead of waiting out a timeout per corpus.
+- The maintenance page's list of records Typesense rejected keeps every one still out of search, and drops a record once it is indexed. Each drain replaced the list, and a drain that failed part-way lost the rejections of the batches before.
+- A request for the background worker can no longer be lost when the worker table's first row is created at the same moment.
 - A corpus whose queue grows past the pending limit between two reads pauses, as it would have at the first read, instead of sending Typesense an oversized exclusion list.
 
 ## [1.37.2] - 2026-11-30

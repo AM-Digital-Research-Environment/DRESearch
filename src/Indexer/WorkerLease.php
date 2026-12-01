@@ -43,7 +43,15 @@ final class WorkerLease
             ['now' => $this->now(), 'name' => self::NAME],
         );
         if ($affected === 0) {
+            // No row yet, or one already requested in this same second (MySQL
+            // counts only changed rows). Insert it, and update again: a
+            // claim() can insert the row with requested = 0 between the two
+            // statements, and this request must not be lost under it.
             $this->ensureRow(1);
+            $this->connection->executeStatement(
+                'UPDATE dre_search_worker SET requested = 1 WHERE name = :name',
+                ['name' => self::NAME],
+            );
         }
     }
 
