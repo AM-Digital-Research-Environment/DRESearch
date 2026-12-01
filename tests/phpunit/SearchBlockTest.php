@@ -123,9 +123,9 @@ final class SearchBlockTest extends TestCase
     public function testABlockScopeBelongsToTheProfileOfItsLayout(): void
     {
         $db = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, layout TEXT, data TEXT)');
-        $db->executeStatement("INSERT INTO site_page_block VALUES (7, 'dreSearchProjects', '{\"locked_filter\":\"section_ss:=`Mobilities`\"}')");
-        $db->executeStatement("INSERT INTO site_page_block VALUES (8, 'html', '{\"locked_filter\":\"section_ss:=`Mobilities`\"}')");
+        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
+        $db->executeStatement("INSERT INTO site_page_block VALUES (7, 1, 'dreSearchProjects', '{\"locked_filter\":\"section_ss:=`Mobilities`\"}')");
+        $db->executeStatement("INSERT INTO site_page_block VALUES (8, 1, 'html', '{\"locked_filter\":\"section_ss:=`Mobilities`\"}')");
         $resolver = new BlockScopeResolver($db);
 
         self::assertSame('section_ss:=`Mobilities`', $resolver->resolve(7, 'research_projects'));
@@ -196,7 +196,7 @@ final class SearchBlockTest extends TestCase
         $logger = new \Laminas\Log\Logger();
         $logger->addWriter(new \Laminas\Log\Writer\Noop());
         $db = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, layout TEXT, data TEXT)');
+        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
         $db->executeStatement("INSERT INTO site_page_block (id, layout, data) VALUES (42, ?, '{}')", [$layout]);
         $services = new ServiceManager();
         $services->setService(ProfileRegistry::class, $registry);

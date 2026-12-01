@@ -7,6 +7,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 **Upgrade:** rebuild Cluster Chronicles (`research_chronicles`). No schema change, no new table.
 
+### Security
+
+- A search request scoped to a page block (`block_id`) is refused unless the caller can see the block's page: a visitor only on a public page of a public site, an editor wherever Omeka lets them read the page. Before, any visitor could name the id of a block on a draft or private page and search under its locked filter, and the answers told which block ids existed. A block whose saved filter is unusable now gets the same answer as an absent one.
+
 ### Fixed
 
 - Cluster Chronicles records are indexed with their type again. The indexer read each record's class (Essay, Poem, Image, Event, Video) but did not hand it to the mapper, so every record lacked `type_s`: the Type facet, the type chip on cards and the type line in autocomplete were empty. Rebuild the corpus to fill them.

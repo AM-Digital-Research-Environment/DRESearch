@@ -45,6 +45,27 @@ final class BlockScopeResolverFactory implements FactoryInterface
             $profile?->itemSet('project'),
         );
 
-        return new BlockScopeResolver($connection, $resources);
+        // A visitor may use a block only on a page they can see. A public page
+        // of a public site is settled by one query; anything else (an editor
+        // previewing a draft) is asked of the API as the current user, which
+        // applies the visibility Omeka gives the page itself.
+        $pageVisible = static function (int $pageId) use ($connection, $container): bool {
+            $public = $connection->executeQuery(
+                'SELECT 1 FROM site_page sp JOIN site s ON s.id = sp.site_id'
+                . ' WHERE sp.id = :id AND sp.is_public = 1 AND s.is_public = 1',
+                ['id' => $pageId],
+            )->fetchOne();
+            if ($public !== false) {
+                return true;
+            }
+            try {
+                $container->get('Omeka\ApiManager')->read('site_pages', $pageId);
+                return true;
+            } catch (\Omeka\Api\Exception\NotFoundException | \Omeka\Api\Exception\PermissionDeniedException) {
+                return false;
+            }
+        };
+
+        return new BlockScopeResolver($connection, $resources, $pageVisible);
     }
 }

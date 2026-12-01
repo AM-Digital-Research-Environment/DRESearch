@@ -156,6 +156,41 @@ final class ResourceScopeResolverTest extends TestCase
         self::assertNull($scopes->resolveScope(null, null, 'research_items'));
     }
 
+    /**
+     * A block on a page the caller cannot see, and a block whose saved filter
+     * is unusable, answer exactly as an absent block does: a visitor learns
+     * nothing about which block ids exist.
+     */
+    public function testABlockOnAPageTheCallerCannotSeeIsAbsent(): void
+    {
+        $blocks = $this->blocks();
+        $blocks->insert('site_page_block', ['id' => 6, 'page_id' => 3, 'layout' => 'dreSearch', 'data' => '{}']);
+        $blocks->insert('site_page_block', [
+            'id' => 7,
+            'page_id' => 2,
+            'layout' => 'dreSearch',
+            'data' => json_encode(['locked_filter' => '(type_s:=`A`']),
+        ]);
+        $asked = [];
+        $scopes = new BlockScopeResolver($blocks, null, static function (int $page) use (&$asked): bool {
+            $asked[] = $page;
+            return $page !== 3;
+        });
+
+        self::assertSame('type_s:=`Text`', $scopes->resolve(5, 'research_items'), 'A visible page lends its block.');
+        $answers = [];
+        foreach (['absent' => 999, 'hidden page' => 6, 'unusable filter' => 7] as $case => $id) {
+            try {
+                $scopes->resolve($id, 'research_items');
+                self::fail("{$case}: a scope was resolved.");
+            } catch (RequestValidationException $error) {
+                $answers[$case] = [$error->publicCode(), $error->getMessage()];
+            }
+        }
+        self::assertCount(1, array_unique(array_map('serialize', $answers)), 'No answer tells the cases apart.');
+        self::assertSame([1, 3, 2], $asked, 'Each existing block asks about its own page.');
+    }
+
     public function testWithoutAResourceResolverAScopeItemIsRefused(): void
     {
         $this->expectExceptionObject(ResourceScopeResolver::unavailable());
@@ -239,9 +274,10 @@ final class ResourceScopeResolverTest extends TestCase
     private function blocks(): Connection
     {
         $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $connection->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, layout TEXT, data TEXT)');
+        $connection->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
         $connection->insert('site_page_block', [
             'id' => 5,
+            'page_id' => 1,
             'layout' => 'dreSearch',
             'data' => json_encode(['locked_filter' => 'type_s:=`Text`']),
         ]);

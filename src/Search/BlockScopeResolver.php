@@ -14,9 +14,14 @@ use DRESearch\Search\Exception\RequestValidationException;
  */
 final class BlockScopeResolver
 {
+    /**
+     * @param (\Closure(int):bool)|null $pageVisible whether the current user
+     *        may see a site page (by id); null skips the check
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly ?ResourceScopeResolver $resources = null,
+        private readonly ?\Closure $pageVisible = null,
     ) {
     }
 
@@ -45,7 +50,7 @@ final class BlockScopeResolver
             return null;
         }
         $row = $this->connection->executeQuery(
-            'SELECT layout, data FROM site_page_block WHERE id = :id',
+            'SELECT page_id, layout, data FROM site_page_block WHERE id = :id',
             ['id' => $blockId],
         )->fetchAssociative();
         if ($row === false) {
@@ -57,13 +62,20 @@ final class BlockScopeResolver
         if ($expected === null || $expected !== $profile) {
             throw new RequestValidationException('invalid_block_scope', 'The requested block scope is not available.');
         }
+        // A block on a page the caller cannot see (a draft, a private site)
+        // is as absent to them as one that does not exist.
+        if ($this->pageVisible !== null && !($this->pageVisible)((int) ($row['page_id'] ?? 0))) {
+            throw new RequestValidationException('invalid_block_scope', 'The requested block scope is not available.');
+        }
         $data = json_decode((string) ($row['data'] ?? ''), true);
         $filter = is_array($data) ? trim((string) ($data['locked_filter'] ?? '')) : '';
         if ($filter === '') {
             return null;
         }
         if (FilterExpression::problem($filter) !== null) {
-            throw new RequestValidationException('invalid_block_scope', 'The saved block scope is invalid.');
+            // The same answer again: a distinct one would tell a visitor the
+            // block exists. Its editor is told when saving it (onHydrate).
+            throw new RequestValidationException('invalid_block_scope', 'The requested block scope is not available.');
         }
         return $filter;
     }

@@ -138,7 +138,7 @@ final class SearchProxyTest extends TestCase
     private function blockDatabase(): Connection
     {
         $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, layout TEXT, data TEXT)');
+        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
         $db->executeStatement(
             'INSERT INTO site_page_block (id, layout, data) VALUES (7, ?, ?)',
             ['dreSearch', json_encode(['locked_filter' => 'type_s:=`Book`'], JSON_THROW_ON_ERROR)],
