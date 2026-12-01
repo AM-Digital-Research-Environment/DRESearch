@@ -22,6 +22,7 @@ All notable changes to DRE Search are documented here. The project follows
 - Printed results keep their active filters and, on the federated "All" tab, each hit's corpus label. The DRE theme's print stylesheet drops every button not marked as content, and both are buttons; the chip's remove cross still drops.
 - A search block saved with every facet unticked keeps an empty sidebar. The form posted nothing for the facets, and a block with no facet list reads as one saved before the setting existed, which shows them all.
 - Saving the module's configuration no longer sets the Typesense protocol to http. The protocol list had no empty choice, so it showed "http" when nothing was saved, and saving the form for any other field stored http, overriding an https `TYPESENSE_PROTOCOL`. Its new first choice, "From the environment or default", stores nothing. On an install where the form was saved while the environment sets https, choose it once and save.
+- The federated results page opens with no query when its `q` parameter is not text (`?q[]=x`), instead of searching for "Array" and logging a PHP warning.
 
 ## [1.37.2] - 2026-11-30
 

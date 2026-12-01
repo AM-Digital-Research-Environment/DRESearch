@@ -147,6 +147,19 @@ final class SearchControllerTest extends TestCase
         return $response;
     }
 
+    /** A results link whose q is not a string (`?q[]=x`) opens the page with no query. */
+    public function testTheResultsPageTakesOnlyAStringQuery(): void
+    {
+        foreach ([['q' => 'drums'], ['q' => ['drums']]] as $i => $query) {
+            $controller = $this->controller();
+            $request = new Request();
+            $request->setQuery(new Parameters($query));
+            (new \ReflectionProperty($controller, 'request'))->setValue($controller, $request);
+            $view = $controller->resultsAction();
+            self::assertSame($i === 0 ? 'drums' : '', $view->getVariable('query'));
+        }
+    }
+
     /** @return array<string,mixed> */
     private function body(Response $response): array
     {

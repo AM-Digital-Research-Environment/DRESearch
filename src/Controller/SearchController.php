@@ -172,7 +172,10 @@ class SearchController extends AbstractActionController
 
     public function resultsAction(): ViewModel
     {
-        $query = (string) $this->params()->fromQuery('q', '');
+        // `?q[]=x` arrives as an array, which a cast turns into "Array" with a
+        // warning: anything but a string is no query.
+        $query = $this->params()->fromQuery('q', '');
+        $query = is_string($query) ? $query : '';
         // An invalid byte sequence would make the page's bootstrap JSON fail to
         // encode, breaking a shareable link; treat it as no query.
         if (!mb_check_encoding($query, 'UTF-8')) {
