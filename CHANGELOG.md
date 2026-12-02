@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.41.2] - 2026-12-02
+
 ### Internal
 
 - The design-token lint and its token table are re-vendored from DRE-theme. The rule set's comment stripper no longer reads a `//` comment that names a glob such as `*.svg` as the start of an unclosed block comment, which left the lint blind to the rest of such a file; the token table gains the five `--panel-*` tokens and the theme's darker masthead field borders. The lint is still clean. Development tooling only: nothing in the release zip changes.
