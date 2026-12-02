@@ -217,6 +217,15 @@ final class ResearchItemMapper extends AbstractMapper implements PreparesBatch
             $doc['date'] = $epoch;
         }
 
+        // The citation target of a record held elsewhere (see the profile's
+        // doi_s / url_s): the export cites it where DRE SEO's record page does.
+        if (($doi = $bag->firstDoi()) !== null) {
+            $doc['doi_s'] = $doi;
+        }
+        if (($url = $bag->firstUrl($this->displayProperty('url_s'))) !== null) {
+            $doc['url_s'] = $url;
+        }
+
         $this->addThumbnail($doc, $thumbnailUrl);
         return $doc;
     }

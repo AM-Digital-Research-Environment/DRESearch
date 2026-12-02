@@ -29,7 +29,8 @@ final class BulkPager
      * @param callable(int):array<string,mixed> $fetchPage one Typesense result
      *        page (1-based); throws when the request fails
      * @return array{found:int, docs:list<array<string,mixed>>}
-     * @throws IncompletePullException when the pages held fewer documents than matched
+     * @throws IncompletePullException when the pages held fewer documents than
+     *         matched, or any page reports that Typesense stopped searching early
      */
     public function pull(callable $fetchPage): array
     {
@@ -39,6 +40,13 @@ final class BulkPager
         for ($page = 1; $page <= $pages; $page++) {
             $result = $fetchPage($page);
             $found = (int) ($result['found'] ?? 0);
+            // A query past its time budget (QueryBuilder::SEARCH_CUTOFF_MS)
+            // returns what it had: `found` then counts only what was searched,
+            // so the hits can equal it and still be partial. Comparing counts
+            // cannot catch this; the flag is the only signal.
+            if (($result['search_cutoff'] ?? false) === true) {
+                throw new IncompletePullException(count($docs), $found, true);
+            }
             foreach (is_array($result['hits'] ?? null) ? $result['hits'] : [] as $hit) {
                 if (is_array($hit) && is_array($hit['document'] ?? null)) {
                     /** @var array<string,mixed> $doc */

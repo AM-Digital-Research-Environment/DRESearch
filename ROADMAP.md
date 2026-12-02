@@ -10,23 +10,28 @@ Status: **done** (merged, not yet released) · **in progress** · **planned** ·
 
 ## Next release
 
-**Done: the repository audit of 2026-12-01.** Merged, not yet released. The
-coherence review's items #55, #56, #57 and #59 shipped in 1.36.0, and the theme
-now styles the header bar through its `--dre-search-bar-*` properties; the rest
-of #58 is below. The audit's fixes (indexing, privacy, the client, the theme
-contract, the AMIRA data model) are listed in the changelog, whose
-**Upgrade:** line names the corpora to rebuild. Considered and left as they
-are: deriving a research section's phase from `dcterms:temporal` (the
-leadership properties give the same answer for all thirteen sections, and the
-interval would phase the synthetic External section) and guards in
+**Done: the repository audit of 2026-12-02.** Merged, not yet released. Its
+seven findings are fixed under `[Unreleased]` in the changelog: research-item
+exports cite where the record page does, cut-off searches fail an export or
+map, thesis degrees and contributor roles survive BibTeX and RIS, the map
+frames early results, a failed property lookup no longer sticks, template
+deletion clears Subjects & tags, and a late key rejection keeps its successor.
+Research items need a rebuild.
+
+The previous audit (2026-12-01) shipped in 1.38.0–1.38.1; the coherence
+review's items #55, #56, #57 and #59 shipped in 1.36.0. Considered then and
+left as they are: deriving a research section's phase from `dcterms:temporal`
+(the leadership properties give the same answer for all thirteen sections, and
+the interval would phase the synthetic External section) and guards in
 `upgrade()` (Omeka's upgrade action catches nothing, so a guard would be a 500
 where the module already degrades).
 
 ## Planned
 
 The rest of #58 (coherence review, 2026-11-10): tests for the admin POST
-actions, the jobs, the orchestrator and the CLI, and for the map view, year
-slider and mobile filter drawer in the client; the secondary button still
+actions, the jobs, the orchestrator and the CLI, and for the map view beyond
+its initial bounds (now tested), the year slider and the mobile filter drawer
+in the client; the secondary button still
 copied from the theme by hand (`styles/buttons.css`, waiting on the shared
 widgets decision in DRE-theme#37); and every CSS outside a linter beyond the
 token rules. The spacing scale is now read from the tokens and

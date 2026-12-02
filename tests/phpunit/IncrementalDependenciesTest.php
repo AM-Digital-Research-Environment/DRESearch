@@ -54,4 +54,35 @@ final class IncrementalDependenciesTest extends TestCase
         self::assertSame([2, 3], $indexer->dependencies(1), 'The city, then the record placed in it.');
         self::assertSame([11], $indexer->dependencies(10), 'The person, not the records naming them.');
     }
+
+    /**
+     * A property lookup that fails is a failed dependency capture like any
+     * other: the corpora are marked stale (here the state table is absent, so
+     * the attempt is logged), and the same process finds the dependants once
+     * the database answers again.
+     */
+    public function testAFailedPropertyLookupMarksDirtyAndRecovers(): void
+    {
+        $this->item(1, 'Kenya');
+        $this->item(2, 'Nairobi');
+        $this->linkValue(2, 'dcterms:isPartOf', 1);
+        $this->item(3, 'A recording');
+        $this->linkValue(3, 'dcterms:spatial', 2);
+        $log = new \Laminas\Log\Writer\Mock();
+        $indexer = new IncrementalIndexer(
+            $this->db,
+            new TypesenseClientProvider('', 0, 'http', ''),
+            ProfileRegistry::fromArray((require dirname(__DIR__, 2) . '/config/module.config.php')['dre_search']['profiles']),
+            (new \Laminas\Log\Logger())->addWriter($log),
+            new \DRESearch\Indexer\RebuildStateStore($this->db),
+        );
+
+        $this->db->executeStatement('ALTER TABLE vocabulary RENAME TO vocabulary_away');
+        self::assertSame([], $indexer->dependencies(1));
+        $reasons = array_map(static fn(array $event): string => (string) ($event['extra']['reason'] ?? ''), $log->events);
+        self::assertNotEmpty(array_filter($reasons, static fn(string $r): bool => str_starts_with($r, 'Dependency capture failed')));
+
+        $this->db->executeStatement('ALTER TABLE vocabulary_away RENAME TO vocabulary');
+        self::assertSame([2, 3], $indexer->dependencies(1));
+    }
 }

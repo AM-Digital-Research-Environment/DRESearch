@@ -251,7 +251,11 @@
   });
   $effect(() => {
     const data = geojson;
-    if (!map || !ready) return;
+    // `ready` first: `map` is not reactive, so returning on `!map` before
+    // reading `ready` left this effect tracking only the data. Locations that
+    // arrived before the map loaded were then never framed — the map opened on
+    // its default view, matching places off-screen, until the data changed.
+    if (!ready || !map) return;
     const src = map.getSource(source) as { setData(value: unknown): void } | undefined;
     src?.setData(data);
     if (data.features.length) {

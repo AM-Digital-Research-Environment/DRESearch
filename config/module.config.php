@@ -520,6 +520,13 @@ return [
                     // links such as ?f.project_id_s=1797 (#45). Filterable, never
                     // a sidebar facet; the chip shows project_s.
                     'project_id_s' => ['property' => null, 'type' => 'string', 'facet' => true],
+                    // Where a record published elsewhere is cited: its DOI,
+                    // else the address its holder gives it (fabio:hasURL),
+                    // else its page here — DRE SEO's rule for the record page
+                    // (CitationData::buildWork), so an export cites the same
+                    // place. Exported only, never searched or shown.
+                    'doi_s' => ['property' => null,           'type' => 'string', 'facet' => false, 'index' => false],
+                    'url_s' => ['property' => 'fabio:hasURL', 'type' => 'string', 'facet' => false, 'index' => false],
                 ],
 
                 // Extra property terms the reindexer must read beyond the facet
@@ -527,7 +534,7 @@ return [
                 // ResearchItemMapper::CREATOR_TERMS: every MARC relator a person
                 // holds on template 10.
                 'read_properties' => [
-                    'dcterms:abstract', 'dcterms:description',
+                    'dcterms:abstract', 'dcterms:description', 'bibo:doi',
                     'dcterms:issued', 'dcterms:created', 'dcterms:date',
                     'dcterms:creator', 'dcterms:contributor', 'marcrel:aut', 'marcrel:edt', 'marcrel:ctb', 'marcrel:cre',
                     'marcrel:pht', 'marcrel:col', 'marcrel:ive', 'marcrel:ivr', 'marcrel:pro', 'marcrel:drt',

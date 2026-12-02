@@ -250,6 +250,37 @@ final class OmekaIntegrationTest extends TestCase
         self::assertSame([21], $this->queued());
     }
 
+    /**
+     * Deleting the research-item template un-templates its items, so the
+     * person they named as a subject loses their only qualifying link without
+     * being saved. The scope captured before the deletion must route the
+     * person's removal from Subjects & tags.
+     */
+    public function testDeletingTheLinkingTemplateRemovesTheLinkedPersonFromSubjectsAndTags(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $definition = $config['dre_search']['profiles']['research_subjects'];
+        $definition['collection'] = $this->prefix . '_current';
+        $this->profile = SearchProfile::fromArray('research_subjects', $definition);
+        $this->registry = new ProfileRegistry(['research_subjects' => $this->profile]);
+        $listener = new ItemEventListener($this->incremental(), $this->db);
+        $this->property(4, 'dcterms:subject');
+        $this->template(10);
+        $this->item(20, 'Research item');
+        $this->db->executeStatement('UPDATE resource SET resource_template_id = 10 WHERE id = 20');
+        $this->item(21, 'Wilhelmine von Bayreuth');
+        $this->member(21, 18);
+        $this->value(40, 20, 4, 21);
+
+        $template = new Request('delete', 'resource_templates');
+        $template->setId(10);
+        $listener->onResourceTemplatePre(new Event('api.delete.pre', null, ['request' => $template]));
+        $this->db->executeStatement('UPDATE resource SET resource_template_id = NULL WHERE resource_template_id = 10');
+        $this->db->executeStatement('DELETE FROM resource_template WHERE id = 10');
+        $listener->onResourceTemplatePost(new Event('api.delete.post', null, ['request' => $template]));
+        self::assertSame([21], $this->queued(), 'Out of scope after the write: only the pre-write capture names the person.');
+    }
+
     public function testDeletedOrDescopedItemsAreRemovedFromTheCorpusThatIndexedThem(): void
     {
         $this->item(8, 'Second publication');

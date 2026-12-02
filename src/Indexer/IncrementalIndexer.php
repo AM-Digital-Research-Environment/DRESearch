@@ -87,8 +87,26 @@ final class IncrementalIndexer
                 $places[$term] = true;
             }
         }
-        $placeIds = array_values($this->properties->ids(array_keys($places)));
-        $partOf = $this->properties->id('dcterms:isPartOf');
+        // Inside the same guard as the dependants' query: a failed lookup here
+        // escaped to the write listener without the dirty marker, so the
+        // records it would have found stayed stale with nothing to say so.
+        for ($attempt = 1;; $attempt++) {
+            try {
+                $placeIds = array_values($this->properties->ids(array_keys($places)));
+                $partOf = $this->properties->id('dcterms:isPartOf');
+                break;
+            } catch (RetryableException $error) {
+                if ($attempt < self::ATTEMPTS) {
+                    usleep(20_000 * $attempt);
+                    continue;
+                }
+                $this->markDirty('Dependency capture failed: ' . $error->getMessage());
+                return [];
+            } catch (\Throwable $error) {
+                $this->markDirty('Dependency capture failed: ' . $error->getMessage());
+                return [];
+            }
+        }
         foreach (array_chunk($itemIds, 500) as $chunk) {
             $list = implode(',', $chunk);
             $sql = "SELECT DISTINCT value_resource_id AS id FROM value WHERE resource_id IN ($list) AND value_resource_id IS NOT NULL"

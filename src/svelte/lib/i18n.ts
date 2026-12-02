@@ -71,6 +71,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
   export_query_label: 'Search',
   export_browse_label: 'Browse (no query)',
   export_count_label: 'Exported results',
+  // A podcast's guests, as a note in RIS and BibTeX (neither has a field).
+  export_guests_label: 'Guests',
 
   no_results_title: 'No records match that search.',
   try_removing_filter: 'Try removing a filter or broadening your search.',

@@ -100,6 +100,32 @@ final class TypesenseSearchKeyProviderTest extends TestCase
         self::assertSame('operator-key', $operator->key());
     }
 
+    /**
+     * Two requests read the old key and are both refused. The first clears
+     * the slot and the next request mints a successor; the second's late
+     * rejection must not erase that successor, or its key is orphaned on
+     * Typesense and a third is minted.
+     */
+    public function testALateRejectionKeepsTheSuccessorKey(): void
+    {
+        $keys = $this->keys();
+        $settings = $this->settings();
+        self::assertSame('minted-1', $this->provider($keys, $settings)->key());
+        $first = $this->provider($keys, $settings);
+        $second = $this->provider($keys, $settings);
+        self::assertSame('minted-1', $first->key());
+        self::assertSame('minted-1', $second->key());
+
+        $first->rejected();
+        $successor = $this->provider($keys, $settings);
+        self::assertSame('minted-2', $successor->key());
+        $second->rejected();
+
+        self::assertSame('minted-2', $settings->get($successor->slot()), 'The successor keeps its slot.');
+        self::assertSame('minted-2', $this->provider($keys, $settings)->key());
+        self::assertCount(2, $keys->created, 'No third key.');
+    }
+
     public function testTheStatusSaysWhatTheKeyInUseMayDo(): void
     {
         $keys = $this->keys();

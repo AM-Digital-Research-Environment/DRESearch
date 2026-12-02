@@ -240,6 +240,15 @@ final class ItemEventListener
         $items = ScopeMatcher::normalize($this->pendingTemplateItems);
         if ($items !== []) {
             $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->membership($items));
+            // Un-templated, a research item no longer qualifies the people,
+            // places and organisations it names as subjects. Those dependants
+            // are not saved and are out of scope after the write, so only this
+            // capture routes their removal from Subjects & tags — as the
+            // item-set deletion above does.
+            $this->formerScope = ScopeMatcher::merge(
+                $this->formerScope,
+                $this->indexer->linkGatedMembership($this->indexer->dependenciesOf($items)),
+            );
         }
     }
 

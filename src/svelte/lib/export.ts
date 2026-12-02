@@ -13,19 +13,23 @@ import { pagesOf, videoPlaylists } from './resultCard';
  *     (container_ss = dcterms:isPartOf) / publisher / volume / issue / pages /
  *     DOI map to real @article/@incollection/@book/… entries, keyed off the
  *     dcterms:type vocabulary;
- *   - research items carry creators + year + subjects (a @misc / GEN work);
+ *   - research items carry creators + year + subjects (a @misc / GEN work),
+ *     cited at their holder's address or DOI when they have one (see links());
  *   - podcasts / videos are SOUND / VIDEO records (series / playlist as the
- *     container, the external listen/watch link alongside the Omeka page);
+ *     container, the external listen/watch link alongside the Omeka page),
+ *     a podcast's guests in a labelled note;
  *   - Cluster Chronicles works credit their author, artist, photographer or
- *     speaker, with the translator as the secondary creator and the work on
+ *     speaker, with the translator as translator (RIS A4) and the work on
  *     the cluster's website beside the Omeka page;
  *   - people / organisations / sections / authority terms aren't citeable works
  *     but still export as @misc / GEN rows (most useful as txt / json), so the
  *     button behaves consistently on every corpus.
  *
  * The canonical URL is the Omeka item page (`${item_url_base}/${id}`, made
- * absolute against the current origin) — the export is otherwise self-contained
- * and does not depend on any companion SEO/citation module at runtime.
+ * absolute against the current origin), except for a research item held
+ * elsewhere, which follows DRE SEO's citation rule so an export and the record
+ * page cite the same place. The export reads only indexed fields and does not
+ * call any companion SEO/citation module at runtime.
  */
 
 export type ExportFormat = 'txt' | 'json' | 'ris' | 'bibtex';
@@ -112,13 +116,30 @@ function itemUrl(d: Doc, base: string): string {
   }
 }
 
-/** Every link for a doc: the Omeka page first, then any external media link. */
+/**
+ * Every link for a doc, the citation target first.
+ *
+ * A research item published elsewhere is cited where it lives, as its record
+ * page cites it (DRE SEO's CitationData): the address its holder gives it
+ * (url_s, fabio:hasURL), else its DOI; only a record with neither is cited at
+ * its page here. The page here follows as a second link. Everything else is
+ * cited at its page here, with any external media link after it — a podcast's,
+ * video's or Chronicle's fabio:hasURL is a listen or watch link, not where the
+ * work is held.
+ */
 function links(d: Doc, kind: CardKind, base: string): string[] {
-  const out = [itemUrl(d, base)];
-  if ((kind === 'podcast' || kind === 'video' || kind === 'chronicle') && d.url_s) {
-    out.push(safeExternalUrl(d.url_s));
+  const page = itemUrl(d, base);
+  const out: string[] = [];
+  if (kind === 'item') {
+    const doi = bareDoi(d);
+    out.push(safeExternalUrl(d.url_s) || (doi ? `https://doi.org/${doi}` : ''), page);
+  } else {
+    out.push(page);
+    if ((kind === 'podcast' || kind === 'video' || kind === 'chronicle') && d.url_s) {
+      out.push(safeExternalUrl(d.url_s));
+    }
   }
-  return out.filter((s) => s !== '');
+  return Array.from(new Set(out.filter((s) => s !== '')));
 }
 
 /** Primary creators (the "author" line), by corpus kind. */
@@ -146,12 +167,24 @@ function creators(d: Doc, kind: CardKind): string[] {
   }
 }
 
-/** Secondary creators (editors / guests) → RIS A2, BibTeX editor. */
+/**
+ * Editors → RIS A2, BibTeX editor. Only publications have them: a podcast's
+ * guests and a Chronicle's translators were written here once, and a
+ * reference manager then listed them as the work's editors.
+ */
 function editors(d: Doc, kind: CardKind): string[] {
-  if (kind === 'publication') return d.editor_ss ?? [];
-  if (kind === 'podcast') return d.guest_ss ?? [];
-  if (kind === 'chronicle') return d.translator_ss ?? [];
-  return [];
+  return kind === 'publication' ? (d.editor_ss ?? []) : [];
+}
+
+/** Translators → RIS A4 (Zotero's translator), BibTeX translator (biblatex). */
+function translators(d: Doc, kind: CardKind): string[] {
+  return kind === 'chronicle' ? (d.translator_ss ?? []) : [];
+}
+
+/** Podcast guests: neither format has a field for them, so a labelled note. */
+function guestNote(d: Doc, kind: CardKind): string {
+  const guests = kind === 'podcast' ? (d.guest_ss ?? []).map(oneLine).filter(Boolean) : [];
+  return guests.length > 0 ? `${t('export_guests_label')}: ${guests.join('; ')}` : '';
 }
 
 /** Container / venue: journal or book (publications), series, playlist. */
@@ -196,11 +229,16 @@ function bareDoi(d: Doc): string {
  * matched by substring rather than an exact map). Falls back to "article" when a
  * venue is present, else "other".
  */
-type PubClass = 'article' | 'chapter' | 'book' | 'thesis' | 'report' | 'conference' | 'other';
+type PubClass =
+  'article' | 'chapter' | 'book' | 'thesis' | 'masters' | 'report' | 'conference' | 'other';
 function pubClass(d: Doc, kind: CardKind): PubClass {
   const s = (d.type_s ?? '').toLowerCase();
   // "Book section" (Zotero's and EPub's name for a chapter) before `book`.
   if (/(chapter|chapitre|contribution|kapitel|book\s*section)/.test(s)) return 'chapter';
+  // A master's or bachelor's thesis before the doctoral catch-all: AMIRA's
+  // labels are "Master's thesis" and "Bachelor's thesis" beside "Doctoral
+  // thesis" and "Habilitation", and all four used to export as @phdthesis.
+  if (/(master|magister|diplom|bachelor|zulassungsarbeit|m[ée]moire)/.test(s)) return 'masters';
   if (/(thesis|dissertation|th[èe]se|phd|doctoral|habilitation)/.test(s)) return 'thesis';
   if (/(report|rapport|working\s*paper|preprint)/.test(s)) return 'report';
   if (/(conference|proceeding|communication|congr[èe]s|symposium)/.test(s)) return 'conference';
@@ -308,6 +346,7 @@ const RIS_PUB_TYPES: Record<PubClass, string> = {
   chapter: 'CHAP',
   book: 'BOOK',
   thesis: 'THES',
+  masters: 'THES',
   report: 'RPRT',
   conference: 'CONF',
   other: 'GEN',
@@ -349,6 +388,9 @@ function toRis(docs: Doc[], kind: CardKind, base: string): string {
     tag('TI', d.title);
     for (const a of creators(d, kind)) tag('AU', a);
     for (const e of editors(d, kind)) tag('A2', e);
+    for (const tr of translators(d, kind)) tag('A4', tr);
+    // The degree, which THES alone does not say ("Habilitation").
+    if (risType(d, kind) === 'THES') tag('M3', d.type_s);
     tag('T2', container(d, kind));
     // For chapters the container is the book, so the publisher still goes to PB.
     if (kind === 'publication' && pubClass(d, kind) !== 'article') {
@@ -366,6 +408,7 @@ function toRis(docs: Doc[], kind: CardKind, base: string): string {
     tag('AB', d.abstract ?? d.description);
     tag('DO', bareDoi(d));
     for (const url of links(d, kind, base)) tag('UR', url);
+    tag('N1', guestNote(d, kind));
     tag('ID', d.id);
     out.push('ER  - ', '');
   }
@@ -378,7 +421,11 @@ const BIBTEX_PUB_TYPES: Record<PubClass, string> = {
   article: 'article',
   chapter: 'incollection',
   book: 'book',
+  // A bachelor's thesis has no type of its own in BibTeX: @mastersthesis
+  // with `type` naming the degree is the standard styles' way to say so, as
+  // @phdthesis with `type` is for a habilitation (see toBibtex).
   thesis: 'phdthesis',
+  masters: 'mastersthesis',
   report: 'techreport',
   conference: 'inproceedings',
   other: 'misc',
@@ -446,6 +493,7 @@ function toBibtex(docs: Doc[], kind: CardKind, base: string): string {
     add('title', d.title);
     addNames('author', creators(d, kind));
     addNames('editor', editors(d, kind));
+    addNames('translator', translators(d, kind));
     add('year', year(d));
 
     const cont = container(d, kind);
@@ -457,8 +505,12 @@ function toBibtex(docs: Doc[], kind: CardKind, base: string): string {
       // A conference paper's container is its proceedings volume.
       add('booktitle', cont);
       add('publisher', d.publisher_ss?.[0]);
-    } else if (type === 'phdthesis') {
+    } else if (type === 'phdthesis' || type === 'mastersthesis') {
       add('school', d.publisher_ss?.[0]);
+      // The degree as AMIRA records it: standard styles print `type` in
+      // place of "PhD thesis" / "Master's thesis", so a habilitation or a
+      // bachelor's thesis is not cited as the other degree.
+      add('type', d.type_s);
     } else if (type === 'techreport') {
       add('institution', d.publisher_ss?.[0]);
     } else if (type === 'book') {
@@ -475,7 +527,12 @@ function toBibtex(docs: Doc[], kind: CardKind, base: string): string {
     add('doi', bareDoi(d));
     const all = links(d, kind, base);
     add('url', all[0]);
-    if (all.length > 1) add('note', `Available at: ${all[1]}`);
+    add(
+      'note',
+      [all.length > 1 ? `Available at: ${all[1]}` : '', guestNote(d, kind)]
+        .filter(Boolean)
+        .join('. '),
+    );
     if (cls === 'other' && d.type_s) add('type', d.type_s);
 
     const key = `dre${d.id}`;

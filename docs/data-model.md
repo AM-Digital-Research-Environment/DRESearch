@@ -67,6 +67,11 @@ facet, so a link such as `/s/amira/dre-search?profile=research_items&f.project_i
 keeps working when the project's title changes, and two projects with one title
 stay apart. Its active-filter chip shows the title, read from the results.
 
+Two fields serve the export only, neither searched nor shown: `doi_s`
+(`bibo:doi`, as a doi.org URL) and `url_s` (`fabio:hasURL`, the address the
+record's holder gives it). An export cites a record at `url_s`, else at its
+DOI, else at its AMIRA page — DRE SEO's rule for the record page's citation.
+
 Search covers the title, abstract, description, subjects, tags and creators.
 Optionally, last, a **private** `bibo:content` of public records in the item
 sets named by `restricted_fulltext` (none by default; ILAM, set 27724, holds

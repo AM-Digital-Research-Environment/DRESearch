@@ -5,6 +5,19 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild Research items (`research_items`): its Typesense schema gains `doi_s` and `url_s`. Until it is rebuilt, research-item exports cite the AMIRA page as before. No database change.
+
+### Fixed
+
+- **A research item held elsewhere is exported where its record page cites it.** DRE SEO cites such an item at the address its holder gives it (`fabio:hasURL`), else at its DOI, and only otherwise at its AMIRA page; the search export always cited the AMIRA page, so the same record had two citations depending on where it was cited from. Some 1,280 public research items carry a holder's address and some 1,070 a DOI. RIS, BibTeX and plain-text exports now follow the record page and keep the AMIRA page as a second link (`UR`, BibTeX `note`), and the DOI goes in its own field.
+- **An export or a map is refused when Typesense stopped searching early.** A search past its time budget returns what it had found, and its `found` then counts only that, so a partial result whose hits matched its count was exported as complete or drawn as the full map. A `search_cutoff` on any page now fails the pull, which the visitor sees as "could not complete", as for any other short pull.
+- **BibTeX keeps each thesis's degree.** Bachelor's, master's and doctoral theses and habilitations all exported as `@phdthesis`. A master's or bachelor's thesis is now `@mastersthesis`, a doctoral thesis or habilitation `@phdthesis`, each with `type` naming the degree as AMIRA records it; RIS keeps `THES` and adds the degree as `M3`.
+- **Podcast guests and Chronicle translators are no longer exported as editors.** Translators go to BibTeX `translator` and RIS `A4`; guests, for whom neither format has a field, to a labelled note.
+- **The location map frames results that arrive before it has loaded.** The camera fit ran only when the data changed after the map was ready, so a fast response left matching places off-screen on the default view.
+- **One failed property lookup no longer stops later indexing in the same process.** The property resolver remembered a lookup as "no such property" before its query ran, so after one database error a long-running import skipped the dependants of every later write. It now remembers only answers it read. A failed lookup during dependency capture is also handled like a failed capture: the affected corpora are marked stale instead of the error escaping the write listener.
+- **Deleting the research-item template removes the people, organisations and places it alone qualified from Subjects & tags.** Since 1.41.0 a research item naming a person as its subject brings that person into the corpus; deleting the template un-scoped the item but left the person's document, because only the items' own former scope was captured before the deletion. Item-set deletion already captured the linked records too.
+- **Concurrent requests no longer discard a newly minted search key.** Two requests refused with the same old key both cleared its settings slot; the later one erased the replacement the first had prompted, which stayed on Typesense with no record to revoke it by, and a third was minted. The slot is now cleared only while it still holds the refused key, read under the minting lock.
+
 ## [1.41.2] - 2026-12-02
 
 ### Internal

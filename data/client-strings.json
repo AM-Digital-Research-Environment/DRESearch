@@ -28,6 +28,7 @@
     "export_empty": "No results to export.",
     "export_failed": "The export could not be completed.",
     "export_filters_label": "Filters",
+    "export_guests_label": "Guests",
     "export_json": "JSON (.json)",
     "export_limit": "Exports the first {n} results of the current set.",
     "export_query_label": "Search",

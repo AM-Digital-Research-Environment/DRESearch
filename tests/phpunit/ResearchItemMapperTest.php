@@ -128,6 +128,24 @@ final class ResearchItemMapperTest extends TestCase
         self::assertArrayNotHasKey('project_id_s', $none);
     }
 
+    public function testAResearchItemHeldElsewhereCarriesItsDoiAndHolderUrl(): void
+    {
+        $uri = static fn(string $uri, ?string $label = null): array => ['vrid' => null, 'value' => $label, 'uri' => $uri, 'title' => null];
+        $doc = $this->researchItem([
+            'bibo:doi' => [$uri('https://doi.org/10.5281/zenodo.123')],
+            'fabio:hasURL' => [$uri('https://collections.uni-bayreuth.de/item/42', 'Collections@UBT')],
+        ]);
+        self::assertSame('https://doi.org/10.5281/zenodo.123', $doc['doi_s']);
+        self::assertSame('https://collections.uni-bayreuth.de/item/42', $doc['url_s']);
+
+        $here = $this->researchItem(['bibo:doi' => [['vrid' => null, 'value' => 'not a doi', 'uri' => null, 'title' => null]]]);
+        self::assertArrayNotHasKey('doi_s', $here, 'A value that is no DOI is none, as on the record page.');
+        self::assertArrayNotHasKey('url_s', $here);
+
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        self::assertContains('bibo:doi', $config['dre_search']['profiles']['research_items']['read_properties']);
+    }
+
     /**
      * @param array<string,list<array{vrid:?int,value:?string,uri:?string,title:?string}>> $values
      * @param array<int,int> $authorities authority item id => its item set

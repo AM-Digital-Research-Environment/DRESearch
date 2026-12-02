@@ -55,7 +55,6 @@ final class PropertyResolver
             $asked = [];
             foreach (array_keys($missing) as $term) {
                 $term = (string) $term;
-                $this->ids[$term] = null;
                 $asked[mb_strtolower($term)][] = $term;
                 [$prefix, $local] = array_pad(explode(':', $term, 2), 2, '');
                 $conditions[] = '(vo.prefix = ? AND p.local_name = ?)';
@@ -66,10 +65,19 @@ final class PropertyResolver
                 . ' WHERE ' . implode(' OR ', $conditions),
                 $params,
             )->fetchAllNumeric();
+            // Answers are remembered only once the read succeeded, misses
+            // included. Marking the terms unknown before the query meant one
+            // failed read (a lost connection mid-import) answered null for the
+            // rest of the process, and a long-running worker then skipped the
+            // dependants of every later write.
+            $found = [];
             foreach ($rows as [$prefix, $local, $id]) {
                 foreach ($asked[mb_strtolower($prefix . ':' . $local)] ?? [] as $term) {
-                    $this->ids[$term] = (int) $id;
+                    $found[$term] = (int) $id;
                 }
+            }
+            foreach (array_keys($missing) as $term) {
+                $this->ids[(string) $term] = $found[(string) $term] ?? null;
             }
         }
         $out = [];

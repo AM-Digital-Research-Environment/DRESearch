@@ -50,6 +50,37 @@ final class BulkPagerTest extends TestCase
         }
     }
 
+    public function testACutOffFirstPageFailsClosedEvenWhenTheCountsAgree(): void
+    {
+        // Typesense ran out of time: `found` counts only what it searched, so
+        // one hit of one found looks complete.
+        try {
+            (new BulkPager(10, 2))->pull(static fn(): array => ['search_cutoff' => true] + self::page(1, [1]));
+            self::fail('A cut-off search was accepted.');
+        } catch (IncompletePullException $short) {
+            self::assertTrue($short->cutoff);
+            self::assertSame(0, $short->received);
+        }
+    }
+
+    public function testACutOffAfterAGoodPageFailsClosed(): void
+    {
+        $pages = [1 => self::page(4, [1, 2]), 2 => ['search_cutoff' => true] + self::page(4, [3, 4])];
+        try {
+            (new BulkPager(10, 2))->pull(static fn(int $page): array => $pages[$page]);
+            self::fail('A pull whose second page was cut off was accepted.');
+        } catch (IncompletePullException $short) {
+            self::assertTrue($short->cutoff);
+            self::assertSame(2, $short->received);
+        }
+    }
+
+    public function testAnExplicitlyUncutSearchIsAccepted(): void
+    {
+        $pull = (new BulkPager(10, 2))->pull(static fn(): array => ['search_cutoff' => false] + self::page(1, [1]));
+        self::assertSame(['1'], array_column($pull['docs'], 'id'));
+    }
+
     public function testAFailedRequestPropagates(): void
     {
         $this->expectException(\RuntimeException::class);

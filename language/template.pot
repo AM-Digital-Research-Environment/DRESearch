@@ -349,6 +349,10 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+#: src/svelte/lib/i18n.ts (export_guests_label)
+msgid "Guests"
+msgstr ""
+
 #: config/module.config.php (research_projects)
 msgid "Has research items"
 msgstr ""

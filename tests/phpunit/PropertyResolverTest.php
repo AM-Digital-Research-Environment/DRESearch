@@ -45,6 +45,21 @@ final class PropertyResolverTest extends TestCase
         self::assertSame([], $resolver->ids([]));
     }
 
+    public function testAFailedReadIsNotRememberedAsAMiss(): void
+    {
+        $type = $this->term('dcterms:type');
+        $resolver = new PropertyResolver($this->db);
+        $this->db->executeStatement('ALTER TABLE property RENAME TO property_away');
+        try {
+            $resolver->id('dcterms:type');
+            self::fail('A read against a missing table succeeded.');
+        } catch (\Doctrine\DBAL\Exception) {
+            // The database is down; the next lookup must ask again.
+        }
+        $this->db->executeStatement('ALTER TABLE property_away RENAME TO property');
+        self::assertSame($type, $resolver->id('dcterms:type'), 'The same resolver finds it once the database is back.');
+    }
+
     public function testOneResolverServesTheSourceAndTheScopeMatcher(): void
     {
         $profile = $this->profile(['extra_sources' => [['template_id' => 2, 'require_property' => 'geo:lat']]]);

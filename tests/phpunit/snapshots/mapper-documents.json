@@ -428,6 +428,8 @@
             ],
             "year": 1950,
             "date": -631152000,
+            "doi_s": "https://doi.org/10.1234/ABC.5",
+            "url_s": "https://example.org/fabio-hasURL",
             "thumbnail_url": "https://example.org/thumb/101.jpg"
         },
         "empty": {

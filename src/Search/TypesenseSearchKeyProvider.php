@@ -85,17 +85,57 @@ final class TypesenseSearchKeyProvider
      * Forget a minted key Typesense refused (deleted by hand, or a volume
      * reset): the next request mints a new one. An operator-configured key is
      * the operator's to fix; it is left alone.
+     *
+     * The slot is cleared only while it still holds the key this request was
+     * refused, read fresh under the minting lock. Two requests that both read
+     * the old key both get refused; clearing unconditionally let the later one
+     * erase the key the earlier one's successor had just minted, which left
+     * that key on Typesense with no slot to revoke it from, and minted a third.
      */
     public function rejected(): void
     {
         if ($this->configured !== '' || $this->resolved === null) {
             return;
         }
+        $refused = $this->resolved;
+        $this->resolved = null;
         $this->logger->warn('DRESearch: Typesense refused the minted search-only key; a new one will be minted', [
             'scope' => $this->scope(),
         ]);
-        $this->forget($this->slot());
-        $this->resolved = null;
+        if ($this->connection === null) {
+            if ($this->settings->get($this->slot()) === $refused) {
+                $this->forget($this->slot());
+            }
+            return;
+        }
+        try {
+            $held = (int) $this->connection->executeQuery('SELECT GET_LOCK(?, 10)', [self::LOCK])->fetchOne() === 1;
+        } catch (\Throwable) {
+            $held = false;
+        }
+        try {
+            // Without the lock, the fresh read still keeps a successor's key:
+            // only the race with a mint in progress is left open.
+            if ($this->storedKey() === $refused) {
+                $this->forget($this->slot());
+            }
+        } finally {
+            if ($held) {
+                $this->connection->executeQuery('SELECT RELEASE_LOCK(?)', [self::LOCK]);
+            }
+        }
+    }
+
+    /** The slot's key as stored now, past the settings service's request cache. */
+    private function storedKey(): ?string
+    {
+        try {
+            $fresh = $this->connection?->executeQuery('SELECT value FROM setting WHERE id = ?', [$this->slot()])->fetchOne();
+        } catch (\Throwable) {
+            return null;
+        }
+        $value = is_string($fresh) ? json_decode($fresh, true) : null;
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**
