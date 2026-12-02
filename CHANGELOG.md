@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-02
+
 **Upgrade:** rebuild Research items (`research_items`): its Typesense schema gains `doi_s` and `url_s`. Until it is rebuilt, research-item exports cite the AMIRA page as before. No database change.
 
 ### Fixed
