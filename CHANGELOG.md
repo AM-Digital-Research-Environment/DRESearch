@@ -8,6 +8,7 @@ All notable changes to DRE Search are documented here. The project follows
 ### Internal
 
 - The design-token lint and its token table are re-vendored from DRE-theme. The rule set's comment stripper no longer reads a `//` comment that names a glob such as `*.svg` as the start of an unclosed block comment, which left the lint blind to the rest of such a file; the token table gains the five `--panel-*` tokens and the theme's darker masthead field borders. The lint is still clean. Development tooling only: nothing in the release zip changes.
+- Development tooling only: `ws` moves to 8.23.1 (GHSA-37g9-w4hg-h9qr, memory exhaustion through unbounded automatic pong responses), which Lighthouse pulls in through `puppeteer-core`. The same lockfile refresh takes Lighthouse's Sentry packages to 11.22.0 and ESLint to 10.16.0, all within the declared ranges. Nothing in the release zip changes.
 
 ## [1.41.1] - 2026-12-01
 
