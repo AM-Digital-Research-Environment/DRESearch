@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DRESearch\Indexer;
 
+use Closure;
 use DRESearch\Settings\SearchProfile;
 
 /**
@@ -25,9 +26,45 @@ use DRESearch\Settings\SearchProfile;
  *   - item_count : the number of research items linking back to this project,
  *                  computed by the reindexer and passed in via $item['item_count'];
  *                  surfaced as the has_items facet ("Yes"/"No") and a card figure.
+ *   - phase_ss   : the cluster phase of the project's research sections
+ *                  ({@see SectionPhase}), read for the whole batch in
+ *                  {@see prepare()}. A list, because a project carried from AM 1.0
+ *                  into AM 2.0 could sit in a section of each.
  */
-final class ProjectMapper extends AbstractMapper
+final class ProjectMapper extends AbstractMapper implements PreparesBatch
 {
+    /** @var array<int,string> section id => phase label, for the current batch */
+    private array $sectionPhases = [];
+
+    /**
+     * @param (Closure(list<int>): array<int,string>)|null $phaseLookup the phase
+     *        of each section id ({@see SectionPhase::load()}); none, no phase facet
+     */
+    public function __construct(SearchProfile $profile, private readonly ?Closure $phaseLookup = null)
+    {
+        parent::__construct($profile);
+    }
+
+    public function prepare(array $valuesById): void
+    {
+        $this->sectionPhases = [];
+        $sectionTerm = $this->sectionProperty();
+        if ($this->phaseLookup === null || $sectionTerm === null || !$this->profile->hasFacet('phase_ss')) {
+            return;
+        }
+        $ids = [];
+        foreach ($valuesById as $values) {
+            foreach ($values[$sectionTerm] ?? [] as $value) {
+                if ($value['vrid'] !== null) {
+                    $ids[$value['vrid']] = true;
+                }
+            }
+        }
+        if ($ids !== []) {
+            $this->sectionPhases = ($this->phaseLookup)(array_keys($ids));
+        }
+    }
+
     public function map(array $item, array $values, ?string $thumbnailUrl): array
     {
         $bag = new ValueBag($values);
@@ -59,7 +96,28 @@ final class ProjectMapper extends AbstractMapper
             $doc['has_items'] = $count > 0 ? 'Yes' : 'No';
         }
 
+        // Phase facet — from the sections the project links to, in order.
+        $sectionTerm = $this->sectionProperty();
+        if ($sectionTerm !== null && $this->profile->hasFacet('phase_ss')) {
+            $phases = [];
+            foreach ($values[$sectionTerm] ?? [] as $value) {
+                $phase = $value['vrid'] !== null ? ($this->sectionPhases[$value['vrid']] ?? null) : null;
+                if ($phase !== null) {
+                    $phases[$phase] = true;
+                }
+            }
+            if ($phases !== []) {
+                $doc['phase_ss'] = array_keys($phases);
+            }
+        }
+
         $this->addThumbnail($doc, $thumbnailUrl);
         return $doc;
+    }
+
+    /** The property the research-section facet reads (dcterms:isPartOf). */
+    private function sectionProperty(): ?string
+    {
+        return $this->profile->all()['section_ss']['property'] ?? null;
     }
 }

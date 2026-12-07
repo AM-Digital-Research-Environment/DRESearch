@@ -29,9 +29,6 @@ final class SectionMapper extends AbstractMapper
     /** Section members live on foaf:member (linked Person items). */
     private const MEMBER_TERM = 'foaf:member';
 
-    private const PHASE_1 = 'Phase 1';
-    private const PHASE_2 = 'Phase 2';
-
     public function map(array $item, array $values, ?string $thumbnailUrl): array
     {
         $bag = new ValueBag($values);
@@ -56,14 +53,17 @@ final class SectionMapper extends AbstractMapper
         // Associated persons facet — union of leaders and members.
         $this->addPeopleFacet($doc, $piNames, $spkNames, $memberNames);
 
-        // Phase facet — implicit in which leadership property the section carries.
+        // Phase facet — implicit in which leadership property the section
+        // carries (the rule projects share, through SectionPhase). No phase
+        // (e.g. the External section): left unset.
         if ($this->profile->hasFacet('phase_s')) {
-            if ($piTerm !== null && !empty($values[$piTerm])) {
-                $doc['phase_s'] = self::PHASE_1;
-            } elseif ($spkTerm !== null && !empty($values[$spkTerm])) {
-                $doc['phase_s'] = self::PHASE_2;
+            $phase = SectionPhase::of(
+                $piTerm !== null && !empty($values[$piTerm]),
+                $spkTerm !== null && !empty($values[$spkTerm]),
+            );
+            if ($phase !== null) {
+                $doc['phase_s'] = $phase;
             }
-            // else: no phase (e.g. the External section) — left unset.
         }
 
         $this->addThumbnail($doc, $thumbnailUrl);

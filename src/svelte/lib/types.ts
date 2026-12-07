@@ -145,6 +145,8 @@ export interface Doc {
   year_end?: number;
   item_count?: number;
   has_items?: string;
+  /** "Phase 1" / "Phase 2": the phase of the project's research sections. */
+  phase_ss?: string[];
 
   // Publication fields. Authors and editors are shown as separate bylines but
   // merged into the creator_ss facet (shared with research items) for filtering.

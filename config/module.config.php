@@ -579,6 +579,10 @@ return [
                 'facets' => [
                     'institution_ss' => ['property' => 'frapo:isFundedBy', 'label' => 'Institution',       'array' => true],
                     'section_ss'     => ['property' => 'dcterms:isPartOf',  'label' => 'Research section',   'array' => true],
+                    // Derived (mapper-built): "Phase 1" / "Phase 2", the phase of
+                    // the project's sections (SectionPhase: PIs = AM 1.0,
+                    // spokesperson = AM 2.0). A list, in case a project spans both.
+                    'phase_ss'       => ['property' => null, 'label' => 'Phase', 'array' => true, 'derived' => true],
                     // Derived (mapper-built) facet: union of PIs + members, so a
                     // project is findable by anyone associated with it.
                     'people_ss'      => ['property' => null, 'label' => 'Associated people', 'array' => true, 'derived' => true],

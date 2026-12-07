@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild Research projects (`research_projects`): the new `phase_ss` field needs the new schema. Then tick **Phase** in the facet list of each saved Research projects block (the research-projects page among them): saved blocks keep their own list, so the facet stays hidden until an editor adds it. No database change.
+
+### Added
+
+- **Research projects can be filtered by phase.** A Phase facet sorts projects into Phase 1 (AM 1.0, 2019–2025) and Phase 2 (AM 2.0, 2026–2032). Omeka stores no phase: it is the phase of the project's research sections, by the rule the Research sections corpus already uses (a section with PIs is Phase 1, one with a spokesperson Phase 2), now shared in `Indexer\SectionPhase`. Projects in the External section or in no section have no phase; a project in sections of both phases would list both. A change to a section's leaders reaches its projects at the next rebuild of the corpus, not incrementally.
+
 ### Security
 
 - Development tooling only: the npm `overrides` pin of `minimatch` moves from 11.0.7 to 11.0.10, past GHSA-c859-jr93-m5j4 (`minimatch.escape()` output matching more or less than its input, fixed in 11.0.8) and GHSA-3924-r96c-gp9w (proto keys in the shared matcher cache, fixed in 11.0.10). minimatch reaches the tree only through eslint, typescript-eslint and Lighthouse's Sentry plugin. Nothing in the release zip changes.

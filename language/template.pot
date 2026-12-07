@@ -641,7 +641,7 @@ msgstr ""
 msgid "People search"
 msgstr ""
 
-#: config/module.config.php (research_sections) src/svelte/lib/i18n.ts (field_phase)
+#: config/module.config.php (research_projects) config/module.config.php (research_sections) src/svelte/lib/i18n.ts (field_phase)
 msgid "Phase"
 msgstr ""
 

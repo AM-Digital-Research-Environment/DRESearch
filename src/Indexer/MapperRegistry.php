@@ -79,7 +79,16 @@ final class MapperRegistry
                 }
                 return new ResearchItemMapper($authorities, $profile);
             }],
-            ['project', static fn(SearchProfile $profile): MapperInterface => new ProjectMapper($profile)],
+            // Projects take their phase from their sections' leaders.
+            ['project', static fn(
+                SearchProfile $profile,
+                Connection $connection,
+                bool $targeted,
+                PropertyResolver $properties,
+            ): MapperInterface => new ProjectMapper(
+                $profile,
+                static fn(array $ids): array => SectionPhase::load($connection, $properties, $ids),
+            )],
             ['publication', static fn(SearchProfile $profile): MapperInterface => new PublicationMapper($profile)],
             ['podcast', static fn(SearchProfile $profile): MapperInterface => new PodcastMapper($profile)],
             ['video', static fn(SearchProfile $profile): MapperInterface => new VideoMapper($profile)],

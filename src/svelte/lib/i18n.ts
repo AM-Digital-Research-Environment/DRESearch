@@ -336,6 +336,7 @@ const MATCH_FIELD_KEYS: Record<string, string> = {
   project_s: 'field_project',
   type_s: 'field_type',
   phase_s: 'field_phase',
+  phase_ss: 'field_phase',
 };
 
 export function matchFieldLabel(field: string): string {
