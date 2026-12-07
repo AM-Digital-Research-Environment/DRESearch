@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-07
+
 **Upgrade:** rebuild Research projects (`research_projects`): the new `phase_ss` field needs the new schema. Then tick **Phase** in the facet list of each saved Research projects block (the research-projects page among them): saved blocks keep their own list, so the facet stays hidden until an editor adds it. No database change.
 
 ### Added
