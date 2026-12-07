@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Security
+
+- Development tooling only: the npm `overrides` pin of `minimatch` moves from 11.0.7 to 11.0.10, past GHSA-c859-jr93-m5j4 (`minimatch.escape()` output matching more or less than its input, fixed in 11.0.8) and GHSA-3924-r96c-gp9w (proto keys in the shared matcher cache, fixed in 11.0.10). minimatch reaches the tree only through eslint, typescript-eslint and Lighthouse's Sentry plugin. Nothing in the release zip changes.
+
 ## [1.42.0] - 2026-12-02
 
 **Upgrade:** rebuild Research items (`research_items`): its Typesense schema gains `doi_s` and `url_s`. Until it is rebuilt, research-item exports cite the AMIRA page as before. No database change.
