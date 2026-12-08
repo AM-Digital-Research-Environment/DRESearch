@@ -25,21 +25,21 @@
  * used to request `dist/maplibre-gl.js`, the 5.x UMD file, which 6.x no longer
  * has: it was a 404.)
  */
-const VERSION = '6.16.0';
+const VERSION = '6.20.0';
 const CDN = `https://cdn.jsdelivr.net/npm/maplibre-gl@${VERSION}/dist/`;
 
 /**
  * Subresource Integrity for the pinned CDN files: sha384 of jsDelivr's copies
- * of maplibre-gl@6.16.0 (identical to the npm tarball, verified against the
+ * of maplibre-gl@6.20.0 (identical to the npm tarball, verified against the
  * registry's sha512).
  * Changing VERSION means recomputing every one, e.g.
  *   curl -s <CDN>maplibre-gl.mjs | openssl dgst -sha384 -binary | openssl base64 -A
  * and checking the build layout still holds (see loadFromCdn).
  */
 export const CDN_INTEGRITY = {
-  'maplibre-gl.mjs': 'sha384-uLwQnFL74rrONqIWx/ubL4wcAtA2h08tbMDZd9U4KbQ7GhaA7S1XKepHU89UkU7C',
+  'maplibre-gl.mjs': 'sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8',
   'maplibre-gl-worker.mjs':
-    'sha384-FgyfFzov+/WGwlmjlowNT14eHNk/fCYPBsD/J2FkqC+Pef7/36bn0gdsHaB/Oso/',
+    'sha384-JN6dGX1QXmv5hb9rC56uY1Ti8TsWUDB/p9i3gaGJqHVNP2rdWT6s2zV7vug76eib',
   'maplibre-gl.css': 'sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09',
 } as const;
 

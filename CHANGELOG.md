@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+
+- The MapLibre CDN fallback is pinned to 6.20.0 (was 6.16.0), the version DRE Visualizations now vendors, with new Subresource Integrity hashes.
+
 ## [1.43.0] - 2026-12-07
 
 **Upgrade:** rebuild Research projects (`research_projects`): the new `phase_ss` field needs the new schema. Then tick **Phase** in the facet list of each saved Research projects block (the research-projects page among them): saved blocks keep their own list, so the facet stays hidden until an editor adds it. No database change.
