@@ -343,7 +343,9 @@ final class SearchProxy
      * the profile's translated label + kind so the client can show a type badge.
      * Empty corpora are dropped. Null-safe: no client → available:false, empty
      * groups; a thrown multi_search → available:false. `is_public:=true` is
-     * enforced per search by {@see QueryBuilder::suggest()}.
+     * enforced per search by {@see QueryBuilder::suggest()}. The groups come
+     * best match first, without partial matches when some corpus matched every
+     * word ({@see SuggestionRanking}).
      *
      * @param callable(string):string|null $translate translates the profile label (defaults to identity)
      * @return array{available:bool, groups:list<array{profile:string,label:string,kind:string,suggestions:list<array{id:string,title:string,subtitle:?string}>}>}
@@ -379,12 +381,16 @@ final class SearchProxy
         // multi_search preserves request order; a per-search failure (e.g. a
         // not-yet-indexed collection) yields an entry with no 'hits' → skipped.
         $results = $response['results'] ?? [];
-        $groups = [];
-        foreach ($profiles as $i => $profile) {
+        $found = [];
+        foreach (array_keys($profiles) as $i) {
             $result = is_array($results[$i] ?? null) ? $results[$i] : [];
-            if (($result['hits'] ?? []) === []) {
-                continue;
+            if (($result['hits'] ?? []) !== []) {
+                $found[$i] = $result;
             }
+        }
+        $groups = [];
+        foreach (SuggestionRanking::rank($found) as $i => $result) {
+            $profile = $profiles[$i];
             $groups[] = [
                 'profile'     => $profile->name(),
                 'label'       => $translate($profile->label()),

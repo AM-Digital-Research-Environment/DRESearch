@@ -7,6 +7,7 @@ All notable changes to DRE Search are documented here. The project follows
 
 ### Changed
 
+- **The header search bar puts the best match first.** Its groups used to follow the corpora's configured order whatever they found, and a corpus with no full match filled its group with hits on a single word that Typesense kept after dropping the rest of the query: a pasted publication title came fourth, under three groups of one-word matches. The groups are now ordered by how many words their best hit matched (equal groups keep the configured order, so a short query looks as before), and when any corpus matched every word, hits that did not are left out. New `Search\SuggestionRanking`, read from Typesense's `text_match_info`; no reindex needed.
 - The MapLibre CDN fallback is pinned to 6.20.0 (was 6.16.0), the version DRE Visualizations now vendors, with new Subresource Integrity hashes.
 
 ## [1.43.0] - 2026-12-07
