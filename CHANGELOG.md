@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-11
+
 **Upgrade:** rebuild `icdl_bibliography` and `icdl_gdo_events`. No database change.
 
 ### Added
