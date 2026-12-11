@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-11
+
 **Upgrade:** nothing to do for AMIRA: the new ICDL corpora ship dormant and AMIRA's search is unchanged. Once the ICDL import has created its item sets, name them in `local.config.php` (`dre_search.profiles.icdl_bibliography.item_set_id` and `icdl_gdo_events.item_set_id`), then rebuild the four ICDL corpora (in any order: each reads Omeka directly) and place their blocks on pages of the ICDL site. No database change.
 
 ### Added

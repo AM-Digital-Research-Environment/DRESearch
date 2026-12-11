@@ -512,7 +512,7 @@ If you use DRE Search in research, cite it via the repository's
 repository** and will export APA or BibTeX for you.
 
 > Madore, F. (2026). _DRE Search: Typesense-backed faceted search for Omeka S_
-> (Version 1.44.0) [Computer software].
+> (Version 1.45.0) [Computer software].
 > https://github.com/AM-Digital-Research-Environment/DRESearch
 
 ## Licence
