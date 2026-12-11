@@ -281,6 +281,10 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         if ($profile === null) {
             return '';
         }
+        $siteSlug = $block->page()->site()->slug();
+        if ($profile->sites() !== [] && !in_array($siteSlug, $profile->sites(), true)) {
+            return '';
+        }
         $data = $block->data();
         $blockId = (int) $block->id();
         $settings = new SearchBlockSettings($data, $profile);
@@ -291,7 +295,7 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
             null,
             $settings->showYear() ? $this->proxy->yearBounds($profile->name()) : null,
         );
-        $bootstrap = $surface->embedded($corpus, $block->page()->site()->slug(), $blockId);
+        $bootstrap = $surface->embedded($corpus, $siteSlug, $blockId);
 
         // Server-render the first (browse) page so the block paints immediately,
         // unless the URL already carries this block's own state (`b{id}.…`): the

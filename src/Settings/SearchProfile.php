@@ -102,8 +102,9 @@ final class SearchProfile
      * @param array{property:string,item_sets:list<int>}|null $restrictedFulltext
      * @param array<string,string> $classTypes resource class term => type label
      * @param list<string> $sites site slugs whose federated surfaces show the corpus; [] = unscoped
-     * @param array{profile:string,property:string,facet:string}|null $valuesOf a value corpus's source
+     * @param array{profile:string,property:string,properties?:list<string>,facet:string}|null $valuesOf a value corpus's source
      * @param list<string> $abstractProperties where a publication's abstract is read, first that has one
+     * @param ?int $siteId optional Omeka site id filter (item_site.site_id) for SQL indexing
      */
     public function __construct(
         private readonly string $name,
@@ -134,6 +135,7 @@ final class SearchProfile
         private readonly array $sites = [],
         private readonly ?array $valuesOf = null,
         private readonly array $abstractProperties = ['bibo:abstract'],
+        private readonly ?int $siteId = null,
     ) {
         $this->assertValid();
     }
@@ -275,14 +277,18 @@ final class SearchProfile
             // merged stream) show this corpus. Unset → the sites no profile
             // names; see ProfileRegistry::forSite().
             array_values(array_unique(array_map('strval', $c['sites'] ?? []))),
-            // A `value` corpus: the distinct values of one property across
-            // another corpus's records, and the facet of that corpus a hit
-            // filters on.
-            isset($c['values_of']) ? [
-                'profile'  => (string) ($c['values_of']['profile'] ?? ''),
-                'property' => (string) ($c['values_of']['property'] ?? ''),
-                'facet'    => (string) ($c['values_of']['facet'] ?? ''),
-            ] : null,
+            // A `value` corpus: the distinct values of one or more properties
+            // across another corpus's records, and the facet of that corpus a
+            // hit filters on.
+            isset($c['values_of']) ? array_filter([
+                'profile'    => (string) ($c['values_of']['profile'] ?? ''),
+                'property'   => (string) ($c['values_of']['property'] ?? ''),
+                'properties' => isset($c['values_of']['properties']) ? array_values(array_filter(
+                    array_map('strval', (array) $c['values_of']['properties']),
+                    static fn (string $term): bool => $term !== '',
+                )) : null,
+                'facet'      => (string) ($c['values_of']['facet'] ?? ''),
+            ], static fn (mixed $v): bool => $v !== null) : null,
             // Where a publication's abstract is read: the first property that
             // has one. AMIRA's publications use bibo:abstract (the default);
             // the ICDL records dcterms:abstract, and the GDO recordings only a
@@ -291,6 +297,9 @@ final class SearchProfile
                 array_map('strval', (array) $c['abstract_properties']),
                 static fn (string $term): bool => $term !== '',
             )) : ['bibo:abstract'],
+            // Optional Omeka site id filter (item_site.site_id) so a corpus
+            // never indexes records belonging only to another site.
+            isset($c['site_id']) && $c['site_id'] !== '' ? (int) $c['site_id'] : null,
         );
     }
 
@@ -380,6 +389,9 @@ final class SearchProfile
                 throw new \InvalidArgumentException(sprintf('Invalid site slug "%s" in profile "%s".', $site, $this->name));
             }
         }
+        if ($this->siteId !== null && $this->siteId <= 0) {
+            throw new \InvalidArgumentException(sprintf('Invalid site_id in profile "%s".', $this->name));
+        }
         $values = $this->valuesOf;
         if (($this->kind === self::VALUE_KIND) !== ($values !== null)) {
             throw new \InvalidArgumentException(sprintf(
@@ -393,6 +405,14 @@ final class SearchProfile
             || !preg_match('/^[A-Za-z][A-Za-z0-9._-]*:[A-Za-z][A-Za-z0-9._-]*$/', $values['property'])
             || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $values['facet'])
         );
+        if (!$malformed && $values !== null) {
+            foreach ($this->valuesOfProperties() as $term) {
+                if (!preg_match('/^[A-Za-z][A-Za-z0-9._-]*:[A-Za-z][A-Za-z0-9._-]*$/', $term)) {
+                    $malformed = true;
+                    break;
+                }
+            }
+        }
         if ($malformed) {
             throw new \InvalidArgumentException(sprintf(
                 'values_of in profile "%s" needs another profile, a property term and a facet field.',
@@ -508,6 +528,11 @@ final class SearchProfile
     public function itemSetId(): ?int
     {
         return $this->itemSetId;
+    }
+    /** Optional Omeka site id scoping the SQL source (`item_site.site_id`). */
+    public function siteId(): ?int
+    {
+        return $this->siteId;
     }
     /**
      * The fields a query searches, in priority order: the configured
@@ -912,14 +937,28 @@ final class SearchProfile
 
     /**
      * A value corpus's source: the profile whose records it reads, the
-     * property whose distinct values it indexes, and the facet of that profile
-     * a hit filters on. Null for every other kind.
+     * property (or properties) whose distinct values it indexes, and the facet
+     * of that profile a hit filters on. Null for every other kind.
      *
-     * @return array{profile:string,property:string,facet:string}|null
+     * @return array{profile:string,property:string,properties?:list<string>,facet:string}|null
      */
     public function valuesOf(): ?array
     {
         return $this->valuesOf;
+    }
+
+    /**
+     * All Omeka properties a value corpus collects distinct labels from.
+     *
+     * @return list<string>
+     */
+    public function valuesOfProperties(): array
+    {
+        if ($this->valuesOf === null) {
+            return [];
+        }
+        $props = $this->valuesOf['properties'] ?? [$this->valuesOf['property']];
+        return array_values(array_unique(array_filter($props, static fn (string $t): bool => $t !== '')));
     }
 
     /** Whether any records are eligible for discovery through their restricted full text. */
@@ -967,9 +1006,9 @@ final class SearchProfile
                 $terms[$t] = true;
             }
         }
-        // A value corpus reads the one property whose values it indexes.
-        if ($this->valuesOf !== null) {
-            $terms[$this->valuesOf['property']] = true;
+        // A value corpus reads the property (or properties) whose values it indexes.
+        foreach ($this->valuesOfProperties() as $t) {
+            $terms[$t] = true;
         }
         return array_keys($terms);
     }

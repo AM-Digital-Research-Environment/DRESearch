@@ -72,6 +72,8 @@ export interface Bootstrap {
   facets: string[];
   /** field => translated label (so the client needs no hardcoded strings). */
   facet_labels: Record<string, string>;
+  /** All fields the server accepts in filter_by (sidebar facets + faceted display fields). */
+  filterable_fields?: string[];
   default_sort: SortKey;
   /** Sort choices to show, in order (varies by corpus — e.g. no year sorts when date-less). */
   sort_options?: SortOption[];
@@ -322,6 +324,9 @@ export interface Suggestion {
   title: string;
   /** A short "·"-joined meta line (type · year, or section · year range). */
   subtitle?: string | null;
+  /** Value corpora: source corpus and facet field the suggestion filters on. */
+  filter_profile?: string;
+  filter_field?: string;
 }
 
 /** field => selected values. */
@@ -413,6 +418,7 @@ export interface ProfileMeta {
   year_bounds: YearBounds | null;
   facets: string[];
   facet_labels: Record<string, string>;
+  filterable_fields?: string[];
   default_sort: SortKey;
   sort_options: SortOption[];
   per_page: number;

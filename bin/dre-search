@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  *   php modules/DRESearch/bin/dre-search status
  *   php modules/DRESearch/bin/dre-search drain                  apply queued changes now
- *   php modules/DRESearch/bin/dre-search reindex <profile>|--all [--allow-shrink]
+ *   php modules/DRESearch/bin/dre-search reindex <profile>|--all|--site=<slug> [--allow-shrink]
  *   php modules/DRESearch/bin/dre-search sync-stopwords          stopword + synonym sets
  *
  * A cron line that guarantees queued changes are applied even when the job
@@ -106,11 +106,15 @@ try {
             if ($target === '--all') {
                 $result = $orchestrator->runAll('cli', $never, $allowShrink);
                 $out(sprintf('Reindexed %d corpora.', (int) ($result['completed'] ?? 0)));
+            } elseif (str_starts_with($target, '--site=') && substr($target, 7) !== '') {
+                $siteKey = substr($target, 7);
+                $result = $orchestrator->runSite($siteKey, 'cli', $never, $allowShrink);
+                $out(sprintf('Reindexed %d corpora for site "%s".', (int) ($result['completed'] ?? 0), $siteKey));
             } elseif ($target !== '' && !str_starts_with($target, '--')) {
                 $result = $orchestrator->runOne($target, 'cli', $never, $allowShrink);
                 $out(sprintf('%s: %d documents live (%s).', $target, (int) ($result['documents'] ?? 0), (string) ($result['collection'] ?? '')));
             } else {
-                fwrite(STDERR, "Usage: dre-search reindex <profile>|--all [--allow-shrink]\n");
+                fwrite(STDERR, "Usage: dre-search reindex <profile>|--all|--site=<slug> [--allow-shrink]\n");
                 exit(2);
             }
             exit(0);

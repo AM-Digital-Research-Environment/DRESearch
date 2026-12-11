@@ -128,6 +128,8 @@
     "publications_one": "{n} publication",
     "publications_other": "{n} publications",
     "recent_searches": "Recent searches",
+    "records_one": "{n} record",
+    "records_other": "{n} records",
     "reload_page": "Reload the page",
     "remove_filter": "Remove filter {label}: {value}",
     "research_items_one": "{n} research item",

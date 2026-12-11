@@ -20,8 +20,10 @@ use DRESearch\Search\PopularSearches;
 use DRESearch\Search\TypesenseClientProvider;
 use DRESearch\Search\TypesenseSearchKeyProvider;
 use DRESearch\Settings\ProfileRegistry;
+use DRESearch\Settings\SearchProfile;
 use Laminas\Mvc\Controller\AbstractActionController;
 use Laminas\View\Model\ViewModel;
+use Omeka\Api\Representation\SiteRepresentation;
 use Omeka\Stdlib\Message;
 
 /**
@@ -56,6 +58,22 @@ class MaintenanceController extends AbstractActionController
 
     public function indexAction(): ViewModel
     {
+        return $this->renderMaintenance(null);
+    }
+
+    /**
+     * Sites → {site} → DRE Search: shows only the corpora belonging to the
+     * current site and lets site admins reindex or moderate them without
+     * exposing other sites' indices.
+     */
+    public function siteAction(): ViewModel
+    {
+        $site = $this->currentSite();
+        return $this->renderMaintenance($site instanceof SiteRepresentation ? $site : null);
+    }
+
+    private function renderMaintenance(?SiteRepresentation $site): ViewModel
+    {
         if (!\DRESearch\Module::phpSupported()) {
             $this->messenger()->addError(sprintf(
                 $this->translate('DRE Search requires PHP %1$s or newer and this server runs PHP %2$s, so search is unavailable.'), // @translate
@@ -65,14 +83,61 @@ class MaintenanceController extends AbstractActionController
         } elseif (!\DRESearch\Module::dependenciesAvailable()) {
             $this->messenger()->addError('DRE Search is missing its vendor/ directory, so search is unavailable. Install the DRESearch.zip release asset or run "composer install --no-dev" in the module directory.'); // @translate
         }
-        $analytics = $this->collectAnalytics();
+
+        if ($site !== null) {
+            $slug = (string) $site->slug();
+            $siteKey = $this->registry->claimsSite($slug) ? $slug : 'default';
+            $profiles = $this->registry->forSite($slug);
+            $groups = [[
+                'key'      => $siteKey,
+                'slug'     => $slug,
+                'label'    => (string) $site->title(),
+                'profiles' => $profiles,
+            ]];
+        } else {
+            $profiles = array_values($this->registry->all());
+            $groups = array_map(
+                static fn(array $group): array => [
+                    'key'      => $group['key'],
+                    'slug'     => $group['slug'],
+                    'label'    => $group['slug'] === null ? 'Default site' : sprintf('Site: %s', $group['slug']),
+                    'profiles' => $group['profiles'],
+                ],
+                $this->registry->siteGroups(),
+            );
+        }
+
+        $statuses = $this->collectStatuses($profiles);
+        $statusByName = [];
+        foreach ($statuses as $row) {
+            $statusByName[$row['name']] = $row;
+        }
+        $siteGroups = [];
+        foreach ($groups as $group) {
+            $groupRows = [];
+            foreach ($group['profiles'] as $profile) {
+                if (isset($statusByName[$profile->name()])) {
+                    $groupRows[] = $statusByName[$profile->name()];
+                }
+            }
+            $siteGroups[] = [
+                'key'      => $group['key'],
+                'slug'     => $group['slug'],
+                'label'    => $group['label'],
+                'profiles' => $groupRows,
+            ];
+        }
+
+        $analytics = $this->collectAnalytics($profiles);
         $view = new ViewModel([
+            'site'       => $site,
+            'site_groups' => $siteGroups,
             'configured' => $this->provider->isConfigured(),
-            'profiles'   => $this->collectStatuses(),
-            'worker'     => $this->workerStatus(),
+            'profiles'   => $statuses,
+            'worker'     => $site === null ? $this->workerStatus() : null,
             'analytics'  => $analytics,
-            'popular'    => $this->collectPopular($analytics['enabled']),
-            'search_key' => $this->searchKeyStatus(),
+            'popular'    => $this->collectPopular($analytics['enabled'], $profiles),
+            'search_key' => $site === null ? $this->searchKeyStatus() : null,
             'min_retained_ratio' => $this->minRetainedRatio,
             'form'       => $this->getForm(MaintenanceForm::class),
         ]);
@@ -86,8 +151,25 @@ class MaintenanceController extends AbstractActionController
      */
     public function moderateAction(): \Laminas\Http\Response
     {
-        $back = fn(): \Laminas\Http\Response => $this->redirect()->toRoute('admin/dre-search', [], ['fragment' => 'dre-search-popular']);
+        return $this->handleModerate(null);
+    }
+
+    public function siteModerateAction(): \Laminas\Http\Response
+    {
+        $site = $this->currentSite();
+        return $this->handleModerate($site instanceof SiteRepresentation ? $site : null);
+    }
+
+    private function handleModerate(?SiteRepresentation $site): \Laminas\Http\Response
+    {
+        $back = fn(): \Laminas\Http\Response => $site !== null
+            ? $this->redirect()->toRoute('admin/site/slug/dre-search', ['site-slug' => $site->slug()], ['fragment' => 'dre-search-popular'])
+            : $this->redirect()->toRoute('admin/dre-search', [], ['fragment' => 'dre-search-popular']);
         if (!$this->getRequest()->isPost()) {
+            return $back();
+        }
+        if ($site !== null && !$site->userIsAllowed('update')) {
+            $this->messenger()->addError('You do not have permission to manage search for this site.'); // @translate
             return $back();
         }
         $form = $this->getForm(MaintenanceForm::class);
@@ -97,7 +179,7 @@ class MaintenanceController extends AbstractActionController
             return $back();
         }
         $profile = $this->registry->get((string) $this->params()->fromPost('profile', ''));
-        if ($profile === null) {
+        if ($profile === null || ($site !== null && !$this->profileAllowedForSite($profile, $site))) {
             $this->messenger()->addError('Unknown search profile.'); // @translate
             return $back();
         }
@@ -145,41 +227,77 @@ class MaintenanceController extends AbstractActionController
 
     public function reindexAction(): \Laminas\Http\Response
     {
+        return $this->handleReindex(null);
+    }
+
+    public function siteReindexAction(): \Laminas\Http\Response
+    {
+        $site = $this->currentSite();
+        return $this->handleReindex($site instanceof SiteRepresentation ? $site : null);
+    }
+
+    private function handleReindex(?SiteRepresentation $site): \Laminas\Http\Response
+    {
+        $back = fn(): \Laminas\Http\Response => $site !== null
+            ? $this->redirect()->toRoute('admin/site/slug/dre-search', ['site-slug' => $site->slug()])
+            : $this->redirect()->toRoute('admin/dre-search');
         if (!$this->getRequest()->isPost()) {
-            return $this->redirect()->toRoute('admin/dre-search');
+            return $back();
+        }
+        if ($site !== null && !$site->userIsAllowed('update')) {
+            $this->messenger()->addError('You do not have permission to reindex search for this site.'); // @translate
+            return $back();
         }
 
         $form = $this->getForm(MaintenanceForm::class);
         $form->setData($this->params()->fromPost());
         if (!$form->isValid()) {
             $this->messenger()->addError('Invalid form submission. Please try again.'); // @translate
-            return $this->redirect()->toRoute('admin/dre-search');
+            return $back();
         }
 
         if (!$this->provider->isConfigured()) {
             $this->messenger()->addError('Typesense is not configured. Set the connection under Modules → DRE Search → Configure.'); // @translate
-            return $this->redirect()->toRoute('admin/dre-search');
+            return $back();
         }
 
         $allowShrink = (bool) $this->params()->fromPost('allow_shrink', false);
+        $reindexSite = trim((string) $this->params()->fromPost('reindex_site', ''));
 
-        if ($this->params()->fromPost('drain_queue')) {
+        if ($site === null && $this->params()->fromPost('drain_queue')) {
             $this->dispatchJob(DrainSearchChanges::class, [], 'Retry of pending changes queued. Track progress in %1$sjob #%2$s%3$s.'); // @translate
-        } elseif ($this->params()->fromPost('sync_stopwords')) {
+        } elseif ($site === null && $this->params()->fromPost('sync_stopwords')) {
             // Refresh the English stopword set without rebuilding any collection
             // (e.g. after editing data/stopwords.json).
             $this->dispatchJob(SyncStopwords::class, [], 'Stopword and synonym sync queued. Track progress in %1$sjob #%2$s%3$s.'); // @translate
-        } elseif ($this->params()->fromPost('provision_analytics')) {
+        } elseif ($site === null && $this->params()->fromPost('provision_analytics')) {
             $this->dispatchJob(ProvisionAnalytics::class, [], 'Search analytics provisioning queued. Track progress in %1$sjob #%2$s%3$s.'); // @translate
-        } elseif ($this->params()->fromPost('reindex_all')) {
+        } elseif ($site === null && $this->params()->fromPost('reindex_all')) {
             // One background job that rebuilds every corpus in turn: gentler on
             // the host than one job per corpus, and one entry to track.
             $this->dispatchJob(IndexAllSearchProfiles::class, ['allow_shrink' => $allowShrink], 'Reindex of all corpora queued. Track progress in %1$sjob #%2$s%3$s.'); // @translate
+        } elseif ($reindexSite !== '') {
+            $allowedKey = $site !== null
+                ? ($this->registry->claimsSite((string) $site->slug()) ? (string) $site->slug() : 'default')
+                : $reindexSite;
+            if ($reindexSite !== $allowedKey || ($reindexSite !== 'default' && !$this->registry->claimsSite($reindexSite))) {
+                $this->messenger()->addError('Unknown search site.'); // @translate
+                return $back();
+            }
+            $siteLabel = $site !== null
+                ? (string) $site->title()
+                : ($reindexSite === 'default' ? $this->translate('Default site') : $reindexSite);
+            $this->dispatchJob(
+                IndexAllSearchProfiles::class,
+                ['site' => $reindexSite, 'allow_shrink' => $allowShrink],
+                'Reindex of “%4$s” corpora queued. Track progress in %1$sjob #%2$s%3$s.', // @translate
+                [$siteLabel],
+            );
         } else {
             $profile = $this->registry->get((string) $this->params()->fromPost('profile', ''));
-            if ($profile === null) {
+            if ($profile === null || ($site !== null && !$this->profileAllowedForSite($profile, $site))) {
                 $this->messenger()->addError('Unknown search profile.'); // @translate
-                return $this->redirect()->toRoute('admin/dre-search');
+                return $back();
             }
             $this->dispatchJob(
                 IndexSearchProfile::class,
@@ -189,7 +307,17 @@ class MaintenanceController extends AbstractActionController
             );
         }
 
-        return $this->redirect()->toRoute('admin/dre-search');
+        return $back();
+    }
+
+    private function profileAllowedForSite(SearchProfile $profile, SiteRepresentation $site): bool
+    {
+        foreach ($this->registry->forSite((string) $site->slug()) as $allowed) {
+            if ($allowed->name() === $profile->name()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -224,10 +352,12 @@ class MaintenanceController extends AbstractActionController
      * document count (0 when the server is up but the collection was never
      * built; null when unreachable) and what public search is doing.
      *
+     * @param list<SearchProfile>|null $profiles
      * @return list<array<string,mixed>>
      */
-    private function collectStatuses(): array
+    private function collectStatuses(?array $profiles = null): array
     {
+        $profiles ??= array_values($this->registry->all());
         $client = $this->provider->getClient();
         $states = $this->stateStore->all();
         $pending = $this->queue->counts();
@@ -235,8 +365,8 @@ class MaintenanceController extends AbstractActionController
         $healthy = $this->probeHealth();
         $rows = [];
         // Every live collection's size in two calls (the aliases, then the
-        // collections), not one call per corpus: thirteen round trips on
-        // each page load, and thirteen timeouts when Typesense stalled.
+        // collections), not one call per corpus: avoids N round trips on
+        // each page load, and N timeouts when Typesense stalls.
         $sizes = null;
         $listError = null;
         if ($client !== null && $healthy) {
@@ -247,7 +377,7 @@ class MaintenanceController extends AbstractActionController
             }
         }
 
-        foreach ($this->registry->all() as $profile) {
+        foreach ($profiles as $profile) {
             $state = $states[$profile->name()] ?? [];
             $count = $pending[$profile->name()] ?? 0;
             $dirty = !empty($state['dirty']);
@@ -255,6 +385,8 @@ class MaintenanceController extends AbstractActionController
                 'name'       => $profile->name(),
                 'label'      => $profile->label(),
                 'collection' => $profile->collection(),
+                'sites'      => $profile->sites(),
+                'is_value'   => $profile->isValueCorpus(),
                 'reachable'  => false,
                 'documents'  => null,
                 'error'      => null,
@@ -319,16 +451,20 @@ class MaintenanceController extends AbstractActionController
         }
     }
 
-    /** @return array{enabled:bool,rows:list<array{profile:string,kind:string,q:string,count:int}>} */
-    private function collectAnalytics(): array
+    /**
+     * @param list<SearchProfile>|null $profiles
+     * @return array{enabled:bool,rows:list<array{profile:string,kind:string,q:string,count:int}>}
+     */
+    private function collectAnalytics(?array $profiles = null): array
     {
+        $profiles ??= array_values($this->registry->all());
         $client = $this->provider->getClient();
-        if ($client === null || !$this->probeHealth()) {
+        if ($client === null || !$this->probeHealth() || $profiles === []) {
             return ['enabled' => false, 'rows' => []];
         }
         $searches = [];
         $labels = [];
-        foreach ($this->registry->all() as $profile) {
+        foreach ($profiles as $profile) {
             foreach (['popular' => 'Popular', 'nohits' => 'No results'] as $suffix => $kind) {
                 $labels[] = ['profile' => $profile->label(), 'kind' => $kind];
                 $searches[] = [
@@ -363,22 +499,35 @@ class MaintenanceController extends AbstractActionController
      * REVIEW_ROWS awaiting review) with their decision, then decisions on
      * queries that are not candidates now. `shown` marks what visitors see.
      *
+     * @param list<SearchProfile>|null $targetProfiles
      * @return array{enabled:bool, store:bool, analytics:bool, min_count:int, limit:int,
      *     profiles:list<array{name:string, label:string, more:int,
      *         rows:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>,
      *         hidden:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>}>}
      */
-    private function collectPopular(bool $analyticsEnabled = true): array
+    private function collectPopular(bool $analyticsEnabled = true, ?array $targetProfiles = null): array
     {
+        $targetProfiles ??= array_values($this->registry->all());
         $minCount = max(1, (int) ($this->popularSearches['min_count'] ?? 5));
         $limit = max(1, min(10, (int) ($this->popularSearches['limit'] ?? 5)));
-        // No analytics collection answered: thirteen more lookups would find
-        // none either.
+        // No analytics collection answered: skip further lookups.
         $client = $analyticsEnabled && $this->probeHealth() ? $this->provider->getClient() : null;
         $store = $this->moderation !== null;
         $analytics = false;
+        $fetchedByProfile = [];
+        if ($client !== null && $targetProfiles !== []) {
+            try {
+                $fetchedByProfile = PopularAnalytics::fetchMany(
+                    $client,
+                    array_map(static fn(SearchProfile $p): string => $p->name(), $targetProfiles),
+                    $minCount,
+                );
+            } catch (\Throwable) {
+                $fetchedByProfile = [];
+            }
+        }
         $profiles = [];
-        foreach ($this->registry->all() as $profile) {
+        foreach ($targetProfiles as $profile) {
             try {
                 $decisions = $this->moderation?->decisions($profile->name()) ?? [];
             } catch (\Throwable) {
@@ -386,16 +535,10 @@ class MaintenanceController extends AbstractActionController
                 $store = false;
             }
             $candidates = [];
-            if ($client !== null) {
-                try {
-                    $fetched = PopularAnalytics::fetch($client, $profile->name(), $minCount);
-                    $analytics = $analytics || $fetched['available'];
-                    $candidates = PopularSearches::candidates($fetched['popular'], $fetched['nohits'], $minCount);
-                } catch (\Throwable) {
-                    // Unreachable analytics: list the decisions alone, and ask
-                    // no further corpus (each would wait out its own timeout).
-                    $client = null;
-                }
+            if (isset($fetchedByProfile[$profile->name()])) {
+                $fetched = $fetchedByProfile[$profile->name()];
+                $analytics = $analytics || $fetched['available'];
+                $candidates = PopularSearches::candidates($fetched['popular'], $fetched['nohits'], $minCount);
             }
             $approved = array_map(
                 static fn(array $d): string => $d['query'],

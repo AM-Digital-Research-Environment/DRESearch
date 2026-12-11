@@ -14,6 +14,7 @@
   import type { SearchBarBootstrap, SuggestGroup, Suggestion } from '../lib/types';
   import { suggestAll } from '../lib/api';
   import { t } from '../lib/i18n';
+  import { suggestionUrl } from '../lib/resultCard';
   import { createTypeahead, type Typeahead } from '../lib/typeahead.svelte';
 
   /**
@@ -49,7 +50,7 @@
     hasOptions: () => flat.length > 0,
     onEnter: (index) => {
       const hit = index >= seeAll ? flat[index - seeAll] : undefined;
-      if (hit) goItem(hit.id);
+      if (hit) goItem(hit);
       else submit(); // nothing highlighted, or "See all results"
     },
     onEscape: () => {
@@ -84,8 +85,8 @@
     return acc;
   });
 
-  function itemUrl(id: string): string {
-    return `${bootstrap.item_url_base}/${encodeURIComponent(id)}`;
+  function itemUrl(suggestion: Suggestion): string {
+    return suggestionUrl(bootstrap.item_url_base, suggestion);
   }
 
   function resultsUrl(q: string): string {
@@ -127,8 +128,8 @@
     inputEl?.focus();
   }
 
-  function goItem(id: string): void {
-    window.location.href = itemUrl(id);
+  function goItem(suggestion: Suggestion): void {
+    window.location.href = itemUrl(suggestion);
   }
 
   function submit(): void {
@@ -294,7 +295,7 @@
                 class="dre-search-bar__option"
                 class:dre-search-bar__option--active={idx === box.activeIndex}
                 id={optionId(idx)}
-                href={itemUrl(s.id)}
+                href={itemUrl(s)}
                 role="option"
                 tabindex="-1"
                 aria-selected={idx === box.activeIndex}

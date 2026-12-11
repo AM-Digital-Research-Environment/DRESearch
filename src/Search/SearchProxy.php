@@ -489,9 +489,23 @@ final class SearchProxy
     public function searchAll(string $activeProfile, array $req, ?string $requestId = null, ?string $site = null): array
     {
         $this->gate->reset();
+        $siteProfiles = $this->registry->forSite($site);
+        if ($activeProfile === '' && $site !== null && $this->registry->claimsSite($site) && $siteProfiles !== []) {
+            $activeProfile = $siteProfiles[0]->name();
+        }
         // Validated and scoped once; the active search below reuses both, and
         // the gate's answers for this call.
         [$profile, $req, $serverFilter] = $this->prepare($activeProfile, $req, 'search');
+        if ($site !== null && $this->registry->claimsSite($site)) {
+            $allowedNames = array_map(static fn(SearchProfile $p): string => $p->name(), $siteProfiles);
+            if (!in_array($profile->name(), $allowedNames, true)) {
+                throw new RequestValidationException('profile_not_in_site', sprintf(
+                    'Search profile "%s" is not available on site "%s".',
+                    $profile->name(),
+                    $site,
+                ));
+            }
+        }
         $client = $this->client();
         if ($client === null) {
             return ['available' => false, 'counts' => [], 'active' => $this->unavailable($requestId)];
@@ -500,7 +514,7 @@ final class SearchProxy
         // Paused corpora (queued work beyond the exclusion limit, or a pending
         // rebuild) simply have no count on their tab; the rest still answer.
         // The tabs are the site's own corpora.
-        $profiles = $this->readyProfiles($this->registry->forSite($site));
+        $profiles = $this->readyProfiles($siteProfiles);
         $countReq = [
             'q'         => (string) ($req['q'] ?? ''),
             'year_from' => $req['year_from'] ?? null,
@@ -810,7 +824,17 @@ final class SearchProxy
         if ($site !== null && isset($this->siteUnionProfiles[$site])) {
             return array_values(array_map('strval', $this->siteUnionProfiles[$site]));
         }
-        $own = array_map(static fn(SearchProfile $p): string => $p->name(), $this->registry->forSite($site));
+        $ownProfiles = $this->registry->forSite($site);
+        $own = array_map(static fn(SearchProfile $p): string => $p->name(), $ownProfiles);
+        // A claiming site without a site_union_profiles override merges all of
+        // its own non-value corpora instead of intersecting the default site's
+        // union_profiles (which would otherwise be empty and throw HTTP 400).
+        if ($site !== null && $this->registry->claimsSite($site)) {
+            return array_values(array_map(
+                static fn(SearchProfile $p): string => $p->name(),
+                array_filter($ownProfiles, static fn(SearchProfile $p): bool => !$p->isValueCorpus()),
+            ));
+        }
         $names = $this->unionProfiles !== [] ? $this->unionProfiles : $own;
         return array_values(array_filter($names, static fn($name): bool => in_array((string) $name, $own, true)));
     }

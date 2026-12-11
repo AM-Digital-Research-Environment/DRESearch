@@ -46,9 +46,15 @@ final class SourcePredicate
         }
 
         if ($groups === []) {
-            return '';
+            $baseSql = '';
+        } else {
+            $baseSql = count($groups) === 1 ? $groups[0] : '(' . implode(' OR ', $groups) . ')';
         }
-        return count($groups) === 1 ? $groups[0] : '(' . implode(' OR ', $groups) . ')';
+        if ($profile->siteId() !== null) {
+            $siteSql = 'id IN (SELECT item_id FROM item_site WHERE site_id = ' . $profile->siteId() . ')';
+            return $baseSql === '' ? $siteSql : '(' . $baseSql . ' AND ' . $siteSql . ')';
+        }
+        return $baseSql;
     }
 
     /**

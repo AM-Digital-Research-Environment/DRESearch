@@ -45,7 +45,7 @@ final class SurfaceBootstrapTest extends TestCase
 
         self::assertSame([
             'block_id', 'profile', 'card_kind', 'search_placeholder', 'date_mode', 'show_year', 'year_bounds',
-            'facets', 'facet_labels', 'default_sort', 'sort_options', 'per_page', 'views', 'item_url_base', 'endpoints',
+            'facets', 'facet_labels', 'filterable_fields', 'default_sort', 'sort_options', 'per_page', 'views', 'item_url_base', 'endpoints',
         ], array_keys($bootstrap));
         self::assertSame(['list'], $bootstrap['views']);
         self::assertSame(42, $bootstrap['block_id']);
@@ -108,7 +108,7 @@ final class SurfaceBootstrapTest extends TestCase
         $tab = $bootstrap['profiles'][0];
         self::assertSame([
             'name', 'label', 'kind', 'date_mode', 'show_year', 'year_bounds', 'facets', 'facet_labels',
-            'default_sort', 'sort_options', 'per_page', 'placeholder', 'views',
+            'filterable_fields', 'default_sort', 'sort_options', 'per_page', 'placeholder', 'views',
         ], array_keys($tab));
         self::assertSame(['list', 'gallery'], $tab['views']);
         $items = $registry->get('research_items');

@@ -98,6 +98,7 @@ final class SurfaceBootstrap
             'year_bounds'        => $showYear ? $yearBounds : null,
             'facets'             => $facets,
             'facet_labels'       => $facetLabels,
+            'filterable_fields'  => $profile->filterableFields(),
             // Validated against the corpus's sorts, so a stale saved value never
             // reaches the client; the options drop year sorts on date-less
             // corpora and add the count or custom sorts where configured.
@@ -150,8 +151,9 @@ final class SurfaceBootstrap
             'date_mode'    => $corpus['date_mode'],
             'show_year'    => $corpus['show_year'],
             'year_bounds'  => $corpus['year_bounds'],
-            'facets'       => $corpus['facets'],
-            'facet_labels' => $corpus['facet_labels'],
+            'facets'            => $corpus['facets'],
+            'facet_labels'      => $corpus['facet_labels'],
+            'filterable_fields' => $corpus['filterable_fields'],
             'default_sort' => $corpus['default_sort'],
             'sort_options' => $corpus['sort_options'],
             'per_page'     => $corpus['per_page'],

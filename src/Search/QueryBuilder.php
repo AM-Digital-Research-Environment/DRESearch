@@ -289,8 +289,14 @@ final class QueryBuilder
     public function suggest(string $q): array
     {
         // A suggestion row shows the id, the title and the profile's subtitle
-        // (ResponseNormalizer::subtitle()), so only those fields travel.
+        // (ResponseNormalizer::subtitle()), so only those fields travel. Value
+        // corpora also carry their filter target so suggestions open the source
+        // corpus filtered on the value instead of a non-existent item page.
         $include = array_merge(['id', 'title'], $this->profile->subtitleDocumentFields());
+        if ($this->profile->isValueCorpus()) {
+            $include[] = 'filter_profile_s';
+            $include[] = 'filter_field_s';
+        }
         return [
             'enable_analytics' => false,
             'highlight_fields' => 'none',

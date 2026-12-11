@@ -21,6 +21,8 @@
     filters?: ActiveFilters;
     /** The corpus's facet labels, which name the card values' toggles. */
     facetLabels?: Record<string, string>;
+    /** Fields accepted in filter_by by this corpus; undefined = all filterable. */
+    filterableFields?: string[];
     /** Add a card value as a filter, or remove it when it is active. */
     onToggleFilter: (field: string, value: string) => void;
   }
@@ -38,6 +40,7 @@
     onPageChange,
     filters = {},
     facetLabels = {},
+    filterableFields,
     onToggleFilter,
   }: Props = $props();
 
@@ -49,6 +52,7 @@
       () => filters,
       () => facetLabels,
       (field, value) => onToggleFilter(field, value),
+      () => filterableFields,
     ),
   );
 </script>

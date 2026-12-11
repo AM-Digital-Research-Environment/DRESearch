@@ -18,6 +18,8 @@ import type { ActiveFilters } from './types';
 export interface CardFilters {
   /** Whether `value` is among the active filters of `field`. */
   isActive(field: string, value: string): boolean;
+  /** Whether `field` is filterable on the active corpus (defaults to true). */
+  canFilter?(field: string): boolean;
   /** Add the filter, or remove it when it is active. */
   toggle(field: string, value: string): void;
   /** The field's name for the control's label ("Author", "Language"). */
@@ -39,6 +41,7 @@ export function cardFilters(): CardFilters {
   return (
     getContext<CardFilters | undefined>(KEY) ?? {
       isActive: () => false,
+      canFilter: () => true,
       toggle: () => undefined,
       label: filterFieldLabel,
     }
@@ -55,9 +58,14 @@ export function activeCardFilters(
   filters: () => ActiveFilters,
   labels: () => Record<string, string>,
   toggle: (field: string, value: string) => void,
+  filterableFields?: () => readonly string[] | undefined,
 ): CardFilters {
   return {
     isActive: (field, value) => filters()[field]?.includes(value) ?? false,
+    canFilter: (field) => {
+      const allowed = filterableFields?.();
+      return allowed === undefined || allowed.includes(field);
+    },
     toggle,
     label: (field) => labels()[field] ?? filterFieldLabel(field),
   };

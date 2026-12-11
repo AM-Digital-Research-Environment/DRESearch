@@ -17,6 +17,18 @@
                 "dcterms:language literal",
                 "dcterms:language uri"
             ],
+            "container_ss": [
+                "dcterms:isPartOf A",
+                "dcterms:isPartOf B",
+                "dcterms:isPartOf literal",
+                "dcterms:isPartOf uri"
+            ],
+            "publisher_ss": [
+                "dcterms:publisher A",
+                "dcterms:publisher B",
+                "dcterms:publisher literal",
+                "dcterms:publisher uri"
+            ],
             "author_ss": [
                 "dcterms:creator A",
                 "dcterms:creator B",

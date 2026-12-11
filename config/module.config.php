@@ -302,6 +302,42 @@ return [
                             ],
                         ],
                     ],
+                    'site' => [
+                        'child_routes' => [
+                            'slug' => [
+                                'child_routes' => [
+                                    'dre-search' => [
+                                        'type'    => \Laminas\Router\Http\Literal::class,
+                                        'options' => [
+                                            'route'    => '/dre-search',
+                                            'defaults' => [
+                                                '__NAMESPACE__' => 'DRESearch\Controller\Admin',
+                                                'controller'    => Controller\Admin\MaintenanceController::class,
+                                                'action'        => 'site',
+                                            ],
+                                        ],
+                                        'may_terminate' => true,
+                                        'child_routes' => [
+                                            'reindex' => [
+                                                'type'    => \Laminas\Router\Http\Literal::class,
+                                                'options' => [
+                                                    'route'    => '/reindex',
+                                                    'defaults' => ['action' => 'siteReindex'],
+                                                ],
+                                            ],
+                                            'moderate' => [
+                                                'type'    => \Laminas\Router\Http\Literal::class,
+                                                'options' => [
+                                                    'route'    => '/moderate',
+                                                    'defaults' => ['action' => 'siteModerate'],
+                                                ],
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
                 ],
             ],
         ],
@@ -350,6 +386,20 @@ return [
                 'pages'    => [
                     ['route' => 'admin/dre-search/reindex', 'visible' => false],
                     ['route' => 'admin/dre-search/moderate', 'visible' => false],
+                ],
+            ],
+        ],
+        'site' => [
+            [
+                'label'         => 'DRE Search', // @translate
+                'route'         => 'admin/site/slug/dre-search',
+                'action'        => 'site',
+                'resource'      => Controller\Admin\MaintenanceController::class,
+                'privilege'     => 'site',
+                'useRouteMatch' => true,
+                'pages'         => [
+                    ['route' => 'admin/site/slug/dre-search/reindex', 'visible' => false],
+                    ['route' => 'admin/site/slug/dre-search/moderate', 'visible' => false],
                 ],
             ],
         ],
@@ -1458,7 +1508,12 @@ return [
                 'collection'  => 'icdl_people_current',
                 'kind'        => 'value',
                 'sites'       => ['icdl'],
-                'values_of'   => ['profile' => 'icdl_bibliography', 'property' => 'dcterms:creator', 'facet' => 'creator_ss'],
+                'values_of'   => [
+                    'profile'    => 'icdl_bibliography',
+                    'property'   => 'dcterms:creator',
+                    'properties' => ['dcterms:creator', 'bibo:editor'],
+                    'facet'      => 'creator_ss',
+                ],
                 'query_by'    => 'title',
                 'date'        => ['mode' => 'none'],
                 'default_sort' => 'count',

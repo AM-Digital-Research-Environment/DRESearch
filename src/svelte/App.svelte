@@ -809,6 +809,7 @@
               onPageChange={handlePageChange}
               {filters}
               facetLabels={bootstrap.facet_labels}
+              filterableFields={bootstrap.filterable_fields}
               onToggleFilter={handleToggleFilter}
             />
           </div>

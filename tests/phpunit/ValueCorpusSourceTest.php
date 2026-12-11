@@ -35,6 +35,8 @@ final class ValueCorpusSourceTest extends TestCase
         $this->item(1, 'First', null, [7]);
         $this->literalValue(1, 'dcterms:creator', 'Hackett, Rosalind');
         $this->literalValue(1, 'dcterms:creator', 'Olupona, Jacob');
+        $this->literalValue(1, 'bibo:editor', 'Hackett, Rosalind');
+        $this->literalValue(1, 'bibo:editor', 'Vogt-William, Christine');
         $this->item(2, 'Second', null, [7]);
         $this->literalValue(2, 'dcterms:creator', 'Hackett, Rosalind');
         $this->literalValue(2, 'dcterms:creator', 'Hidden, Person', false);
@@ -48,9 +50,9 @@ final class ValueCorpusSourceTest extends TestCase
         $docs = (new ValueCorpusSource($this->db, $this->people()))->documents();
 
         self::assertSame(
-            [['Hackett, Rosalind', 2], ['Hackétt,  Rosalind', 1], ['Olupona, Jacob', 1]],
+            [['Hackett, Rosalind', 2], ['Hackétt,  Rosalind', 1], ['Olupona, Jacob', 1], ['Vogt-William, Christine', 1]],
             array_map(static fn(array $d): array => [$d['title'], $d['record_count']], $docs),
-            'Private records, private values and records outside the set are never counted.',
+            'Private records, private values and records outside the set are never counted; editors are included and deduplicated per record.',
         );
         self::assertSame('hackett rosalind', $docs[0]['key_s']);
         self::assertSame($docs[0]['key_s'], $docs[1]['key_s'], 'Two spellings share a key.');

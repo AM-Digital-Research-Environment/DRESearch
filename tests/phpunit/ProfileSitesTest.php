@@ -63,7 +63,12 @@ final class ProfileSitesTest extends TestCase
         self::assertSame(51693, $people->itemSetId(), 'ICDL Bibliographic Database');
         self::assertNull($people->templateId());
         self::assertSame(
-            ['profile' => 'icdl_bibliography', 'property' => 'dcterms:creator', 'facet' => 'creator_ss'],
+            [
+                'profile'    => 'icdl_bibliography',
+                'property'   => 'dcterms:creator',
+                'properties' => ['dcterms:creator', 'bibo:editor'],
+                'facet'      => 'creator_ss',
+            ],
             $people->valuesOf(),
         );
     }
@@ -116,6 +121,68 @@ final class ProfileSitesTest extends TestCase
         self::assertSame(['icdl_bibliography', 'icdl_gdo_events'], $names('icdl'));
         self::assertSame($shared, $names(null), 'A stray ICDL name in union_profiles stays off AMIRA.');
         self::assertSame($shared, $names('amira'));
+    }
+
+    public function testClaimingSiteWithoutSiteUnionOverrideMergesItsOwnNonValueCorpora(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $profiles = $this->shipped();
+        $profiles['liberia_items'] = $profiles['icdl_bibliography'];
+        $profiles['liberia_items']['collection'] = 'liberia_items_current';
+        $profiles['liberia_items']['sites'] = ['liberia'];
+        $profiles['liberia_people'] = $profiles['icdl_people'];
+        $profiles['liberia_people']['collection'] = 'liberia_people_current';
+        $profiles['liberia_people']['sites'] = ['liberia'];
+        $profiles['liberia_people']['values_of']['profile'] = 'liberia_items';
+        $registry = ProfileRegistry::fromArray($profiles);
+        $logger = new \Laminas\Log\Logger();
+        $logger->addWriter(new \Laminas\Log\Writer\Noop());
+        $connection = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $proxy = new \DRESearch\Search\SearchProxy(
+            new \DRESearch\Search\TypesenseClientProvider('', 0, 'http', ''),
+            $registry,
+            new \DRESearch\Search\BlockScopeResolver($connection),
+            $logger,
+            array_values($config['dre_search']['federated']['union_profiles']),
+            null,
+            null,
+            [],
+            $config['dre_search']['federated']['site_union_profiles'],
+        );
+        $names = (new \ReflectionMethod($proxy, 'unionNames'))->getClosure($proxy);
+
+        self::assertSame(['liberia_items'], $names('liberia'));
+        self::assertSame(
+            ['default', 'icdl', 'liberia'],
+            array_column($registry->siteGroups(), 'key'),
+        );
+    }
+
+    public function testSearchAllRejectsProfileOutsideClaimedSite(): void
+    {
+        $registry = ProfileRegistry::fromArray($this->shipped());
+        $logger = new \Laminas\Log\Logger();
+        $logger->addWriter(new \Laminas\Log\Writer\Noop());
+        $connection = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $proxy = new \DRESearch\Search\SearchProxy(
+            new \DRESearch\Search\TypesenseClientProvider('', 0, 'http', ''),
+            $registry,
+            new \DRESearch\Search\BlockScopeResolver($connection),
+            $logger,
+        );
+
+        $this->expectException(\DRESearch\Search\Exception\RequestValidationException::class);
+        $proxy->searchAll('research_items', ['q' => 'test'], null, 'icdl');
+    }
+
+    public function testSourcePredicateAppliesOptionalSiteIdFilter(): void
+    {
+        $definition = $this->shipped()['icdl_bibliography'];
+        $definition['site_id'] = 3;
+        $profile = SearchProfile::fromArray('icdl_bibliography', $definition);
+
+        $sql = \DRESearch\Settings\SourcePredicate::compile($profile, static fn(string $term): ?int => null);
+        self::assertStringContainsString('item_site WHERE site_id = 3', $sql);
     }
 
     public function testAProfileThatIsNotOptionalStillNeedsAScope(): void

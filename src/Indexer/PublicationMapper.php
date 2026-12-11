@@ -95,6 +95,17 @@ final class PublicationMapper extends AbstractMapper
         // Facet fields. creator_ss (the Author / Editor facet) has no property of
         // its own; it is the author ∪ editor union built below.
         $this->addFacetLabels($doc, $bag);
+        // Profiles such as icdl_bibliography keep venue and publisher as
+        // searchable display fields rather than sidebar facets: read them here
+        // when addFacetLabels() did not already populate them.
+        foreach (['container_ss', 'publisher_ss'] as $field) {
+            if (!isset($doc[$field]) && ($term = $this->displayProperty($field)) !== null) {
+                $labels = $bag->labels($term);
+                if ($labels !== []) {
+                    $doc[$field] = $labels;
+                }
+            }
+        }
         // A corpus whose records carry no type property types them by class
         // (`class_types`: the ICDL bibliography); an unlisted class gives none.
         $classType = $this->profile->classTypes()[$item['resource_class'] ?? ''] ?? null;

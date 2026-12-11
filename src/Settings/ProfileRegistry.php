@@ -121,6 +121,9 @@ final class ProfileRegistry
         if (($config['template_id'] ?? null) === null && ($config['item_set_id'] ?? null) === null) {
             $config['template_id'] = $source['template_id'] ?? null;
             $config['item_set_id'] = $source['item_set_id'] ?? null;
+            if (isset($source['site_id']) && !isset($config['site_id'])) {
+                $config['site_id'] = $source['site_id'];
+            }
             if (isset($source['extra_sources'])) {
                 $config['extra_sources'] = $source['extra_sources'];
             }
@@ -192,5 +195,40 @@ final class ProfileRegistry
     public function claimsSite(?string $slug): bool
     {
         return $slug !== null && isset($this->claimedSites[$slug]);
+    }
+
+    /**
+     * Site slugs claimed by any configured profile (active or dormant), in
+     * config order.
+     *
+     * @return list<string>
+     */
+    public function claimedSites(): array
+    {
+        return array_values(array_map('strval', array_keys($this->claimedSites)));
+    }
+
+    /**
+     * Active profiles partitioned by site for admin screens and per-site
+     * reindexing: the unscoped default group first (`key: 'default'`,
+     * `slug: null`), followed by one group per claimed site slug that has at
+     * least one active profile.
+     *
+     * @return list<array{key:string,slug:?string,profiles:list<SearchProfile>}>
+     */
+    public function siteGroups(): array
+    {
+        $groups = [];
+        $unscoped = $this->forSite(null);
+        if ($unscoped !== []) {
+            $groups[] = ['key' => 'default', 'slug' => null, 'profiles' => $unscoped];
+        }
+        foreach ($this->claimedSites() as $slug) {
+            $own = $this->forSite($slug);
+            if ($own !== []) {
+                $groups[] = ['key' => $slug, 'slug' => $slug, 'profiles' => $own];
+            }
+        }
+        return $groups;
     }
 }

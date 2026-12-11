@@ -284,21 +284,32 @@ final class ResponseNormalizer
     }
 
     /**
-     * Autocomplete rows for one corpus: id, title and the profile's subtitle.
+     * Autocomplete rows for one corpus: id, title, subtitle and — for a value
+     * corpus — the source profile and facet field the suggestion filters on.
      *
      * @param array<string,mixed> $result a Typesense search result
-     * @return list<array{id:string,title:string,subtitle:?string}>
+     * @return list<array{id:string,title:string,subtitle:?string,filter_profile?:string,filter_field?:string}>
      */
     public static function suggestions(array $result, SearchProfile $profile): array
     {
         $rows = [];
+        $isValue = $profile->isValueCorpus();
         foreach (is_array($result['hits'] ?? null) ? $result['hits'] : [] as $hit) {
             $doc = is_array($hit['document'] ?? null) ? $hit['document'] : [];
-            $rows[] = [
+            $row = [
                 'id'       => (string) ($doc['id'] ?? ''),
                 'title'    => (string) ($doc['title'] ?? ''),
                 'subtitle' => self::subtitle($profile, $doc),
             ];
+            if ($isValue) {
+                $filterProfile = (string) ($doc['filter_profile_s'] ?? '');
+                $filterField = (string) ($doc['filter_field_s'] ?? '');
+                if ($filterProfile !== '' && $filterField !== '') {
+                    $row['filter_profile'] = $filterProfile;
+                    $row['filter_field'] = $filterField;
+                }
+            }
+            $rows[] = $row;
         }
         return $rows;
     }

@@ -258,6 +258,7 @@
       year_bounds: meta.year_bounds,
       facets: meta.facets,
       facet_labels: meta.facet_labels,
+      filterable_fields: meta.filterable_fields,
       default_sort: meta.default_sort,
       sort_options: meta.sort_options,
       per_page: meta.per_page,
@@ -407,7 +408,12 @@
           </div>
         {:else}<ol class="dre-fed__mixed">
             {#each unionResponse.hits as doc (`${doc._profile}:${doc.id}`)}<li>
-                <MixedResultCard {doc} itemUrlBase={bootstrap.item_url_base} onHandoff={handoff} />
+                <MixedResultCard
+                  {doc}
+                  itemUrlBase={bootstrap.item_url_base}
+                  filterableFields={metaFor(doc._profile ?? '')?.filterable_fields}
+                  onHandoff={handoff}
+                />
               </li>{/each}
           </ol>
           <Pagination

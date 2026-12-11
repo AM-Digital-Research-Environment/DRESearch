@@ -13,6 +13,7 @@ namespace Laminas\Mvc\Controller;
  * @method \Laminas\Mvc\Controller\Plugin\Url url()
  * @method mixed identity() the signed-in \Omeka\Entity\User, or null
  * @method \Laminas\Log\LoggerInterface logger()
+ * @method \Omeka\Api\Representation\SiteRepresentation|null currentSite()
  */
 abstract class AbstractController
 {

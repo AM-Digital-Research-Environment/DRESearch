@@ -1,4 +1,4 @@
-import type { Doc } from './types';
+import type { Doc, Suggestion } from './types';
 import { firstMarked } from './highlight';
 import { externalIds, type ExternalId } from './identifiers';
 import {
@@ -40,6 +40,19 @@ export function valueSearchUrl(itemUrlBase: string, doc: Doc): string | null {
   const params = new URLSearchParams({ profile });
   params.set(`f.${field}`, doc.title);
   return `${itemUrlBase.replace(/\/item$/, '')}/dre-search?${params.toString()}`;
+}
+
+/**
+ * Target URL for an autocomplete suggestion: a value corpus opens its source
+ * corpus filtered on the value; every other corpus opens the record's own page.
+ */
+export function suggestionUrl(itemUrlBase: string, suggestion: Suggestion): string {
+  if (suggestion.filter_profile && suggestion.filter_field && suggestion.title) {
+    const params = new URLSearchParams({ profile: suggestion.filter_profile });
+    params.set(`f.${suggestion.filter_field}`, suggestion.title);
+    return `${itemUrlBase.replace(/\/item$/, '')}/dre-search?${params.toString()}`;
+  }
+  return recordUrl(itemUrlBase, suggestion.id);
 }
 
 /** The card's name: the title, or "Untitled" for a record without one. */

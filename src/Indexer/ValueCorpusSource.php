@@ -53,8 +53,9 @@ final class ValueCorpusSource
      */
     public function documents(?callable $tick = null): array
     {
-        /** @var array{profile:string,property:string,facet:string} $source */
+        /** @var array{profile:string,property:string,properties?:list<string>,facet:string} $source */
         $source = $this->profile->valuesOf();
+        $properties = $this->profile->valuesOfProperties();
         $counts = [];
         $after = 0;
         while ($rows = $this->records->rows(after: $after, limit: self::PAGE)) {
@@ -62,8 +63,15 @@ final class ValueCorpusSource
             $after = (int) end($ids);
             $values = $this->records->loadValues($ids);
             foreach ($ids as $id) {
-                // labels() is unique per record: a record counts once per value.
-                foreach ((new ValueBag($values[$id] ?? []))->labels($source['property']) as $label) {
+                $bag = new ValueBag($values[$id] ?? []);
+                $seen = [];
+                foreach ($properties as $term) {
+                    foreach ($bag->labels($term) as $label) {
+                        $seen[$label] = true;
+                    }
+                }
+                // Count each record once per distinct value across all source properties.
+                foreach (array_keys($seen) as $label) {
                     $counts[$label] = ($counts[$label] ?? 0) + 1;
                 }
             }

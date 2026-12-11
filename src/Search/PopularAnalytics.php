@@ -28,7 +28,24 @@ final class PopularAnalytics
      */
     public static function fetch(object $client, string $profile, int $minCount): array
     {
-        $search = static fn(string $suffix, int $page): array => [
+        return self::fetchMany($client, [$profile], $minCount)[$profile];
+    }
+
+    /**
+     * Batched read for several profiles at once (the admin moderation queue):
+     * one multi_search fetches page 1 of every profile's popular and no-hit
+     * collections instead of one HTTP round trip per corpus.
+     *
+     * @param object $client a Typesense\Client (duck-typed for tests)
+     * @param list<string> $profiles
+     * @return array<string,array{available:bool, popular:list<array{q:string,count:int}>, nohits:list<string>}>
+     */
+    public static function fetchMany(object $client, array $profiles, int $minCount): array
+    {
+        if ($profiles === []) {
+            return [];
+        }
+        $search = static fn(string $profile, string $suffix, int $page): array => [
             'collection' => AnalyticsSync::collectionName($profile, $suffix),
             'q' => '*',
             'query_by' => 'q',
@@ -39,34 +56,52 @@ final class PopularAnalytics
             'enable_analytics' => false,
         ] + ($suffix === 'popular' ? ['filter_by' => 'count:>=' . $minCount] : []);
 
-        $suffixes = ['popular', 'nohits'];
-        $first = SearchExecutor::multi($client, ['searches' => [$search('popular', 1), $search('nohits', 1)]]);
-        $results = [$first['results'][0] ?? [], $first['results'][1] ?? []];
+        $firstSearches = [];
+        foreach ($profiles as $profile) {
+            $firstSearches[] = $search($profile, 'popular', 1);
+            $firstSearches[] = $search($profile, 'nohits', 1);
+        }
+        $first = SearchExecutor::multi($client, ['searches' => $firstSearches]);
 
-        // Missing collections answer per search with an error and no hits.
+        /** @var array<int,array{popular:array<string,mixed>,nohits:array<string,mixed>}> $byProfile */
+        $byProfile = [];
         $more = [];
         $maxPages = intdiv(AnalyticsSync::LIMIT + self::PAGE - 1, self::PAGE);
-        foreach ($suffixes as $i => $suffix) {
-            $pages = min($maxPages, (int) ceil(((int) ($results[$i]['found'] ?? 0)) / self::PAGE));
-            for ($page = 2; $page <= $pages; $page++) {
-                $more[] = [$i, $search($suffix, $page)];
+        foreach ($profiles as $pIdx => $profile) {
+            $pop = is_array($first['results'][$pIdx * 2] ?? null) ? $first['results'][$pIdx * 2] : [];
+            $no = is_array($first['results'][$pIdx * 2 + 1] ?? null) ? $first['results'][$pIdx * 2 + 1] : [];
+            $byProfile[$pIdx] = ['popular' => $pop, 'nohits' => $no];
+            foreach (['popular', 'nohits'] as $suffix) {
+                $pages = min($maxPages, (int) ceil(((int) ($byProfile[$pIdx][$suffix]['found'] ?? 0)) / self::PAGE));
+                for ($page = 2; $page <= $pages; $page++) {
+                    $more[] = [$pIdx, $suffix, $search($profile, $suffix, $page)];
+                }
             }
         }
         if ($more !== []) {
-            $response = SearchExecutor::multi($client, ['searches' => array_column($more, 1)]);
-            foreach ($more as $j => [$i]) {
-                $results[$i]['hits'] = array_merge($results[$i]['hits'] ?? [], $response['results'][$j]['hits'] ?? []);
+            $response = SearchExecutor::multi($client, ['searches' => array_column($more, 2)]);
+            foreach ($more as $j => [$pIdx, $suffix]) {
+                $byProfile[$pIdx][$suffix]['hits'] = array_merge(
+                    $byProfile[$pIdx][$suffix]['hits'] ?? [],
+                    $response['results'][$j]['hits'] ?? [],
+                );
             }
         }
 
-        $popular = [];
-        foreach ($results[0]['hits'] ?? [] as $hit) {
-            $popular[] = ['q' => (string) ($hit['document']['q'] ?? ''), 'count' => (int) ($hit['document']['count'] ?? 0)];
+        $out = [];
+        foreach ($profiles as $pIdx => $profile) {
+            $popResult = $byProfile[$pIdx]['popular'] ?? [];
+            $noResult = $byProfile[$pIdx]['nohits'] ?? [];
+            $popular = [];
+            foreach ($popResult['hits'] ?? [] as $hit) {
+                $popular[] = ['q' => (string) ($hit['document']['q'] ?? ''), 'count' => (int) ($hit['document']['count'] ?? 0)];
+            }
+            $noHits = [];
+            foreach ($noResult['hits'] ?? [] as $hit) {
+                $noHits[] = (string) ($hit['document']['q'] ?? '');
+            }
+            $out[$profile] = ['available' => !isset($popResult['error']), 'popular' => $popular, 'nohits' => $noHits];
         }
-        $noHits = [];
-        foreach ($results[1]['hits'] ?? [] as $hit) {
-            $noHits[] = (string) ($hit['document']['q'] ?? '');
-        }
-        return ['available' => !isset($results[0]['error']), 'popular' => $popular, 'nohits' => $noHits];
+        return $out;
     }
 }

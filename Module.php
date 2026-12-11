@@ -232,7 +232,7 @@ class Module extends AbstractModule
         $acl->allow(
             [Acl::ROLE_EDITOR, Acl::ROLE_SITE_ADMIN, Acl::ROLE_GLOBAL_ADMIN],
             [Controller\Admin\MaintenanceController::class],
-            ['index', 'reindex', 'moderate']
+            ['index', 'reindex', 'moderate', 'site', 'siteReindex', 'siteModerate']
         );
     }
 

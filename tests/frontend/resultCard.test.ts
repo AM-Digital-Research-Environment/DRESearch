@@ -12,6 +12,7 @@ import {
   publicationReference,
   recordUrl,
   sectionLeaders,
+  suggestionUrl,
   titleMarkup,
   yearRange,
   videoPlaylists,
@@ -196,5 +197,22 @@ describe('video playlists', () => {
       }),
     ).toEqual([{ name: 'Cinema Africa', id: '700' }]);
     expect(videoPlaylists({ id: '1', title: 'A video' })).toEqual([]);
+  });
+});
+
+describe('suggestionUrl', () => {
+  it('links value-corpus suggestions to the filtered source search instead of /item/<sha1>', () => {
+    expect(
+      suggestionUrl('/s/icdl/item', {
+        id: 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3',
+        title: 'Hackett, Rosalind',
+        filter_profile: 'icdl_bibliography',
+        filter_field: 'creator_ss',
+      }),
+    ).toBe('/s/icdl/dre-search?profile=icdl_bibliography&f.creator_ss=Hackett%2C+Rosalind');
+
+    expect(suggestionUrl('/s/icdl/item', { id: '51700', title: 'An article' })).toBe(
+      '/s/icdl/item/51700',
+    );
   });
 });

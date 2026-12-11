@@ -1,8 +1,10 @@
 <?php
 /**
  * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Omeka\Api\Representation\SiteRepresentation|null $site
+ * @var list<array{key:string, slug:?string, label:string, profiles:list<array{name:string, label:string, collection:string, sites:list<string>, is_value:bool, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}>}> $site_groups
  * @var bool $configured
- * @var list<array{name:string, label:string, collection:string, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}> $profiles
+ * @var list<array{name:string, label:string, collection:string, sites:list<string>, is_value:bool, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}> $profiles
  * @var \DRESearch\Form\MaintenanceForm $form
  * @var float $min_retained_ratio share of the live documents a rebuild must keep
  * @var array{enabled:bool,rows:list<array{profile:string,kind:string,q:string,count:int}>} $analytics
@@ -10,11 +12,18 @@
  * @var array{source:string, scope:list<string>, actions:?list<string>, collections:?list<string>, problem:?string, detail:?string, failure:?array{at:string,message:string}}|null $search_key
  * @var array{enabled:bool, store:bool, analytics:bool, min_count:int, limit:int, profiles:list<array{name:string, label:string, more:int, rows:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>, hidden:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>}>} $popular
  */
+$currentSite = $site ?? null;
+$reindexUrl = $currentSite !== null
+    ? $this->url('admin/site/slug/dre-search/reindex', ['site-slug' => $currentSite->slug()])
+    : $this->url('admin/dre-search/reindex');
+$moderateUrl = $currentSite !== null
+    ? $this->url('admin/site/slug/dre-search/moderate', ['site-slug' => $currentSite->slug()])
+    : $this->url('admin/dre-search/moderate');
 $this->headTitle($this->translate('DRE Search'));
-$form->setAttribute('action', $this->url('admin/dre-search/reindex'));
+$form->setAttribute('action', $reindexUrl);
 $form->prepare();
 ?>
-<?= $this->pageTitle($this->translate('DRE Search'), 1, $this->translate('Maintenance')) ?>
+<?= $this->pageTitle($this->translate('DRE Search'), 1, $currentSite !== null ? $currentSite->title() : $this->translate('Maintenance')) ?>
 
 <h2><?= $this->escapeHtml($this->translate('Typesense status')) ?></h2>
 
@@ -27,6 +36,10 @@ $form->prepare();
     <?php endif; ?>
 </p>
 
+<?php foreach ($site_groups as $group): ?>
+<?php if (count($site_groups) > 1): ?>
+    <h3><?= $this->escapeHtml($group['slug'] === null ? $this->translate('Default site') : sprintf($this->translate('Site: %s'), $group['slug'])) ?> (<?= (int) count($group['profiles']) ?>)</h3>
+<?php endif; ?>
 <table class="tablesaw" data-tablesaw-mode="stack">
     <thead>
         <tr>
@@ -39,9 +52,14 @@ $form->prepare();
         </tr>
     </thead>
     <tbody>
-        <?php foreach ($profiles as $p): ?>
+        <?php foreach ($group['profiles'] as $p): ?>
         <tr>
-            <th scope="row"><?= $this->escapeHtml($this->translate($p['label'])) ?></th>
+            <th scope="row">
+                <?= $this->escapeHtml($this->translate($p['label'])) ?>
+                <?php if (!empty($p['is_value'])): ?>
+                    <div><small><?= $this->escapeHtml($this->translate('Value index (rebuilt whole)')) ?></small></div>
+                <?php endif; ?>
+            </th>
             <td><code><?= $this->escapeHtml($p['collection']) ?></code></td>
             <td><?= $p['reachable'] ? $this->translate('Yes') : $this->translate('No') ?></td>
             <td>
@@ -102,6 +120,7 @@ $form->prepare();
         <?php endforeach; ?>
     </tbody>
 </table>
+<?php endforeach; ?>
 
 <?php $searchKey = $search_key ?? null; ?>
 <?php if ($searchKey !== null): ?>
@@ -143,6 +162,7 @@ $keyProblems = [
 <p><small><?= $this->escapeHtml(sprintf($this->translate('Scope it needs: documents:search on %s.'), implode(', ', $searchKey['scope']))) ?></small></p>
 <?php endif; ?>
 
+<?php if ($currentSite === null): ?>
 <h2><?= $this->escapeHtml($this->translate('Incremental worker')) ?></h2>
 <p>
     <?php if ($worker === null): ?>
@@ -155,6 +175,7 @@ $keyProblems = [
         <?= $this->escapeHtml($this->translate('Idle — no changes waiting.')) ?>
     <?php endif; ?>
 </p>
+<?php endif; ?>
 
 <h2><?= $this->escapeHtml($this->translate('Search analytics')) ?></h2>
 <p>
@@ -232,7 +253,7 @@ $keyProblems = [
     ?>
     <?php foreach ($popular['profiles'] as $corpus): ?>
         <h3><?= $this->escapeHtml($this->translate($corpus['label'])) ?></h3>
-        <form method="post" action="<?= $this->escapeHtmlAttr($this->url('admin/dre-search/moderate')) ?>">
+        <form method="post" action="<?= $this->escapeHtmlAttr($moderateUrl) ?>">
             <?= $this->formHidden($form->get('csrf')) ?>
             <input type="hidden" name="profile" value="<?= $this->escapeHtmlAttr($corpus['name']) ?>">
             <?php if ($corpus['rows'] !== []): ?>
@@ -305,15 +326,17 @@ $keyProblems = [
 <?php if ($configured): ?>
     <?= $this->form()->openTag($form) ?>
     <?= $this->formHidden($form->get('csrf')) ?>
+    <?php if ($currentSite === null): ?>
     <p class="dre-search-reindex-all">
         <button type="submit" class="button" name="drain_queue" value="1"><?= $this->escapeHtml($this->translate('Retry pending changes')) ?></button>
         <button type="submit" class="button" name="reindex_all" value="1">
             <?= $this->escapeHtml($this->translate('Reindex all corpora')) ?>
         </button>
         <span class="dre-search-reindex-all__hint" style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->escapeHtml($this->translate('Rebuilds every index in one background job, one corpus at a time.')) ?>
+            <?= $this->escapeHtml($this->translate('Rebuilds every index across all sites in one background job, one corpus at a time.')) ?>
         </span>
     </p>
+    <?php endif; ?>
     <p>
         <label>
             <input type="checkbox" name="allow_shrink" value="1">
@@ -327,15 +350,28 @@ $keyProblems = [
         </span>
     </p>
 
-    <h3><?= $this->escapeHtml($this->translate('Or reindex a single corpus')) ?></h3>
-    <div class="dre-search-reindex-buttons">
-        <?php foreach ($profiles as $p): ?>
-            <button type="submit" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>">
-                <?= $this->escapeHtml($this->translate('Reindex')) ?>: <?= $this->escapeHtml($this->translate($p['label'])) ?>
+    <?php foreach ($site_groups as $group): ?>
+        <?php
+        $groupHeading = $currentSite !== null
+            ? $currentSite->title()
+            : ($group['slug'] === null ? $this->translate('Default site') : sprintf($this->translate('Site: %s'), $group['slug']));
+        ?>
+        <h3><?= $this->escapeHtml($groupHeading) ?></h3>
+        <p>
+            <button type="submit" class="button" name="reindex_site" value="<?= $this->escapeHtmlAttr($group['key']) ?>">
+                <?= $this->escapeHtml(sprintf($this->translate('Reindex %s corpora'), $group['slug'] === null && $currentSite === null ? $this->translate('default site') : ($group['slug'] ?? $currentSite->slug()))) ?>
             </button>
-        <?php endforeach; ?>
-    </div>
+        </p>
+        <div class="dre-search-reindex-buttons">
+            <?php foreach ($group['profiles'] as $p): ?>
+                <button type="submit" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>">
+                    <?= $this->escapeHtml($this->translate('Reindex')) ?>: <?= $this->escapeHtml($this->translate($p['label'])) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php endforeach; ?>
 
+    <?php if ($currentSite === null): ?>
     <h3><?= $this->escapeHtml($this->translate('Stopwords and synonyms')) ?></h3>
     <p>
         <button type="submit" class="button" name="sync_stopwords" value="1">
@@ -355,6 +391,7 @@ $keyProblems = [
             <?= $this->escapeHtml($this->translate('Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server.')) ?>
         </span>
     </p>
+    <?php endif; ?>
     <?= $this->form()->closeTag() ?>
 <?php else: ?>
     <p class="error"><?= $this->escapeHtml($this->translate('Configure the Typesense connection before reindexing.')) ?></p>

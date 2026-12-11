@@ -1,7 +1,7 @@
 import type { ActiveFilters, CardKind, Doc } from './types';
 import { filterFieldLabel, t } from './i18n';
 import { safeExternalUrl } from './text';
-import { pagesOf, videoPlaylists } from './resultCard';
+import { pagesOf, valueSearchUrl, videoPlaylists } from './resultCard';
 
 /**
  * Client-side serializers for the result-export menu: plain text, JSON, RIS
@@ -128,6 +128,15 @@ function itemUrl(d: Doc, base: string): string {
  * work is held.
  */
 function links(d: Doc, kind: CardKind, base: string): string[] {
+  if (kind === 'value') {
+    const filterPath = valueSearchUrl(base, d);
+    if (!filterPath) return [];
+    try {
+      return [new URL(filterPath, window.location.origin).href];
+    } catch {
+      return [filterPath];
+    }
+  }
   const page = itemUrl(d, base);
   const out: string[] = [];
   if (kind === 'item') {

@@ -5,6 +5,25 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild `icdl_bibliography` and `icdl_people` (`bin/dre-search reindex --site=icdl`, or the new per-site reindex button in Admin → DRE Search) so ICDL venue/publisher fields and editors enter Typesense. No database change.
+
+### Added
+
+- **Per-site admin maintenance and reindexing.** Admin → DRE Search now groups status tables, popular-search moderation and reindex controls by site, with a single-click **Reindex `<site>` corpora** button (`reindex_site`) and CLI support (`bin/dre-search reindex --site=<slug>`), rebuilding record corpora before dependent `value` corpora. Each Omeka site also receives a **Sites → {site} → DRE Search** admin screen scoped strictly to that site's corpora.
+- **Optional `item_site` SQL scoping (`site_id`).** A profile can pin `site_id` so indexing and incremental matching restrict results to records assigned to that Omeka site, preventing cross-site leakage when sites share resource templates.
+- **Multi-property `value` corpora (`values_of.properties`).** `icdl_people` now indexes both `dcterms:creator` and `bibo:editor`, matching the `creator_ss` facet it filters on.
+
+### Changed
+
+- **Generic count wording on `value` cards.** `ValueCard` now displays `{n} record` / `{n} records` instead of hard-coding `publications`, making `value` corpora reusable across non-bibliographic sub-sites.
+- **Batched popular-analytics reads.** `PopularAnalytics::fetchMany()` fetches page 1 of every profile's popular and zero-result collections in one `multi_search` call instead of one HTTP round trip per corpus.
+
+### Fixed
+
+- **ICDL venue (`container_ss`) and publisher (`publisher_ss`) indexing and card links.** `PublicationMapper` now populates `container_ss` and `publisher_ss` when declared in `display_fields`, and `FilterLink` renders plain text whenever a field is not filterable on the active corpus instead of triggering HTTP 400 `invalid_filter`.
+- **Value-corpus autocomplete and export links.** Autocomplete suggestions (`SearchBar`, `SearchBox`) and exports (`.txt`, `.ris`, `.bib`) for `value` corpora (`icdl_people`, `icdl_subjects`) now link to the filtered search URL (`valueSearchUrl`) instead of broken `/item/<sha1>` 404 URLs.
+- **Multi-site merged stream (`unionNames`) and cross-site guards.** A claiming site without a `federated.site_union_profiles` entry now merges its own non-value corpora instead of returning HTTP 400 `empty_union_scope`; `SearchProxy::searchAll()` rejects profiles outside the requested site; `SearchBlock::render()` renders nothing if placed on a site outside its profile's `sites` list; and `Reindexer` records `BatchImportException` counts on `value` corpora as on record corpora.
+
 ## [1.46.0] - 2026-12-11
 
 **Upgrade:** rebuild `icdl_bibliography` and `icdl_gdo_events`. No database change.

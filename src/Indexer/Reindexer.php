@@ -132,7 +132,13 @@ final class Reindexer
                 $batch[] = $doc;
                 if (count($batch) >= self::BATCH) {
                     $attempted += count($batch);
-                    $imported += $this->ops->import($collection, $batch);
+                    try {
+                        $imported += $this->ops->import($collection, $batch);
+                    } catch (BatchImportException $e) {
+                        $imported += $e->successful();
+                        $failed += count($e->failedIds());
+                        throw $e;
+                    }
                     $batch = [];
                     $this->throwIfCancelled();
                 }

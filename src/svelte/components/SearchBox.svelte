@@ -2,6 +2,7 @@
   import type { SearchApi } from '../lib/api';
   import type { Suggestion } from '../lib/types';
   import { t } from '../lib/i18n';
+  import { suggestionUrl } from '../lib/resultCard';
   import { forgetSearch, recentSearches } from '../lib/searchHistory';
   import { installSlashFocus } from '../lib/keyboard';
   import { createTypeahead, type Typeahead } from '../lib/typeahead.svelte';
@@ -73,8 +74,8 @@
     },
   });
 
-  function itemUrl(id: string): string {
-    return `${itemUrlBase}/${encodeURIComponent(id)}`;
+  function itemUrl(suggestion: Suggestion): string {
+    return suggestionUrl(itemUrlBase, suggestion);
   }
 
   /** Commit a query upward, remembering it so the echo can't clobber the box. */
@@ -124,7 +125,7 @@
   }
 
   function go(suggestion: Suggestion): void {
-    window.location.href = itemUrl(suggestion.id);
+    window.location.href = itemUrl(suggestion);
   }
 
   /**
@@ -299,7 +300,7 @@
             id="{listboxId}-option-{i}"
             class="dre-search-box__suggestion"
             class:dre-search-box__suggestion--active={i === box.activeIndex}
-            href={itemUrl(s.id)}
+            href={itemUrl(s)}
             role="option"
             tabindex="-1"
             aria-selected={i === box.activeIndex}

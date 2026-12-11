@@ -95,7 +95,8 @@ final class SearchBlockTest extends TestCase
         $layout = $this->factory($registry)($name);
         self::assertSame(BlockProfiles::labelFor($name), $layout->getLabel());
 
-        $html = (string) $layout->render($this->view(), $this->block(42, ['title' => 'Find']));
+        $siteSlug = $profile->sites()[0] ?? 'amira';
+        $html = (string) $layout->render($this->view($siteSlug), $this->block(42, ['title' => 'Find'], $siteSlug));
         self::assertStringContainsString('data-dre-search-root', $html);
         self::assertStringContainsString('data-dre-block-id="42"', $html);
         preg_match('#<script type="application/json" id="dre-search-state-42">(.*?)</script>#s', $html, $match);
@@ -105,6 +106,13 @@ final class SearchBlockTest extends TestCase
         self::assertSame($profile->kind(), $bootstrap['card_kind']);
         self::assertSame(42, $bootstrap['block_id']);
         self::assertFalse($bootstrap['initial_response']['available'], 'Typesense is unconfigured here.');
+        if ($profile->sites() !== []) {
+            self::assertSame(
+                '',
+                (string) $layout->render($this->view('amira'), $this->block(42, ['title' => 'Find'], 'amira')),
+                "{$name} stays hidden on a site outside its configured sites.",
+            );
+        }
     }
 
     /** Without JavaScript the block points to Omeka's own item browse. */
@@ -216,12 +224,15 @@ final class SearchBlockTest extends TestCase
     }
 
     /** @param array<string,mixed> $data */
-    private function block(int $id, array $data): SitePageBlockRepresentation
+    private function block(int $id, array $data, string $siteSlug = 'amira'): SitePageBlockRepresentation
     {
-        return new class ($id, $data) extends SitePageBlockRepresentation {
+        return new class ($id, $data, $siteSlug) extends SitePageBlockRepresentation {
             /** @param array<string,mixed> $blockData */
-            public function __construct(private readonly int $blockId, private readonly array $blockData)
-            {
+            public function __construct(
+                private readonly int $blockId,
+                private readonly array $blockData,
+                private readonly string $siteSlug,
+            ) {
             }
 
             public function id()
@@ -236,21 +247,23 @@ final class SearchBlockTest extends TestCase
 
             public function page()
             {
-                return new class extends \Omeka\Api\Representation\SitePageRepresentation {
-                    public function __construct()
+                $slug = $this->siteSlug;
+                return new class ($slug) extends \Omeka\Api\Representation\SitePageRepresentation {
+                    public function __construct(private readonly string $slug)
                     {
                     }
 
                     public function site()
                     {
-                        return new class extends \Omeka\Api\Representation\SiteRepresentation {
-                            public function __construct()
+                        $slug = $this->slug;
+                        return new class ($slug) extends \Omeka\Api\Representation\SiteRepresentation {
+                            public function __construct(private readonly string $slug)
                             {
                             }
 
                             public function slug(): string
                             {
-                                return 'amira';
+                                return $this->slug;
                             }
                         };
                     }

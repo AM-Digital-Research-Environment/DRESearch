@@ -210,9 +210,11 @@ const ENGLISH_STRINGS: Record<string, string> = {
   place_label: 'Place',
   chronicle_source_label: 'Cluster website',
 
-  // Person card.
+  // Person & value cards.
   publications_one: '{n} publication',
   publications_other: '{n} publications',
+  records_one: '{n} record',
+  records_other: '{n} records',
 
   // Research-section card.
   pis_label: 'PIs',
@@ -402,6 +404,11 @@ export function researchItemsLabel(n: number): string {
 /** Pluralised "{n} publications". */
 export function publicationsLabel(n: number): string {
   return plural('publications', n, { n: formatNumber(n) });
+}
+
+/** Pluralised "{n} records". */
+export function recordsLabel(n: number): string {
+  return plural('records', n, { n: formatNumber(n) });
 }
 
 /** Pluralised "{n} members". */

@@ -51,6 +51,43 @@ final class ReindexOrchestrator
     /** @param Closure():bool $cancel @return array<string,mixed> */
     public function runAll(string $jobId, Closure $cancel, bool $allowShrink = false): array
     {
+        return $this->runProfiles(array_values($this->registry->all()), $jobId, $cancel, $allowShrink, 'Reindex-all');
+    }
+
+    /**
+     * Rebuild every active corpus belonging to one site group: `'default'`
+     * targets the unscoped corpora (`sites: []`), while a site slug (e.g.
+     * `'icdl'`) targets `ProfileRegistry::forSite($siteKey)`. Non-value
+     * corpora always run before dependent `value` corpora.
+     *
+     * @param Closure():bool $cancel
+     * @return array<string,mixed>
+     */
+    public function runSite(string $siteKey, string $jobId, Closure $cancel, bool $allowShrink = false): array
+    {
+        $slug = $siteKey === 'default' ? null : $siteKey;
+        if ($slug !== null && !$this->registry->claimsSite($slug)) {
+            throw new \InvalidArgumentException(sprintf('Unknown search site "%s".', $siteKey));
+        }
+        $profiles = $this->registry->forSite($slug);
+        if ($profiles === []) {
+            throw new \InvalidArgumentException(sprintf('No active search profiles are configured for site "%s".', $siteKey));
+        }
+        return $this->runProfiles($profiles, $jobId, $cancel, $allowShrink, sprintf('Reindex site "%s"', $siteKey));
+    }
+
+    /**
+     * @param list<SearchProfile> $profiles
+     * @param Closure():bool $cancel
+     * @return array<string,mixed>
+     */
+    private function runProfiles(
+        array $profiles,
+        string $jobId,
+        Closure $cancel,
+        bool $allowShrink,
+        string $label,
+    ): array {
         $client = $this->provider->getIndexClient();
         if ($client === null) {
             $this->logger->warn('DRESearch: Typesense is not configured — reindex skipped.');
@@ -58,15 +95,21 @@ final class ReindexOrchestrator
         }
         $this->awaitReady($client, $cancel);
         $this->syncStopwords($client);
-        $profiles = $this->registry->all();
-        $total = count($profiles);
+        // Run record corpora before dependent value corpora so value counts see
+        // the freshly indexed state.
+        $ordered = array_merge(
+            array_values(array_filter($profiles, static fn(SearchProfile $p): bool => !$p->isValueCorpus())),
+            array_values(array_filter($profiles, static fn(SearchProfile $p): bool => $p->isValueCorpus())),
+        );
+        $total = count($ordered);
         $done = 0;
         $failed = [];
         $results = [];
-        foreach ($profiles as $profile) {
+        foreach ($ordered as $profile) {
             if ($cancel()) {
                 throw new ReindexCancelledException(sprintf(
-                    'Reindex-all stopped after %d of %d corpora; live aliases were preserved.',
+                    '%s stopped after %d of %d corpora; live aliases were preserved.',
+                    $label,
                     $done,
                     $total,
                 ));
@@ -97,7 +140,8 @@ final class ReindexOrchestrator
             // the admin UI surfaces, and hunting the per-corpus log line for it
             // is the difference between a readable failure and a log dig.
             throw new \RuntimeException(sprintf(
-                'Reindex-all finished with %d of %d corpora failing: %s',
+                '%s finished with %d of %d corpora failing: %s',
+                $label,
                 count($failed),
                 $total,
                 implode('; ', $failed),

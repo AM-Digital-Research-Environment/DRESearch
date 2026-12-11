@@ -34,7 +34,8 @@
 
   const { field, value, children }: Props = $props();
   const filters = cardFilters();
-  const active = $derived(filters.isActive(field, value));
+  const filterable = $derived(filters.canFilter ? filters.canFilter(field) : true);
+  const active = $derived(filterable && filters.isActive(field, value));
   const label = $derived(filterToggleLabel(active, filters.label(field), value));
 
   function handleKeydown(event: KeyboardEvent): void {
@@ -45,17 +46,21 @@
   }
 </script>
 
-<span
-  class="dre-filter-link"
-  role="button"
-  tabindex="0"
-  aria-pressed={active}
-  aria-label={label}
-  onclick={() => filters.toggle(field, value)}
-  onkeydown={handleKeydown}
->
+{#if filterable}
+  <span
+    class="dre-filter-link"
+    role="button"
+    tabindex="0"
+    aria-pressed={active}
+    aria-label={label}
+    onclick={() => filters.toggle(field, value)}
+    onkeydown={handleKeydown}
+  >
+    {@render children()}
+  </span>
+{:else}
   {@render children()}
-</span>
+{/if}
 
 <style>
   /* Plain underlined text that turns brand-coloured on hover. No chrome to

@@ -6,15 +6,17 @@
   interface Props {
     doc: Doc;
     itemUrlBase: string;
+    filterableFields?: string[];
     onHandoff: (profile: string, field?: string, value?: string) => void;
   }
-  const { doc, itemUrlBase, onHandoff }: Props = $props();
+  const { doc, itemUrlBase, filterableFields, onHandoff }: Props = $props();
   const profile = $derived(doc._profile ?? '');
   const Card = $derived(cardFor(doc._kind));
   // The merged list has no filters of its own: a card value is never pressed,
   // and pressing one opens its corpus's tab filtered by it.
   provideCardFilters({
     isActive: () => false,
+    canFilter: (field) => filterableFields === undefined || filterableFields.includes(field),
     toggle: (field, value) => onHandoff(profile, field, value),
     label: filterFieldLabel,
   });

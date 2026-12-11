@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Doc } from '../lib/types';
   import { cardTitleTag } from '../lib/headings';
-  import { publicationsLabel } from '../lib/i18n';
+  import { recordsLabel } from '../lib/i18n';
   import { cardTitle, titleMarkup, valueSearchUrl } from '../lib/resultCard';
   import Highlight from './Highlight.svelte';
   import '../styles/card.css';
@@ -42,7 +42,7 @@
     {/if}
   </svelte:element>
   {#if count > 0}
-    <p class="dre-shell__counts">{publicationsLabel(count)}</p>
+    <p class="dre-shell__counts">{recordsLabel(count)}</p>
   {/if}
 </article>
 
