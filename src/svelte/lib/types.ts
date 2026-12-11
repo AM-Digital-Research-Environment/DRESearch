@@ -31,6 +31,7 @@ export const CARD_KINDS = [
   'section',
   'organisation',
   'term',
+  'value',
 ] as const;
 
 /** Which result card to render — selected by the profile's `kind`. */
@@ -270,6 +271,12 @@ export interface Doc {
   abstract?: string;
   description?: string;
   thumbnail_url?: string;
+
+  // Value-corpus fields (ICDL people and subjects): one distinct value of a
+  // property across another corpus, and where its records are.
+  record_count?: number;
+  filter_profile_s?: string;
+  filter_field_s?: string;
   /**
    * Per-field match highlights for the current query: field name => one or more
    * snippets with matched tokens wrapped in private-use sentinels (NOT HTML).

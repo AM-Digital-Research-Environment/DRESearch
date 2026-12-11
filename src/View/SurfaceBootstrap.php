@@ -38,6 +38,9 @@ final class SurfaceBootstrap
         'suggest_all' => '/dre-search/api/suggest-all',
     ];
 
+    /** The calls scoped to a site's corpora ({@see \DRESearch\Settings\ProfileRegistry::forSite()}). */
+    private const SITE_ENDPOINTS = ['search_all', 'union', 'suggest_all'];
+
     /** What one corpus's search surface calls. */
     private const CORPUS_ENDPOINTS = ['facet', 'search', 'export', 'suggest', 'map'];
 
@@ -163,11 +166,16 @@ final class SurfaceBootstrap
      * @param list<string> $names
      * @return array<string,string>
      */
-    public function endpoints(array $names): array
+    public function endpoints(array $names, ?string $site = null): array
     {
         $urls = [];
         foreach ($names as $name) {
             $urls[$name] = ($this->basePath)(self::ENDPOINTS[$name]);
+            // The calls that span corpora answer for one site's corpora; the
+            // API routes sit outside the site, so the slug travels in the URL.
+            if ($site !== null && in_array($name, self::SITE_ENDPOINTS, true)) {
+                $urls[$name] .= '?site=' . rawurlencode($site);
+            }
         }
         return $urls;
     }

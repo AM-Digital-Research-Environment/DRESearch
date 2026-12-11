@@ -56,7 +56,7 @@
 <ol
   class="dre-results"
   class:dre-results--masonry={masonry}
-  class:dre-results--two-col={cardKind === 'term' && !masonry}
+  class:dre-results--two-col={(cardKind === 'term' || cardKind === 'value') && !masonry}
   class:dre-results--gallery={view === 'gallery'}
 >
   {#each hits as doc, index (doc.id)}

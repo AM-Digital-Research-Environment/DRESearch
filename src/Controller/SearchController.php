@@ -112,6 +112,7 @@ class SearchController extends AbstractActionController
                 $q,
                 fn(string $s): string => (string) $this->translate($s),
                 $requestId,
+                $this->siteParam(),
             );
         }, 'no-store');
     }
@@ -123,7 +124,12 @@ class SearchController extends AbstractActionController
             $body = $this->readJsonBody();
             // With tab counts this is one search per corpus plus the active one.
             $this->requireRateLimit('federated', ($body['include_counts'] ?? true) === false ? 1 : 3);
-            return $this->proxy->searchAll(SearchRequest::profile($body['profile'] ?? ''), $body, $requestId);
+            return $this->proxy->searchAll(
+                SearchRequest::profile($body['profile'] ?? ''),
+                $body,
+                $requestId,
+                $this->siteParam(),
+            );
         });
     }
 
@@ -136,6 +142,7 @@ class SearchController extends AbstractActionController
                 $this->readJsonBody(),
                 $requestId,
                 fn(string $s): string => (string) $this->translate($s),
+                $this->siteParam(),
             );
         });
     }
@@ -187,6 +194,18 @@ class SearchController extends AbstractActionController
         $view = new ViewModel(['query' => $query]);
         $view->setTemplate('dre-search/federated');
         return $view;
+    }
+
+    /**
+     * The site whose corpora a federated call covers: the `site` query
+     * parameter the page's endpoint URLs carry ({@see \DRESearch\View\Helper\FederatedSearch}).
+     * Anything that is not a plausible slug is no site, which means the
+     * corpora no site claims (AMIRA's).
+     */
+    private function siteParam(): ?string
+    {
+        $site = $this->params()->fromQuery('site');
+        return is_string($site) && preg_match('/^[A-Za-z0-9_-]{1,190}$/', $site) === 1 ? $site : null;
     }
 
     /** @param callable(string):array<string,mixed> $operation */

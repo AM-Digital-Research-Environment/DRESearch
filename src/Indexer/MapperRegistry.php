@@ -100,6 +100,10 @@ final class MapperRegistry
             ['person', static fn(SearchProfile $profile): MapperInterface => new ReverseLinkMapper($profile)],
             ['organisation', static fn(SearchProfile $profile): MapperInterface => new ReverseLinkMapper($profile)],
             ['term', static fn(SearchProfile $profile): MapperInterface => new TermMapper($profile)],
+            // The distinct values of one property across another corpus's
+            // records (the ICDL bibliography's creators and subjects), built
+            // whole by ValueCorpusSource; the mapper only registers the kind.
+            ['value', static fn(): MapperInterface => new ValueMapper()],
         ]);
     }
 

@@ -189,7 +189,8 @@ export async function suggestAll(
   q: string,
   signal?: AbortSignal,
 ): Promise<SuggestGroup[]> {
-  const url = `${endpoint}?q=${encodeURIComponent(q)}`;
+  // A site's endpoint already carries `?site=` (SurfaceBootstrap::endpoints).
+  const url = `${endpoint}${endpoint.includes('?') ? '&' : '?'}q=${encodeURIComponent(q)}`;
   try {
     const res = await fetch(url, {
       headers: { Accept: 'application/json' },

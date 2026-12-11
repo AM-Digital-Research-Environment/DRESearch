@@ -1,4 +1,88 @@
 {
+    "icdl_bibliography": {
+        "full": {
+            "id": "101",
+            "is_public": true,
+            "title": "A full record",
+            "keyword_ss": [
+                "dcterms:subject A",
+                "dcterms:subject B",
+                "dcterms:subject literal",
+                "dcterms:subject uri"
+            ],
+            "language_ss": [
+                "dcterms:language A",
+                "dcterms:language B",
+                "dcterms:language literal",
+                "dcterms:language uri"
+            ],
+            "author_ss": [
+                "dcterms:creator A",
+                "dcterms:creator B",
+                "dcterms:creator literal",
+                "dcterms:creator uri"
+            ],
+            "editor_ss": [
+                "bibo:editor A",
+                "bibo:editor B",
+                "bibo:editor literal",
+                "bibo:editor uri"
+            ],
+            "creator_ss": [
+                "dcterms:creator A",
+                "dcterms:creator B",
+                "dcterms:creator literal",
+                "dcterms:creator uri",
+                "bibo:editor A",
+                "bibo:editor B",
+                "bibo:editor literal",
+                "bibo:editor uri"
+            ],
+            "volume_s": "7",
+            "issue_s": "2",
+            "pages_s": "bibo:pages literal",
+            "doi_s": "https://doi.org/10.1234/ABC.5",
+            "year": 2019,
+            "thumbnail_url": "https://example.org/thumb/101.jpg"
+        },
+        "empty": {
+            "id": "102",
+            "is_public": false,
+            "title": "[Untitled #102]"
+        }
+    },
+    "icdl_gdo_events": {
+        "full": {
+            "id": "101",
+            "is_public": true,
+            "title": "A full record",
+            "contributor_ss": [
+                "dcterms:contributor A",
+                "dcterms:contributor B",
+                "dcterms:contributor literal",
+                "dcterms:contributor uri"
+            ],
+            "author_ss": [
+                "dcterms:creator A",
+                "dcterms:creator B",
+                "dcterms:creator literal",
+                "dcterms:creator uri"
+            ],
+            "creator_ss": [
+                "dcterms:creator A",
+                "dcterms:creator B",
+                "dcterms:creator literal",
+                "dcterms:creator uri"
+            ],
+            "year": 2019,
+            "thumbnail_url": "https://example.org/thumb/101.jpg"
+        },
+        "empty": {
+            "id": "102",
+            "is_public": false,
+            "title": "[Untitled #102]"
+        }
+    },
     "research_chronicles": {
         "full": {
             "id": "101",

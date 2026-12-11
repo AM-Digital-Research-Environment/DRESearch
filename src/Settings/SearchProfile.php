@@ -40,6 +40,9 @@ use DRESearch\Settings\Definition\SourceScope;
  *   - 'organisation' : institutions & groups (Type facet + reverse-link roles & counts)
  *   - 'term'         : authority terms (genres, languages, locations, subjects & tags)
  *                      — a name + optional Type facet + reverse-link association counts
+ *   - 'value'        : the distinct values of one property across another corpus
+ *                      (`values_of`; ICDL authors and subjects, which are plain
+ *                      strings) — a name, a record count, a link to the filtered source
  */
 final class SearchProfile
 {
@@ -54,6 +57,9 @@ final class SearchProfile
      * document can never ship it after the policy is changed or removed.
      */
     public const RESTRICTED_TEXT_FIELD = 'restricted_text';
+
+    /** The kind of a corpus built from another corpus's values ({@see valuesOf()}). */
+    public const VALUE_KIND = 'value';
 
     /**
      * The line under an autocomplete suggestion's title, by kind, unless the
@@ -78,6 +84,8 @@ final class SearchProfile
         'organisation' => [['type_s'], ['roles_ss']],
         // The sub-type, if the corpus has one (Country / Tag / …).
         'term'         => [['type_s']],
+        // A name or term; the line under it is left empty.
+        'value'        => [],
     ];
 
     /**
@@ -93,6 +101,8 @@ final class SearchProfile
      * @param list<list<string>>|null $subtitle suggestion subtitle parts; null = the kind's
      * @param array{property:string,item_sets:list<int>}|null $restrictedFulltext
      * @param array<string,string> $classTypes resource class term => type label
+     * @param list<string> $sites site slugs whose federated surfaces show the corpus; [] = unscoped
+     * @param array{profile:string,property:string,facet:string}|null $valuesOf a value corpus's source
      */
     public function __construct(
         private readonly string $name,
@@ -120,23 +130,31 @@ final class SearchProfile
         private readonly ?array $subtitle = null,
         private readonly ?array $restrictedFulltext = null,
         private readonly array $classTypes = [],
+        private readonly array $sites = [],
+        private readonly ?array $valuesOf = null,
     ) {
         $this->assertValid();
     }
 
     public static function fromArray(string $name, array $c): self
     {
-        foreach (['facets', 'display_fields', 'authority_item_sets', 'type_items', 'read_properties', 'sort_fields', 'suggest_subtitle', 'class_types'] as $key) {
+        foreach (['facets', 'display_fields', 'authority_item_sets', 'type_items', 'read_properties', 'sort_fields', 'suggest_subtitle', 'class_types', 'sites'] as $key) {
             if (isset($c[$key]) && !is_array($c[$key])) {
                 throw new \InvalidArgumentException(sprintf('Profile "%s" key "%s" must be an array.', $name, $key));
             }
         }
-        foreach (['date', 'item_link', 'reverse_links', 'person_links', 'sort_count', 'fulltext_source', 'restricted_fulltext'] as $key) {
+        foreach (['date', 'item_link', 'reverse_links', 'person_links', 'sort_count', 'fulltext_source', 'restricted_fulltext', 'values_of'] as $key) {
             if (isset($c[$key]) && !is_array($c[$key])) {
                 throw new \InvalidArgumentException(sprintf('Profile "%s" key "%s" must be an object.', $name, $key));
             }
         }
-        $sourceScope = SourceScope::fromArray($c);
+        // An `optional` profile may wait for its ids (the ICDL corpora before
+        // the import), and a value corpus takes its source's scope: the
+        // registry leaves out a profile still without one ({@see isDormant()}).
+        $sourceScope = SourceScope::fromArray(
+            $c,
+            !empty($c['optional']) || ($c['kind'] ?? null) === self::VALUE_KIND,
+        );
         // Normalise facet defs (fill array/derived defaults).
         $facets = [];
         foreach (($c['facets'] ?? []) as $field => $def) {
@@ -251,6 +269,18 @@ final class SearchProfile
             // The type of a record from its resource class: class term =>
             // label (fabio:Essay => Essay). Unset → no class is read.
             array_map('strval', $c['class_types'] ?? []),
+            // The sites whose federated surfaces (header bar, results page,
+            // merged stream) show this corpus. Unset → the sites no profile
+            // names; see ProfileRegistry::forSite().
+            array_values(array_unique(array_map('strval', $c['sites'] ?? []))),
+            // A `value` corpus: the distinct values of one property across
+            // another corpus's records, and the facet of that corpus a hit
+            // filters on.
+            isset($c['values_of']) ? [
+                'profile'  => (string) ($c['values_of']['profile'] ?? ''),
+                'property' => (string) ($c['values_of']['property'] ?? ''),
+                'facet'    => (string) ($c['values_of']['facet'] ?? ''),
+            ] : null,
         );
     }
 
@@ -334,6 +364,30 @@ final class SearchProfile
                     $term,
                 ));
             }
+        }
+        foreach ($this->sites as $site) {
+            if (!preg_match('/^[a-zA-Z0-9_-]+$/', $site)) {
+                throw new \InvalidArgumentException(sprintf('Invalid site slug "%s" in profile "%s".', $site, $this->name));
+            }
+        }
+        $values = $this->valuesOf;
+        if (($this->kind === self::VALUE_KIND) !== ($values !== null)) {
+            throw new \InvalidArgumentException(sprintf(
+                'Profile "%s": values_of is required by the value kind, and only by it.',
+                $this->name,
+            ));
+        }
+        $malformed = $values !== null && (
+            !preg_match('/^[a-z][a-z0-9_]*$/', $values['profile'])
+            || $values['profile'] === $this->name
+            || !preg_match('/^[A-Za-z][A-Za-z0-9._-]*:[A-Za-z][A-Za-z0-9._-]*$/', $values['property'])
+            || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $values['facet'])
+        );
+        if ($malformed) {
+            throw new \InvalidArgumentException(sprintf(
+                'values_of in profile "%s" needs another profile, a property term and a facet field.',
+                $this->name,
+            ));
         }
         $restricted = $this->restrictedFulltext;
         if ($restricted !== null) {
@@ -807,6 +861,45 @@ final class SearchProfile
         return $this->classTypes;
     }
 
+    /**
+     * The site slugs whose federated surfaces show this corpus; empty for a
+     * corpus of the sites no profile names (AMIRA's own).
+     *
+     * @return list<string>
+     */
+    public function sites(): array
+    {
+        return $this->sites;
+    }
+
+    /**
+     * Neither a template nor an item set: an `optional` profile whose ids are
+     * not configured yet. The registry leaves it out, so it never indexes the
+     * whole instance and never shows as a tab.
+     */
+    public function isDormant(): bool
+    {
+        return $this->templateId === null && $this->itemSetId === null;
+    }
+
+    /** Whether this is a `value` corpus, built from another corpus's values. */
+    public function isValueCorpus(): bool
+    {
+        return $this->kind === self::VALUE_KIND;
+    }
+
+    /**
+     * A value corpus's source: the profile whose records it reads, the
+     * property whose distinct values it indexes, and the facet of that profile
+     * a hit filters on. Null for every other kind.
+     *
+     * @return array{profile:string,property:string,facet:string}|null
+     */
+    public function valuesOf(): ?array
+    {
+        return $this->valuesOf;
+    }
+
     /** Whether any records are eligible for discovery through their restricted full text. */
     public function restrictedFulltextEnabled(): bool
     {
@@ -843,6 +936,10 @@ final class SearchProfile
             if ($t !== '') {
                 $terms[$t] = true;
             }
+        }
+        // A value corpus reads the one property whose values it indexes.
+        if ($this->valuesOf !== null) {
+            $terms[$this->valuesOf['property']] = true;
         }
         return array_keys($terms);
     }

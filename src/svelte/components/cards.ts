@@ -10,6 +10,7 @@ import PersonCard from './PersonCard.svelte';
 import SectionCard from './SectionCard.svelte';
 import OrganisationCard from './OrganisationCard.svelte';
 import TermCard from './TermCard.svelte';
+import ValueCard from './ValueCard.svelte';
 
 /**
  * What any card may be given. Each card reads the props it declares: a term
@@ -42,6 +43,7 @@ export const CARD_COMPONENTS: Record<CardKind, Component<CardProps>> = {
   section: SectionCard,
   organisation: OrganisationCard,
   term: TermCard,
+  value: ValueCard,
 };
 
 /** The card for a kind; an unknown one (a stale document) gets the item card. */

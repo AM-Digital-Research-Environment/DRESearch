@@ -39,6 +39,29 @@ final class PublicationMapperTest extends TestCase
         self::assertSame('Yes', $doc['has_fulltext']);
     }
 
+    /** The ICDL bibliography carries no type property: its records are typed by class. */
+    public function testARecordWithoutATypePropertyIsTypedByItsClass(): void
+    {
+        $profile = $this->profile([
+            'kind' => 'publication',
+            'class_types' => ['bibo:Book' => 'Book', 'bibo:AcademicArticle' => 'Journal article'],
+            'facets' => [
+                'type_s' => ['property' => null, 'label' => 'Type', 'array' => false, 'derived' => true],
+            ],
+        ]);
+        $mapper = new PublicationMapper($profile);
+        $map = static fn (?string $class): array => $mapper->map(
+            ['id' => 7, 'is_public' => true, 'title' => 'Publication', 'resource_class' => $class],
+            [],
+            null,
+        );
+
+        self::assertSame('Book', $map('bibo:Book')['type_s']);
+        self::assertSame('Journal article', $map('bibo:AcademicArticle')['type_s']);
+        self::assertArrayNotHasKey('type_s', $map('bibo:Thesis'), 'An unlisted class gives no type.');
+        self::assertArrayNotHasKey('type_s', $map(null));
+    }
+
     public function testFullTextSourceFlagsTheRepositoryRecordNotExtractedText(): void
     {
         $profile = $this->profile([

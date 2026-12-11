@@ -16,6 +16,7 @@ use DRESearch\Indexer\ResearchItemMapper;
 use DRESearch\Indexer\ReverseLinkMapper;
 use DRESearch\Indexer\SectionMapper;
 use DRESearch\Indexer\TermMapper;
+use DRESearch\Indexer\ValueMapper;
 use DRESearch\Indexer\VideoMapper;
 use DRESearch\Settings\SearchProfile;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ final class MapperRegistryTest extends TestCase
             'person' => ReverseLinkMapper::class,
             'organisation' => ReverseLinkMapper::class,
             'term' => TermMapper::class,
+            'value' => ValueMapper::class,
         ];
         self::assertSame(array_keys($expected), MapperRegistry::default()->kinds());
 

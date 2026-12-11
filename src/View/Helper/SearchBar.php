@@ -28,8 +28,11 @@ use DRESearch\View\SurfaceBootstrap;
  */
 class SearchBar extends AbstractDreSearchHelper
 {
-    public function __construct(private readonly bool $available)
-    {
+    /** @param list<string> $claimedSites sites whose search covers their own corpora only */
+    public function __construct(
+        private readonly bool $available,
+        private readonly array $claimedSites = [],
+    ) {
     }
 
     /**
@@ -57,7 +60,10 @@ class SearchBar extends AbstractDreSearchHelper
             'results_url'   => $resultsUrl,
             'placeholder'   => (string) $view->translate('Search…'), // @translate
             'collapsible'   => $collapsible,
-            'endpoints'     => $surface->endpoints(['suggest_all']),
+            'endpoints'     => $surface->endpoints(
+                ['suggest_all'],
+                in_array($slug, $this->claimedSites, true) ? $slug : null,
+            ),
         ];
 
         $escId      = $view->escapeHtmlAttr($id);

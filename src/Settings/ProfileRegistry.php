@@ -9,27 +9,70 @@ namespace DRESearch\Settings;
  * `dre_search.profiles` config. The first profile is the default — used when a
  * request or block omits an explicit profile name (back-compat with the
  * single-corpus era, where everything was "research items").
+ *
+ * Two things are settled here, before any profile is built:
+ *
+ *   - **Dormant profiles.** A profile marked `optional` with neither a
+ *     `template_id` nor an `item_set_id` is left out, as if it were not
+ *     configured: the ICDL corpora ship that way, because their item sets exist
+ *     only once the import has created them, and an operator names the ids in
+ *     local.config.php. The sites it names still count as claimed
+ *     ({@see forSite()}), so a site whose corpora are dormant searches nothing
+ *     rather than another site's corpora.
+ *   - **Value corpora** (`kind: value`) read the records of the profile their
+ *     `values_of` names, so they take that profile's source scope (template,
+ *     item set, extra sources) unless they set their own, and go dormant with it.
  */
 final class ProfileRegistry
 {
     /** @var array<string,SearchProfile> */
     private readonly array $profiles;
 
-    /** @param array<string,SearchProfile> $profiles */
-    public function __construct(array $profiles)
+    /** @var array<string,true> site slugs some configured profile names, dormant or not */
+    private readonly array $claimedSites;
+
+    /**
+     * @param array<string,SearchProfile> $profiles
+     * @param list<string> $claimedSites site slugs named by profiles, including dormant ones
+     */
+    public function __construct(array $profiles, array $claimedSites = [])
     {
         $this->profiles = $profiles;
+        $claimed = [];
+        foreach ($profiles as $profile) {
+            foreach ($profile->sites() as $site) {
+                $claimed[$site] = true;
+            }
+        }
+        foreach ($claimedSites as $site) {
+            $claimed[(string) $site] = true;
+        }
+        $this->claimedSites = $claimed;
     }
 
     public static function fromArray(array $profilesConfig): self
     {
-        $profiles = [];
-        $collections = [];
+        $configs = [];
         foreach ($profilesConfig as $name => $config) {
             if (!is_array($config)) {
                 throw new \InvalidArgumentException(sprintf('Search profile "%s" must be an object.', (string) $name));
             }
-            $profile = SearchProfile::fromArray((string) $name, $config);
+            $configs[(string) $name] = $config;
+        }
+        $profiles = [];
+        $collections = [];
+        $claimedSites = [];
+        foreach ($configs as $name => $config) {
+            foreach ((array) ($config['sites'] ?? []) as $site) {
+                $claimedSites[] = (string) $site;
+            }
+            if (($config['kind'] ?? null) === SearchProfile::VALUE_KIND) {
+                $config = self::withSourceScope($name, $config, $configs);
+            }
+            $profile = SearchProfile::fromArray($name, $config);
+            if ($profile->isDormant()) {
+                continue;
+            }
             if (isset($collections[$profile->collection()])) {
                 throw new \InvalidArgumentException(sprintf(
                     'Profiles "%s" and "%s" use the same collection alias "%s".',
@@ -44,7 +87,47 @@ final class ProfileRegistry
         if ($profiles === []) {
             throw new \InvalidArgumentException('At least one DRE Search profile must be configured.');
         }
-        return new self($profiles);
+        foreach ($profiles as $profile) {
+            $values = $profile->valuesOf();
+            if ($values === null) {
+                continue;
+            }
+            $source = $profiles[$values['profile']] ?? null;
+            if ($source === null || $source->isValueCorpus() || !$source->hasFacet($values['facet'])) {
+                throw new \InvalidArgumentException(sprintf(
+                    'values_of in profile "%s" must name a configured corpus and one of its facets.',
+                    $profile->name(),
+                ));
+            }
+        }
+        return new self($profiles, $claimedSites);
+    }
+
+    /**
+     * A value corpus's config with its source profile's scope filled in where
+     * it sets none of its own.
+     *
+     * @param array<string,mixed> $config
+     * @param array<string,array<string,mixed>> $configs every profile's config
+     * @return array<string,mixed>
+     */
+    private static function withSourceScope(string $name, array $config, array $configs): array
+    {
+        $sourceName = is_array($config['values_of'] ?? null) ? (string) ($config['values_of']['profile'] ?? '') : '';
+        $source = $configs[$sourceName] ?? null;
+        if ($source === null) {
+            throw new \InvalidArgumentException(sprintf('values_of in profile "%s" names no configured profile.', $name));
+        }
+        if (($config['template_id'] ?? null) === null && ($config['item_set_id'] ?? null) === null) {
+            $config['template_id'] = $source['template_id'] ?? null;
+            $config['item_set_id'] = $source['item_set_id'] ?? null;
+            if (isset($source['extra_sources'])) {
+                $config['extra_sources'] = $source['extra_sources'];
+            }
+            // A value corpus goes dormant with its source.
+            $config['optional'] = ($config['optional'] ?? false) || !empty($source['optional']);
+        }
+        return $config;
     }
 
     public function has(string $name): bool
@@ -83,5 +166,31 @@ final class ProfileRegistry
     public function names(): array
     {
         return array_keys($this->profiles);
+    }
+
+    /**
+     * The corpora a site's federated surfaces show (the header bar, the results
+     * page's tabs, the merged stream): those that name the site in `sites`
+     * when some profile claims it (none, while its corpora are dormant), else
+     * those that name no site. AMIRA's corpora name none; the ICDL corpora name
+     * `icdl`, so neither site ever searches the other's.
+     *
+     * @return list<SearchProfile>
+     */
+    public function forSite(?string $slug): array
+    {
+        $claimed = $slug !== null && isset($this->claimedSites[$slug]);
+        return array_values(array_filter(
+            $this->profiles,
+            static fn(SearchProfile $profile): bool => $claimed
+                ? in_array($slug, $profile->sites(), true)
+                : $profile->sites() === [],
+        ));
+    }
+
+    /** Whether some configured profile, dormant or not, names the site. */
+    public function claimsSite(?string $slug): bool
+    {
+        return $slug !== null && isset($this->claimedSites[$slug]);
     }
 }

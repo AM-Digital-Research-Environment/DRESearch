@@ -72,6 +72,24 @@ final class BlockProfiles
             'profile' => 'research_subjects',
             'label' => 'Subjects & tags search', // @translate
         ],
+        // The ICDL site's corpora. A block renders nothing while its corpus is
+        // dormant (no item set configured yet).
+        'dreSearchIcdlBibliography' => [
+            'profile' => 'icdl_bibliography',
+            'label' => 'ICDL bibliography search', // @translate
+        ],
+        'dreSearchIcdlGdoEvents' => [
+            'profile' => 'icdl_gdo_events',
+            'label' => 'GDO roundtables and symposia search', // @translate
+        ],
+        'dreSearchIcdlPeople' => [
+            'profile' => 'icdl_people',
+            'label' => 'ICDL creators and authors search', // @translate
+        ],
+        'dreSearchIcdlSubjects' => [
+            'profile' => 'icdl_subjects',
+            'label' => 'ICDL subject terms search', // @translate
+        ],
     ];
 
     /** The profile a stored block layout searches, or null for a layout that is not ours. */

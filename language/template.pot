@@ -100,7 +100,7 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: config/module.config.php (research_publications)
+#: config/module.config.php (research_publications) config/module.config.php (icdl_bibliography)
 msgid "Author / Editor"
 msgstr ""
 
@@ -176,6 +176,10 @@ msgstr ""
 msgid "Connection values in effect:"
 msgstr ""
 
+#: config/module.config.php (icdl_gdo_events) src/svelte/lib/i18n.ts (field_contributor)
+msgid "Contributor"
+msgstr ""
+
 #: src/svelte/lib/i18n.ts (copied)
 msgid "Copied"
 msgstr ""
@@ -206,6 +210,10 @@ msgstr ""
 
 #: view/dre-search/admin/maintenance/index.phtml:355
 msgid "Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server."
+msgstr ""
+
+#: config/module.config.php (icdl_gdo_events)
+msgid "Creator"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (role_curator)
@@ -333,6 +341,14 @@ msgstr ""
 msgid "Fullscreen"
 msgstr ""
 
+#: config/module.config.php (icdl_gdo_events)
+msgid "GDO roundtables and symposia"
+msgstr ""
+
+#: src/Settings/BlockProfiles.php:83
+msgid "GDO roundtables and symposia search"
+msgstr ""
+
 #: config/module.config.php (research_genres)
 msgid "Genres"
 msgstr ""
@@ -389,6 +405,30 @@ msgstr ""
 
 #: src/Form/ConfigForm.php:25
 msgid "Hostname reachable from PHP (e.g. \"typesense\" inside Docker). Leave blank to disable search."
+msgstr ""
+
+#: config/module.config.php (icdl_bibliography)
+msgid "ICDL bibliography"
+msgstr ""
+
+#: src/Settings/BlockProfiles.php:79
+msgid "ICDL bibliography search"
+msgstr ""
+
+#: config/module.config.php (icdl_people)
+msgid "ICDL creators and authors"
+msgstr ""
+
+#: src/Settings/BlockProfiles.php:87
+msgid "ICDL creators and authors search"
+msgstr ""
+
+#: config/module.config.php (icdl_subjects)
+msgid "ICDL subject terms"
+msgstr ""
+
+#: src/Settings/BlockProfiles.php:91
+msgid "ICDL subject terms search"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (identifiers_label)
@@ -520,7 +560,7 @@ msgstr ""
 msgid "Moderator"
 msgstr ""
 
-#: src/Settings/SearchProfile.php:700
+#: src/Settings/SearchProfile.php:754
 msgid "Most results"
 msgstr ""
 
@@ -897,13 +937,17 @@ msgstr ""
 msgid "Scope it needs: documents:search on %s."
 msgstr ""
 
-#: src/View/Helper/SearchBar.php:67 view/common/navigation-link-form/dre-search-results.phtml:13 view/dre-search/admin/maintenance/index.phtml:33 view/dre-search/admin/maintenance/index.phtml:166
+#: src/View/Helper/SearchBar.php:73 view/common/navigation-link-form/dre-search-results.phtml:13 view/dre-search/admin/maintenance/index.phtml:33 view/dre-search/admin/maintenance/index.phtml:166
 msgid "Search"
 msgstr ""
 
 #: view/common/block-layout/dre-search-block.phtml:25
 #, php-format
 msgid "Search %s"
+msgstr ""
+
+#: config/module.config.php (icdl_gdo_events)
+msgid "Search GDO roundtables and symposia…"
 msgstr ""
 
 #: config/module.config.php (research_videos) src/svelte/lib/i18n.ts (search_placeholder_video)
@@ -921,6 +965,10 @@ msgstr ""
 
 #: src/svelte/lib/i18n.ts (mount_failed)
 msgid "Search could not be loaded."
+msgstr ""
+
+#: config/module.config.php (icdl_people)
+msgid "Search creators and authors…"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (search_all_placeholder)
@@ -941,6 +989,10 @@ msgstr ""
 
 #: config/module.config.php (research_locations)
 msgid "Search locations…"
+msgstr ""
+
+#: src/svelte/lib/i18n.ts (search_placeholder_value)
+msgid "Search names…"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (search_placeholder_organisation)
@@ -979,6 +1031,10 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
+#: config/module.config.php (icdl_subjects)
+msgid "Search subject terms…"
+msgstr ""
+
 #: config/module.config.php (research_subjects)
 msgid "Search subjects & tags…"
 msgstr ""
@@ -989,6 +1045,10 @@ msgstr ""
 
 #: config/module.config.php (research_chronicles) src/svelte/lib/i18n.ts (search_placeholder_chronicle)
 msgid "Search the Cluster Chronicles…"
+msgstr ""
+
+#: config/module.config.php (icdl_bibliography)
+msgid "Search the ICDL bibliography…"
 msgstr ""
 
 #: view/dre-search/admin/maintenance/index.phtml:116
@@ -1003,7 +1063,7 @@ msgstr ""
 msgid "Search-only key"
 msgstr ""
 
-#: src/View/Helper/SearchBar.php:58
+#: src/View/Helper/SearchBar.php:61
 msgid "Search…"
 msgstr ""
 
@@ -1060,7 +1120,7 @@ msgstr ""
 msgid "Stopwords and synonyms"
 msgstr ""
 
-#: config/module.config.php (research_items) config/module.config.php (research_chronicles) src/svelte/lib/i18n.ts (field_subject)
+#: config/module.config.php (research_items) config/module.config.php (research_chronicles) config/module.config.php (icdl_bibliography) src/svelte/lib/i18n.ts (field_subject)
 msgid "Subject"
 msgstr ""
 

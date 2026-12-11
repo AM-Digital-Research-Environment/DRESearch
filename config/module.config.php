@@ -84,6 +84,11 @@ return [
             'dreSearchLanguages'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchLocations'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchSubjects'     => Service\BlockLayout\SearchBlockFactory::class,
+            // The ICDL site's corpora (dormant until their item sets are set).
+            'dreSearchIcdlBibliography' => Service\BlockLayout\SearchBlockFactory::class,
+            'dreSearchIcdlGdoEvents'    => Service\BlockLayout\SearchBlockFactory::class,
+            'dreSearchIcdlPeople'       => Service\BlockLayout\SearchBlockFactory::class,
+            'dreSearchIcdlSubjects'     => Service\BlockLayout\SearchBlockFactory::class,
         ],
     ],
 
@@ -425,6 +430,14 @@ return [
                 'research_chronicles',
                 'research_people',
                 'research_organisations',
+            ],
+            // The merged stream of a site whose corpora name it (`sites`),
+            // in place of union_profiles there. The ICDL site merges its
+            // bibliography and events; its people and subject indexes keep
+            // their own tabs. A site not listed merges union_profiles, less
+            // any corpus that names other sites.
+            'site_union_profiles' => [
+                'icdl' => ['icdl_bibliography', 'icdl_gdo_events'],
             ],
         ],
 
@@ -1305,6 +1318,183 @@ return [
                         'item_count'        => ['from_template' => 10,    'properties' => ['dcterms:subject']],
                         'publication_count' => ['from_item_set' => 29918, 'properties' => ['dcterms:subject']],
                     ],
+                ],
+            ],
+
+            // ── The ICDL site (/s/icdl) ─────────────────────────────────────
+            // The ICDL bibliography, a separate site on the AMIRA instance
+            // (MongoDB2OmekaS issue 50): about 3,000 records copied from the
+            // University Library's Omeka, in their own item sets and one
+            // resource template, assigned to the icdl site only. Creators and
+            // subjects are plain strings, not AMIRA authorities.
+            //
+            // `sites => ['icdl']` keeps these corpora on the ICDL site's
+            // federated surfaces (header bar, results page, merged stream)
+            // and off AMIRA's (ProfileRegistry::forSite()); they are never in
+            // the home banner's counts (CorpusCounts names AMIRA's corpora).
+            //
+            // The item sets exist only once the import has created them, so
+            // the ids ship empty and the profiles are `optional`: dormant, as
+            // if unconfigured, until local.config.php names them:
+            //
+            //     'dre_search' => ['profiles' => [
+            //         'icdl_bibliography' => ['item_set_id' => <ICDL Bibliographic Database>],
+            //         'icdl_gdo_events'   => ['item_set_id' => <GDO Roundtables and Symposia>],
+            //     ]],
+            //
+            // The people and subject indexes take the bibliography's scope.
+
+            // ICDL bibliography — every record of "ICDL Bibliographic
+            // Database". Replaces the old site's faceted browse ("ICDL
+            // Bibliographic Collection"): type (the resource class), author,
+            // subject, language and year.
+            'icdl_bibliography' => [
+                'label'       => 'ICDL bibliography', // @translate
+                'placeholder' => 'Search the ICDL bibliography…', // @translate
+                'collection'  => 'icdl_bibliography_current',
+                'kind'        => 'publication',
+                'sites'       => ['icdl'],
+                'optional'    => true,
+                'template_id' => null,
+                'item_set_id' => null,
+                'query_by'    => 'title,abstract,author_ss,editor_ss,keyword_ss,container_ss,publisher_ss',
+                // dcterms:date is a literal ("2019", "2019-05"): its first year.
+                'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => true],
+                'default_sort' => 'relevance',
+
+                // The records carry no dcterms:type: the class is the type.
+                'class_types' => [
+                    'bibo:AcademicArticle'     => 'Academic article',
+                    'bibo:Article'             => 'Article',
+                    'bibo:Book'                => 'Book',
+                    'bibo:BookSection'         => 'Book section',
+                    'bibo:Webpage'             => 'Web page',
+                    'bibo:Document'            => 'Document',
+                    'bibo:AudioVisualDocument' => 'Audio-visual document',
+                    'bibo:Report'              => 'Report',
+                    'bibo:Thesis'              => 'Thesis',
+                    'bibo:Interview'           => 'Interview',
+                    'dctype:Event'             => 'Event',
+                    'fabio:Work'               => 'Work',
+                ],
+
+                'facets' => [
+                    'type_s'       => ['property' => null,               'label' => 'Type',     'array' => false, 'derived' => true],
+                    // Authors ∪ editors (PublicationMapper), as on Publications;
+                    // icdl_people's hits filter on it.
+                    'creator_ss'   => ['property' => null,               'label' => 'Author / Editor','array' => true,  'derived' => true],
+                    // icdl_subjects' hits filter on it.
+                    'keyword_ss'   => ['property' => 'dcterms:subject',  'label' => 'Subject',  'array' => true],
+                    'language_ss'  => ['property' => 'dcterms:language', 'label' => 'Language', 'array' => true],
+                ],
+
+                'display_fields' => [
+                    'author_ss'    => ['property' => 'dcterms:creator',  'type' => 'string[]', 'facet' => false],
+                    'editor_ss'    => ['property' => 'bibo:editor',      'type' => 'string[]', 'facet' => false],
+                    'container_ss' => ['property' => 'dcterms:isPartOf', 'type' => 'string[]', 'facet' => false],
+                    'publisher_ss' => ['property' => 'dcterms:publisher', 'type' => 'string[]', 'facet' => false],
+                    'volume_s'     => ['property' => 'bibo:volume',      'type' => 'string', 'facet' => false, 'index' => false],
+                    'issue_s'      => ['property' => 'bibo:issue',       'type' => 'string', 'facet' => false, 'index' => false],
+                    'pages_s'      => ['property' => null,               'type' => 'string', 'facet' => false, 'index' => false],
+                    'doi_s'        => ['property' => null,               'type' => 'string', 'facet' => false, 'index' => false],
+                ],
+
+                'read_properties' => [
+                    'dcterms:abstract',
+                    'bibo:pages', 'bibo:pageStart', 'bibo:pageEnd', 'bibo:numPages',
+                    'bibo:doi',
+                ],
+            ],
+
+            // GDO roundtables and symposia — "GDO Roundtables and Symposia",
+            // the Gender and Diversity Office's events. Replaces the old
+            // faceted browse of the same name: class, creator, contributor,
+            // newest first.
+            'icdl_gdo_events' => [
+                'label'       => 'GDO roundtables and symposia', // @translate
+                'placeholder' => 'Search GDO roundtables and symposia…', // @translate
+                'collection'  => 'icdl_gdo_events_current',
+                'kind'        => 'publication',
+                'sites'       => ['icdl'],
+                'optional'    => true,
+                'template_id' => null,
+                'item_set_id' => null,
+                'query_by'    => 'title,abstract,author_ss,contributor_ss',
+                'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => false],
+                'default_sort' => 'newest',
+
+                'class_types' => [
+                    'dctype:Event'             => 'Event',
+                    'bibo:AudioVisualDocument' => 'Audio-visual document',
+                    'bibo:Document'            => 'Document',
+                    'bibo:Webpage'             => 'Web page',
+                ],
+
+                'facets' => [
+                    'type_s'         => ['property' => null,                  'label' => 'Type',        'array' => false, 'derived' => true],
+                    // The creators (author_ss below), as PublicationMapper merges them.
+                    'creator_ss'     => ['property' => null,                  'label' => 'Creator',     'array' => true,  'derived' => true],
+                    'contributor_ss' => ['property' => 'dcterms:contributor', 'label' => 'Contributor', 'array' => true],
+                ],
+
+                'display_fields' => [
+                    'author_ss' => ['property' => 'dcterms:creator', 'type' => 'string[]', 'facet' => false],
+                ],
+
+                'read_properties' => ['dcterms:abstract'],
+            ],
+
+            // ICDL creators and authors — every distinct dcterms:creator string
+            // of the bibliography, with the number of records that carry it.
+            // A `value` corpus (ValueCorpusSource): no name pages; a hit opens
+            // the bibliography filtered on the name. Replaces the old site's
+            // Creators/Authors page. Rebuilt whole: reindex it after the
+            // bibliography changes.
+            'icdl_people' => [
+                'label'       => 'ICDL creators and authors', // @translate
+                'placeholder' => 'Search creators and authors…', // @translate
+                'collection'  => 'icdl_people_current',
+                'kind'        => 'value',
+                'sites'       => ['icdl'],
+                'values_of'   => ['profile' => 'icdl_bibliography', 'property' => 'dcterms:creator', 'facet' => 'creator_ss'],
+                'query_by'    => 'title',
+                'date'        => ['mode' => 'none'],
+                'default_sort' => 'count',
+                'sort_count'  => [
+                    'field' => 'record_count',
+                    'label' => 'Most records', // @translate
+                ],
+                'display_fields' => [
+                    'key_s'            => ['property' => null, 'type' => 'string', 'facet' => false, 'sort' => true],
+                    'record_count'     => ['property' => null, 'type' => 'int32',  'facet' => false, 'sort' => true],
+                    'filter_profile_s' => ['property' => null, 'type' => 'string', 'facet' => false, 'index' => false],
+                    'filter_field_s'   => ['property' => null, 'type' => 'string', 'facet' => false, 'index' => false],
+                ],
+            ],
+
+            // ICDL subject terms — every distinct dcterms:subject string of the
+            // bibliography (about 4,000, some differing only by case or
+            // spacing: each opens the records filed under it). Replaces the
+            // old site's Subject terms page.
+            'icdl_subjects' => [
+                'label'       => 'ICDL subject terms', // @translate
+                'placeholder' => 'Search subject terms…', // @translate
+                'collection'  => 'icdl_subjects_current',
+                'kind'        => 'value',
+                'sites'       => ['icdl'],
+                'values_of'   => ['profile' => 'icdl_bibliography', 'property' => 'dcterms:subject', 'facet' => 'keyword_ss'],
+                'query_by'    => 'title',
+                'date'        => ['mode' => 'none'],
+                'default_sort' => 'count',
+                'sort_count'  => [
+                    'field' => 'record_count',
+                    'label' => 'Most records', // @translate
+                ],
+                'display_fields' => [
+                    'key_s'            => ['property' => null, 'type' => 'string', 'facet' => false, 'sort' => true],
+                    'record_count'     => ['property' => null, 'type' => 'int32',  'facet' => false, 'sort' => true],
+                    'filter_profile_s' => ['property' => null, 'type' => 'string', 'facet' => false, 'index' => false],
+                    'filter_field_s'   => ['property' => null, 'type' => 'string', 'facet' => false, 'index' => false],
                 ],
             ],
         ],

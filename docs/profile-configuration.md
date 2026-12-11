@@ -7,7 +7,9 @@ The registry checks these invariants:
 
 - profile names and Typesense fields are identifiers;
 - collection aliases are unique;
-- `template_id` or `item_set_id` defines the primary source;
+- `template_id` or `item_set_id` defines the primary source, except on an
+  `optional` profile, which waits dormant until one is set, and a `value`
+  corpus, which takes its source's (see [Corpora of one site](#corpora-of-one-site));
 - `query_by` contains only indexed base, facet, or display fields, never
   `restricted_text` (see [Restricted full text](#restricted-full-text));
 - date modes are `none`, `single`, or `range`, and dated profiles name a source
@@ -156,6 +158,73 @@ and stitch excerpts together; the search rate limit (`rate_limits.search`)
 slows this down without preventing it. Name a collection only when its rights
 allow a public search to quote short passages of it, and keep texts whose words
 alone must stay confidential out of every listed set.
+
+## Corpora of one site
+
+A profile may name the Omeka sites it belongs to with `sites`, a list of site
+slugs. A site that some profile names searches only the profiles naming it:
+its federated page, header bar, tab counts and merged stream. Every other site
+searches the profiles that name no site. The ICDL bibliography is a separate
+site (`icdl`) on the same instance, and its four corpora name it, so they never
+appear on AMIRA and AMIRA's never appear there. The cross-corpus endpoints sit
+outside the site, so the page writes the slug into their URLs (`?site=icdl`).
+
+The ICDL item sets exist only once the import has created them, so the ICDL
+profiles ship with `optional: true` and no `template_id` or `item_set_id`. An
+optional profile with no scope is **dormant**: the registry leaves it out (no
+tab, no block, no indexing), though its site still counts as claimed, so the
+ICDL site searches nothing rather than AMIRA's corpora. Name the ids in
+`local.config.php` to wake them:
+
+```php
+return [
+    'dre_search' => [
+        'profiles' => [
+            'icdl_bibliography' => ['item_set_id' => 123], // "ICDL Bibliographic Database"
+            'icdl_gdo_events'   => ['item_set_id' => 124], // "GDO Roundtables and Symposia"
+        ],
+    ],
+];
+```
+
+A profile that is not `optional` still needs a scope: leaving one out stays an
+error, so a typo cannot index the whole instance.
+
+### Value corpora
+
+The `value` kind indexes the distinct values of one property across another
+corpus, for values stored as plain strings rather than records. ICDL's
+creators and subjects are such strings, so `icdl_people` and `icdl_subjects`
+are value corpora over `icdl_bibliography`:
+
+```php
+'values_of' => ['profile' => 'icdl_bibliography', 'property' => 'dcterms:creator', 'facet' => 'creator_ss'],
+```
+
+Each document is one value (`title`), the number of public records carrying it
+(`record_count`), a normalised `key_s` (case, accents and punctuation folded, so
+two spellings sort together while staying two documents) and the source corpus
+and facet its card filters on (`filter_profile_s`, `filter_field_s`). The card
+opens the site's search page on the source corpus filtered on the value. The
+facet must exist on the source profile, and the facet must store the label the
+property gives (a literal, or a linked record's title).
+
+A value corpus takes its source's `template_id`, `item_set_id` and
+`extra_sources` unless it sets its own, and goes dormant with it. It is built
+whole at every rebuild (`Indexer\ValueCorpusSource`); saving a record queues no
+work for it, so its counts follow the records at the next rebuild of the value
+corpus.
+
+### Merged stream per site
+
+`federated.union_profiles` scopes the merged stream of the sites that claim no
+corpora, limited to their corpora whatever it lists. A claiming site merges
+the list under its slug in `federated.site_union_profiles`, or else all its
+corpora:
+
+```php
+'site_union_profiles' => ['icdl' => ['icdl_bibliography', 'icdl_gdo_events']],
+```
 
 ## Overriding from local.config.php
 

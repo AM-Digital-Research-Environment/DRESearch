@@ -12,6 +12,7 @@ const ENGLISH_STRINGS: Record<string, string> = {
   search_placeholder_section: 'Search research sections…',
   search_placeholder_organisation: 'Search organisations…',
   search_placeholder_term: 'Search terms…',
+  search_placeholder_value: 'Search names…',
   clear_search: 'Clear search',
 
   facet_search_failed: 'Could not load facet values. Edit your search to retry.',
@@ -125,6 +126,7 @@ const ENGLISH_STRINGS: Record<string, string> = {
   field_tag: 'Tag',
   field_author: 'Author',
   field_editor: 'Editor',
+  field_contributor: 'Contributor',
   field_container: 'In',
   field_venue: 'Journal / Book',
   field_publisher: 'Publisher',
@@ -306,6 +308,7 @@ const MATCH_FIELD_KEYS: Record<string, string> = {
   creator_ss: 'field_author',
   author_ss: 'field_author',
   editor_ss: 'field_editor',
+  contributor_ss: 'field_contributor',
   container_ss: 'field_container',
   publisher_ss: 'field_publisher',
   keyword_ss: 'field_keyword',

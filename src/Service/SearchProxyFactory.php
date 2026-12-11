@@ -36,6 +36,22 @@ final class SearchProxyFactory implements FactoryInterface
             $connection,
             $gate,
             (array) ($config['popular_searches'] ?? []),
+            self::siteUnions((array) ($config['federated']['site_union_profiles'] ?? [])),
         );
+    }
+
+    /**
+     * @param array<mixed> $raw
+     * @return array<string,list<string>>
+     */
+    private static function siteUnions(array $raw): array
+    {
+        $unions = [];
+        foreach ($raw as $site => $names) {
+            if (is_string($site) && is_array($names)) {
+                $unions[$site] = array_values(array_map('strval', $names));
+            }
+        }
+        return $unions;
     }
 }

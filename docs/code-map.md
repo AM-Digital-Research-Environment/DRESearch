@@ -63,6 +63,9 @@ DRESearch/
 │   │   │   VideoMapper · ChronicleMapper · SectionMapper · ReverseLinkMapper · TermMapper
 │   │   │                            #   ReverseLinkMapper maps both `person` and `organisation`;
 │   │   │                            #   TermMapper builds on it (+ a location's geopoint)
+│   │   ├── ValueCorpusSource.php · ValueMapper.php  # a `value` corpus: one document per
+│   │   │                            #   distinct value of a property across its source corpus,
+│   │   │                            #   built whole by the Reindexer (ValueMapper only refuses)
 │   │   ├── DocumentAssembler.php    #   batch mapping shared by full and incremental runs
 │   │   ├── SchemaProvider.php       #   a profile's Typesense schema
 │   │   ├── CollectionOps.php        #   every collection, document and alias call of the indexer:

@@ -123,8 +123,22 @@ final class Reindexer
 
             $lastId = 0;
             $batch = [];
+            // A value corpus is built whole from its source corpus's values
+            // (ValueCorpusSource); the record scan below is for every other kind.
+            $valueDocs = $this->profile->isValueCorpus()
+                ? (new ValueCorpusSource($this->connection, $this->profile, $properties))->documents($this->throwIfCancelled(...))
+                : null;
+            foreach ($valueDocs ?? [] as $doc) {
+                $batch[] = $doc;
+                if (count($batch) >= self::BATCH) {
+                    $attempted += count($batch);
+                    $imported += $this->ops->import($collection, $batch);
+                    $batch = [];
+                    $this->throwIfCancelled();
+                }
+            }
 
-            while (true) {
+            while ($valueDocs === null) {
                 $this->throwIfCancelled();
                 $rows = $source->rows(after: $lastId, limit: self::PAGE);
                 if (!$rows) {
@@ -184,7 +198,9 @@ final class Reindexer
             }
             $this->throwIfCancelled();
             // Replay can add or remove resources after the initial SQL scan.
-            $verified = $this->reconcileWithSource($source, $queue, $applier, $collection);
+            $verified = $valueDocs !== null
+                ? $this->reconcileValues(count($valueDocs), $collection)
+                : $this->reconcileWithSource($source, $queue, $applier, $collection);
             $this->guardAgainstShrink($previous, $verified);
             $this->ops->promote($this->alias, $collection);
             $promoted = true;
@@ -356,6 +372,21 @@ final class Reindexer
             $this->throwIfCancelled();
             $this->replayQueue($queue, $applier, $collection);
         }
+    }
+
+    /**
+     * A value corpus has no queue to replay and no record-per-document count:
+     * the staging collection must hold exactly the values just counted.
+     *
+     * @throws SourceCountMismatchException
+     */
+    private function reconcileValues(int $expected, string $collection): int
+    {
+        $stored = $this->ops->documentCount($collection);
+        if ($stored !== $expected) {
+            throw new SourceCountMismatchException($expected, $stored, 0);
+        }
+        return $stored;
     }
 
     /**

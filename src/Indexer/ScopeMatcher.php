@@ -55,6 +55,11 @@ final class ScopeMatcher
                 if ($profiles !== null && !in_array($profile->name(), $profiles, true)) {
                     continue;
                 }
+                // A value corpus is rebuilt whole (ValueCorpusSource): a saved
+                // record is not one of its documents, so no work is queued.
+                if ($profile->isValueCorpus()) {
+                    continue;
+                }
                 $scope = SourcePredicate::compile($profile, $this->properties->id(...));
                 $parts[] = 'SELECT ? AS profile, id FROM resource WHERE resource_type = ? AND id IN (' . $idList . ')'
                     . ($scope !== '' ? ' AND ' . $scope : '');

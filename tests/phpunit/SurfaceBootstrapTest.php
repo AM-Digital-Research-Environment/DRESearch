@@ -178,13 +178,71 @@ final class SurfaceBootstrapTest extends TestCase
         self::assertFalse($services->has(SearchProxy::class));
     }
 
+    /**
+     * A site that claims corpora (ICDL) gets only those as tabs, and its
+     * cross-corpus calls carry the site; AMIRA's page never lists them.
+     */
+    public function testTheIcdlSiteSearchesOnlyItsOwnCorpora(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $profiles = $config['dre_search']['profiles'];
+        $profiles['icdl_bibliography']['item_set_id'] = 9001;
+        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
+        $registry = ProfileRegistry::fromArray($profiles);
+        $logger = new \Laminas\Log\Logger();
+        $logger->addWriter(new \Laminas\Log\Writer\Noop());
+        $proxy = new SearchProxy(
+            new TypesenseClientProvider('', 0, 'http', ''),
+            $registry,
+            new BlockScopeResolver(\Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true])),
+            $logger,
+        );
+
+        $bootstrap = function (string $slug) use ($proxy, $registry): array {
+            $helper = new FederatedSearch($proxy, $registry);
+            $helper->setView($this->view($slug));
+            preg_match('#<script type="application/json" id="dre-federated-state-main">(.*?)</script>#s', $helper(''), $match);
+            $decoded = json_decode($match[1] ?? '', true);
+            self::assertIsArray($decoded);
+            return $decoded;
+        };
+
+        $icdl = $bootstrap('icdl');
+        self::assertSame(['icdl_bibliography', 'icdl_gdo_events', 'icdl_people', 'icdl_subjects'], array_column($icdl['profiles'], 'name'));
+        self::assertSame('icdl_bibliography', $icdl['default_profile']);
+        self::assertSame('/omeka/dre-search/api/search-all?site=icdl', $icdl['endpoints']['search_all']);
+        self::assertSame('/omeka/dre-search/api/union?site=icdl', $icdl['endpoints']['union']);
+        self::assertSame('/omeka/dre-search/api/suggest-all?site=icdl', $icdl['endpoints']['suggest_all']);
+        self::assertSame('/omeka/dre-search/api/search', $icdl['endpoints']['search'], 'A single-corpus call names its corpus.');
+
+        $amira = $bootstrap('amira');
+        self::assertSame('research_items', $amira['default_profile']);
+        self::assertSame([], array_values(array_filter(array_column($amira['profiles'], 'name'), static fn(string $n): bool => str_starts_with($n, 'icdl_'))));
+        self::assertSame('/omeka/dre-search/api/search-all', $amira['endpoints']['search_all']);
+    }
+
+    public function testTheHeaderBarOnAClaimingSiteSuggestsFromItsCorpora(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $services = new ServiceManager();
+        $services->setService(TypesenseClientProvider::class, new TypesenseClientProvider('typesense', 8108, 'http', 'k'));
+        $services->setService('Config', $config);
+        $bar = (new SearchBarFactory())($services, 'dreSearchBar');
+        $bar->setView($this->view('icdl'));
+
+        preg_match('#<script type="application/json" id="dre-search-bar-state-desktop">(.*?)</script>#s', $bar('desktop'), $match);
+        $bootstrap = json_decode($match[1] ?? '', true);
+        self::assertIsArray($bootstrap);
+        self::assertSame(['suggest_all' => '/omeka/dre-search/api/suggest-all?site=icdl'], $bootstrap['endpoints']);
+    }
+
     private function registry(): ProfileRegistry
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         return ProfileRegistry::fromArray($config['dre_search']['profiles']);
     }
 
-    private function view(): PhpRenderer
+    private function view(string $slug = 'amira'): PhpRenderer
     {
         $view = new PhpRenderer();
         $helpers = $view->getHelperPluginManager();
@@ -200,7 +258,7 @@ final class SurfaceBootstrapTest extends TestCase
                 return '/modules/' . $module . '/asset/' . $file;
             }
         });
-        $this->stubSiteHelpers($view);
+        $this->stubSiteHelpers($view, $slug);
         $helpers->setService('dreBootstrapJson', new DreBootstrapJson());
         $basePath = $helpers->get('basePath');
         self::assertInstanceOf(\Laminas\View\Helper\BasePath::class, $basePath);

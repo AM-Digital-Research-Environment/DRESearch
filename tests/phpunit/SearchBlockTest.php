@@ -68,6 +68,10 @@ final class SearchBlockTest extends TestCase
             'dreSearchLanguages' => 'research_languages',
             'dreSearchLocations' => 'research_locations',
             'dreSearchSubjects' => 'research_subjects',
+            'dreSearchIcdlBibliography' => 'icdl_bibliography',
+            'dreSearchIcdlGdoEvents' => 'icdl_gdo_events',
+            'dreSearchIcdlPeople' => 'icdl_people',
+            'dreSearchIcdlSubjects' => 'icdl_subjects',
         ], array_map(static fn(array $layout): string => $layout['profile'], BlockProfiles::LAYOUTS));
     }
 
@@ -171,10 +175,14 @@ final class SearchBlockTest extends TestCase
         $this->factory($this->registry())('dreSearchNothing');
     }
 
+    /** The shipped profiles, with the ICDL item sets named as an operator would. */
     private function registry(): ProfileRegistry
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
-        return ProfileRegistry::fromArray($config['dre_search']['profiles']);
+        $profiles = $config['dre_search']['profiles'];
+        $profiles['icdl_bibliography']['item_set_id'] = 9001;
+        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
+        return ProfileRegistry::fromArray($profiles);
     }
 
     /**

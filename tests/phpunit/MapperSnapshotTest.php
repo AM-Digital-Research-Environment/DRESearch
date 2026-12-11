@@ -73,8 +73,11 @@ final class MapperSnapshotTest extends TestCase
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $cases = [];
-        foreach (array_keys($config['dre_search']['profiles']) as $name) {
-            $cases[(string) $name] = [(string) $name];
+        foreach ($config['dre_search']['profiles'] as $name => $definition) {
+            // A value corpus has no record mapper (ValueCorpusSourceTest).
+            if (($definition['kind'] ?? null) !== SearchProfile::VALUE_KIND) {
+                $cases[(string) $name] = [(string) $name];
+            }
         }
         return $cases;
     }

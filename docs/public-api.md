@@ -22,6 +22,12 @@ GET or POST parameters.
   per-corpus counts.
 - `POST /dre-search/api/union`: one merged result stream across the configured
   `federated.union_profiles`.
+
+`suggest-all`, `search-all` and `union` take an optional `site` query parameter,
+a site slug. A site that some profile claims (`sites`, see
+[Corpora of one site](profile-configuration.md#corpora-of-one-site)) is answered
+from its own corpora only; any other value, or none, from the corpora no site
+claims. The page's endpoint URLs carry it.
 - `GET /dre-search/api/health`: the monitoring probe, `200` while Typesense is
   reachable and `503` otherwise (see the
   [operations runbook](operations.md#monitoring-and-the-command-line)).

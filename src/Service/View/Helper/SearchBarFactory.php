@@ -19,6 +19,20 @@ final class SearchBarFactory implements FactoryInterface
 {
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): SearchBar
     {
-        return new SearchBar($container->get(TypesenseClientProvider::class)->isConfigured());
+        // The sites some profile claims, read straight from the config: this
+        // helper renders on every page and skips the validated registry.
+        $sites = [];
+        $config = $container->has('Config') ? $container->get('Config') : [];
+        foreach ((array) ($config['dre_search']['profiles'] ?? []) as $profile) {
+            foreach ((array) (is_array($profile) ? ($profile['sites'] ?? []) : []) as $site) {
+                if (is_string($site)) {
+                    $sites[$site] = true;
+                }
+            }
+        }
+        return new SearchBar(
+            $container->get(TypesenseClientProvider::class)->isConfigured(),
+            array_keys($sites),
+        );
     }
 }

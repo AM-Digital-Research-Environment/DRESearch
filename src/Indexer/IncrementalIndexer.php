@@ -156,7 +156,13 @@ final class IncrementalIndexer
                 'DRESearch: scope lookup failed; queueing for every corpus: ' . $error->getMessage(),
                 ['items' => count($itemIds), 'error' => $error->getMessage()],
             );
-            return array_fill_keys($this->registry->names(), $itemIds);
+            $names = [];
+            foreach ($this->registry->all() as $profile) {
+                if (!$profile->isValueCorpus()) {
+                    $names[] = $profile->name();
+                }
+            }
+            return array_fill_keys($names, $itemIds);
         }
     }
 

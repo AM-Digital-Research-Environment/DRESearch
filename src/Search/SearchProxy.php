@@ -59,6 +59,8 @@ final class SearchProxy
         ?ReadinessGate $gate = null,
         /** @var array{enabled?:bool,min_count?:int,limit?:int} the `popular_searches` config */
         array $popularSearches = [],
+        /** @var array<string,list<string>> the `site_union_profiles` config: site slug => union scope */
+        private readonly array $siteUnionProfiles = [],
     ) {
         $this->cache = $connection !== null ? new SearchCache($connection) : null;
         $this->moderation = $connection !== null ? new PopularModeration($connection) : null;
@@ -354,13 +356,15 @@ final class SearchProxy
         string $q,
         ?callable $translate = null,
         ?string $requestId = null,
+        ?string $site = null,
     ): array {
         $this->gate->reset();
         $q = SearchRequest::query($q);
         $client = $this->client();
         // A corpus with queued work beyond the exclusion limit drops out of the
-        // dropdown; the others keep answering.
-        $profiles = $this->readyProfiles(array_values($this->registry->all()));
+        // dropdown; the others keep answering. Only the site's own corpora
+        // answer ({@see ProfileRegistry::forSite()}).
+        $profiles = $this->readyProfiles($this->registry->forSite($site));
         if ($client === null || $profiles === [] || $q === '') {
             return ['available' => $client !== null && $profiles !== [], 'groups' => []];
         }
@@ -482,7 +486,7 @@ final class SearchProxy
      * @param array<string,mixed> $req shared: q, year_from, year_to; focused: page, sort, filters, facets, per_page
      * @return array{available:bool, counts:array<string,int>, active:array<string,mixed>}
      */
-    public function searchAll(string $activeProfile, array $req, ?string $requestId = null): array
+    public function searchAll(string $activeProfile, array $req, ?string $requestId = null, ?string $site = null): array
     {
         $this->gate->reset();
         // Validated and scoped once; the active search below reuses both, and
@@ -495,7 +499,8 @@ final class SearchProxy
 
         // Paused corpora (queued work beyond the exclusion limit, or a pending
         // rebuild) simply have no count on their tab; the rest still answer.
-        $profiles = $this->readyProfiles(array_values($this->registry->all()));
+        // The tabs are the site's own corpora.
+        $profiles = $this->readyProfiles($this->registry->forSite($site));
         $countReq = [
             'q'         => (string) ($req['q'] ?? ''),
             'year_from' => $req['year_from'] ?? null,
@@ -548,7 +553,7 @@ final class SearchProxy
      * @param callable(string):string|null $translate translates corpus badges
      * @return array<string,mixed>
      */
-    public function union(array $req, ?string $requestId = null, ?callable $translate = null): array
+    public function union(array $req, ?string $requestId = null, ?callable $translate = null, ?string $site = null): array
     {
         $this->gate->reset();
         $validated = SearchRequest::union($req);
@@ -559,8 +564,7 @@ final class SearchProxy
         $translate ??= static fn(string $s): string => $s;
 
         $configured = [];
-        $names = $this->unionProfiles !== [] ? $this->unionProfiles : $this->registry->names();
-        foreach ($names as $name) {
+        foreach ($this->unionNames($site) as $name) {
             $profile = $this->registry->get((string) $name);
             if ($profile !== null) {
                 $configured[] = $profile;
@@ -791,6 +795,24 @@ final class SearchProxy
     private function state(SearchProfile $profile): array
     {
         return $this->gate->check([$profile->name()])[$profile->name()] ?? ['ready' => false, 'exclude' => []];
+    }
+
+    /**
+     * The corpora merged for a site: its own `site_union_profiles` entry when it
+     * has one, else the shared `union_profiles` (or every corpus) limited to the
+     * site's corpora, so a site that claims its own corpora (ICDL) never merges
+     * AMIRA's and AMIRA never merges the ICDL ones.
+     *
+     * @return list<string>
+     */
+    private function unionNames(?string $site): array
+    {
+        if ($site !== null && isset($this->siteUnionProfiles[$site])) {
+            return array_values(array_map('strval', $this->siteUnionProfiles[$site]));
+        }
+        $own = array_map(static fn(SearchProfile $p): string => $p->name(), $this->registry->forSite($site));
+        $names = $this->unionProfiles !== [] ? $this->unionProfiles : $own;
+        return array_values(array_filter($names, static fn($name): bool => in_array((string) $name, $own, true)));
     }
 
     /**

@@ -45,18 +45,25 @@ class FederatedSearch extends AbstractDreSearchHelper
         $this->injectBundle(BundleAssets::FEDERATED);
 
         $surface = SurfaceBootstrap::forView($view);
+        // A site that claims corpora of its own (ICDL) searches only those;
+        // every other site searches the corpora no site claims.
+        $siteProfiles = $this->registry->forSite($slug);
+        $site = $this->registry->claimsSite($slug) ? $slug : null;
         $withYears = array_values(array_map(
             static fn(SearchProfile $profile): string => $profile->name(),
-            array_filter($this->registry->all(), static fn(SearchProfile $profile): bool => $profile->hasYearFacet()),
+            array_filter($siteProfiles, static fn(SearchProfile $profile): bool => $profile->hasYearFacet()),
         ));
         $years = $withYears === [] ? [] : $this->proxy->yearBoundsFor($withYears);
 
         $profiles = [];
-        foreach ($this->registry->all() as $profile) {
+        foreach ($siteProfiles as $profile) {
             $corpus = $surface->corpus($profile, new SearchBlockSettings([], $profile), null, $years[$profile->name()] ?? null);
             $profiles[] = $surface->federatedTab($profile, $corpus);
         }
         $default = $this->registry->default();
+        if ($default === null || !in_array($default, $siteProfiles, true)) {
+            $default = $siteProfiles[0] ?? null;
+        }
 
         $bootstrap = [
             'variant'         => 'federated',
@@ -65,7 +72,7 @@ class FederatedSearch extends AbstractDreSearchHelper
             'initial_query'   => $initialQuery,
             'default_profile' => $default !== null ? $default->name() : '',
             'profiles'        => $profiles,
-            'endpoints'       => $surface->endpoints(['facet', 'search', 'export', 'search_all', 'union', 'map', 'suggest', 'suggest_all']),
+            'endpoints'       => $surface->endpoints(['facet', 'search', 'export', 'search_all', 'union', 'map', 'suggest', 'suggest_all'], $site),
         ];
 
         $json = $view->dreBootstrapJson($bootstrap);

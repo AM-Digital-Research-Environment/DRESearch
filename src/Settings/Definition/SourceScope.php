@@ -35,6 +35,7 @@ final class SourceScope
         private readonly ?int $templateId,
         private readonly ?int $itemSetId,
         private readonly array $extraSources,
+        bool $mayBeEmpty = false,
     ) {
         if ($templateId !== null && $templateId <= 0) {
             throw new InvalidArgumentException('template_id must be a positive integer.');
@@ -42,7 +43,7 @@ final class SourceScope
         if ($itemSetId !== null && $itemSetId <= 0) {
             throw new InvalidArgumentException('item_set_id must be a positive integer.');
         }
-        if ($templateId === null && $itemSetId === null) {
+        if ($templateId === null && $itemSetId === null && !$mayBeEmpty) {
             throw new InvalidArgumentException('A profile must define template_id or item_set_id.');
         }
         foreach ($extraSources as $source) {
@@ -77,7 +78,12 @@ final class SourceScope
         }
     }
 
-    public static function fromArray(array $config): self
+    /**
+     * @param bool $mayBeEmpty whether the profile may have no primary scope yet:
+     *     an `optional` profile waiting for its ids, or a value corpus, which
+     *     takes its source's ({@see \DRESearch\Settings\ProfileRegistry})
+     */
+    public static function fromArray(array $config, bool $mayBeEmpty = false): self
     {
         $extra = [];
         $configuredExtra = $config['extra_sources'] ?? [];
@@ -117,7 +123,14 @@ final class SourceScope
             isset($config['template_id']) ? (int) $config['template_id'] : null,
             isset($config['item_set_id']) ? (int) $config['item_set_id'] : null,
             $extra,
+            $mayBeEmpty,
         );
+    }
+
+    /** No primary template or item set: nothing to index yet. */
+    public function isEmpty(): bool
+    {
+        return $this->templateId === null && $this->itemSetId === null;
     }
 
     public function templateId(): ?int

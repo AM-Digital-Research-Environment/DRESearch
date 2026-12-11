@@ -5,6 +5,16 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** nothing to do for AMIRA: the new ICDL corpora ship dormant and AMIRA's search is unchanged. Once the ICDL import has created its item sets, name them in `local.config.php` (`dre_search.profiles.icdl_bibliography.item_set_id` and `icdl_gdo_events.item_set_id`), then rebuild the four ICDL corpora (in any order: each reads Omeka directly) and place their blocks on pages of the ICDL site. No database change.
+
+### Added
+
+- **Corpora that belong to one site.** A profile may name its sites (`sites`); a site some profile names searches only those profiles, on its federated page, in its header bar, in its tab counts and in its merged stream, and every other site searches the profiles that name none. The cross-corpus endpoints (`suggest-all`, `search-all`, `union`) take the site as `?site=`, which the page writes into their URLs. A site's merged stream is `federated.site_union_profiles[slug]` when set; `federated.union_profiles` is now limited to the corpora of the site asking.
+- **Dormant profiles.** A profile marked `optional` with neither `template_id` nor `item_set_id` is left out of the registry until an operator names one; its site still counts as claimed, so that site searches nothing rather than another site's corpora.
+- **The ICDL bibliography's search**, for the ICDL site only (MongoDB2OmekaS issue 50): `icdl_bibliography` (publications, with Type from the resource class, Author / Editor, Subject, Language and Year facets), `icdl_gdo_events` (the GDO roundtables and symposia: Type, Creator, Contributor, newest first), and two indexes of names, `icdl_people` and `icdl_subjects`. Four block layouts go with them.
+- **The `value` kind**: a corpus of the distinct values of one property across another corpus (`values_of`), for values stored as plain strings rather than records, such as ICDL's creators and subjects. Each document holds the value, how many public records carry it and a normalised key that sorts spellings together; its card opens the source corpus filtered on the value. Built whole at each rebuild (`Indexer\ValueCorpusSource`).
+- A publication profile may type its records by resource class (`class_types`), as chronicles already could.
+
 ## [1.44.0] - 2026-12-09
 
 ### Changed

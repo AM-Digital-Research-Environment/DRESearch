@@ -174,6 +174,7 @@
     section: 'search_placeholder_section',
     organisation: 'search_placeholder_organisation',
     term: 'search_placeholder_term',
+    value: 'search_placeholder_value',
   };
   // A corpus may set its own placeholder (e.g. the authority-term corpora, which
   // share a card kind); otherwise fall back to a kind-derived default.
