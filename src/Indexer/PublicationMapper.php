@@ -26,9 +26,14 @@ use DRESearch\Settings\SearchProfile;
  * range, a DOI link — as display-only fields.
  *
  * Publication-specific shapes:
- *   - abstract : on bibo:abstract (not dcterms:abstract).
+ *   - abstract : on bibo:abstract, or the profile's `abstract_properties` (the
+ *                first that has a literal: the ICDL records use dcterms:abstract,
+ *                the GDO recordings only dcterms:description).
  *   - year     : dcterms:date is a numeric:timestamp whose @value is the year
- *                string ("2026") → the first 4-digit run.
+ *                string ("2026") → the first 4-digit run; the date's
+ *                `fallback_property` when it gives none. A profile that
+ *                declares the `date_s` display field also gets the full date,
+ *                ISO "YYYY-MM-DD", for the card to show instead of the year.
  *   - pages    : the pipeline splits pages across bibo:pages / bibo:pageStart /
  *                bibo:pageEnd / bibo:numPages by publication kind; recombined
  *                here into one display string.
@@ -39,23 +44,27 @@ final class PublicationMapper extends AbstractMapper
     public function map(array $item, array $values, ?string $thumbnailUrl): array
     {
         $bag = new ValueBag($values);
-        $doc = $this->skeleton($item, $bag, 'bibo:abstract');
-        // A bilingual publication has one bibo:abstract per language
+        $doc = $this->skeleton($item, $bag, null);
+        // A bilingual publication has one abstract per language
         // (@language-tagged). All of them are searchable; the first leads, as
-        // the card shows the start or the window around a match.
-        $abstracts = [];
-        foreach ($bag->rows('bibo:abstract') as $row) {
-            // Literal text only: a link or URI value is not an abstract.
-            if ($row['vrid'] !== null || ($row['uri'] ?? null) !== null) {
-                continue;
+        // the card shows the start or the window around a match. The first
+        // property of the profile's list that has one supplies them.
+        foreach ($this->profile->abstractProperties() as $term) {
+            $abstracts = [];
+            foreach ($bag->rows($term) as $row) {
+                // Literal text only: a link or URI value is not an abstract.
+                if ($row['vrid'] !== null || ($row['uri'] ?? null) !== null) {
+                    continue;
+                }
+                $text = trim((string) ($row['value'] ?? ''));
+                if ($text !== '' && !in_array($text, $abstracts, true)) {
+                    $abstracts[] = $text;
+                }
             }
-            $text = trim((string) ($row['value'] ?? ''));
-            if ($text !== '' && !in_array($text, $abstracts, true)) {
-                $abstracts[] = $text;
+            if ($abstracts !== []) {
+                $doc['abstract'] = implode("\n\n", $abstracts);
+                break;
             }
-        }
-        if (count($abstracts) > 1) {
-            $doc['abstract'] = implode("\n\n", $abstracts);
         }
 
         // Extracted publication full text is a search-only payload.
@@ -125,13 +134,41 @@ final class PublicationMapper extends AbstractMapper
             $doc['doi_s'] = $doi;
         }
 
-        // Year — single point (dcterms:date numeric:timestamp).
-        if (($year = $bag->firstYear($this->profile->dateProperty())) !== null) {
+        // Year — single point (dcterms:date numeric:timestamp), else the
+        // profile's fallback date property.
+        $dateTerm = $this->profile->dateProperty();
+        $year = $bag->firstYear($dateTerm);
+        if ($year === null && ($fallback = $this->profile->dateFallbackProperty()) !== null) {
+            $dateTerm = $fallback;
+            $year = $bag->firstYear($fallback);
+        }
+        if ($year !== null) {
             $doc['year'] = $year;
+            if (isset($this->profile->displayFields()['date_s']) && ($day = self::firstDay($bag, $dateTerm)) !== null) {
+                $doc['date_s'] = $day;
+            }
         }
 
         $this->addThumbnail($doc, $thumbnailUrl);
         return $doc;
+    }
+
+    /**
+     * The first full calendar day under a property, ISO "YYYY-MM-DD": the start
+     * of an interval ("2021-07-17T11/2021-07-17T13:00"), the day of a timestamp
+     * ("2021-05-14T09:30"). null when the value has only a year or month.
+     */
+    private static function firstDay(ValueBag $bag, ?string $term): ?string
+    {
+        foreach ($bag->rows($term) as $row) {
+            if (
+                preg_match('/^\s*(-?\d{4})-(\d{2})-(\d{2})/', (string) ($row['value'] ?? ''), $m)
+                && checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+            ) {
+                return $m[1] . '-' . $m[2] . '-' . $m[3];
+            }
+        }
+        return null;
     }
 
     /**

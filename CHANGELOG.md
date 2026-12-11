@@ -5,6 +5,13 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild `icdl_bibliography` and `icdl_gdo_events`. No database change.
+
+### Added
+
+- **A publication corpus chooses where its abstract comes from.** The new profile key `abstract_properties` lists properties to try in order; the first one that has a literal supplies the abstract. The default is `bibo:abstract`, so AMIRA's publications are unchanged. The ICDL bibliography reads `dcterms:abstract`, and its cards now show the abstract that 1,831 records carry. The GDO roundtables and symposia read `dcterms:abstract`, then `dcterms:description`: none of the 15 records has an abstract, and 14 have a description.
+- **A date can fall back to a second property** (`date.fallback_property`). If the profile also declares a `date_s` display field, the card shows the full day in place of the bare year. The GDO events carry `dcterms:date` (an interval, whose start day is shown), while their recordings and transcripts carry only `dcterms:created`. Their cards now show the event or creation day, and _Newest_ sorts every record.
+
 ## [1.45.1] - 2026-12-11
 
 **Upgrade:** rebuild the four ICDL corpora (`icdl_bibliography`, `icdl_gdo_events`, `icdl_people`, `icdl_subjects`) once the ICDL records are imported, and place their blocks on pages of the `icdl` site. No `local.config.php` entry is needed any more. No database change.

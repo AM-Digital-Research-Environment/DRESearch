@@ -1352,6 +1352,8 @@ return [
                 // dcterms:date is a literal ("2019", "2019-05"): its first year.
                 'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => true],
                 'default_sort' => 'relevance',
+                // The ICDL records keep their abstract on dcterms:abstract.
+                'abstract_properties' => ['dcterms:abstract'],
 
                 // The records carry no dcterms:type: the class is the type.
                 'class_types' => [
@@ -1410,8 +1412,16 @@ return [
                 'template_id' => null,
                 'item_set_id' => 51694, // GDO Roundtables and Symposia
                 'query_by'    => 'title,abstract,author_ss,contributor_ss',
-                'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => false],
+                // The events carry their date as dcterms:date (an interval);
+                // the recordings and transcripts only dcterms:created. The card
+                // shows the day (date_s below), not just the year.
+                'date'        => [
+                    'mode' => 'single', 'property' => 'dcterms:date', 'fallback_property' => 'dcterms:created',
+                    'label' => 'Date', 'facet' => false,
+                ],
                 'default_sort' => 'newest',
+                // No record has an abstract: their description stands in for it.
+                'abstract_properties' => ['dcterms:abstract', 'dcterms:description'],
 
                 'class_types' => [
                     'dctype:Event'             => 'Event',
@@ -1429,6 +1439,8 @@ return [
 
                 'display_fields' => [
                     'author_ss' => ['property' => 'dcterms:creator', 'type' => 'string[]', 'facet' => false],
+                    // The event or creation day, ISO, from the date above.
+                    'date_s'    => ['property' => null, 'type' => 'string', 'facet' => false, 'index' => false],
                 ],
 
                 'read_properties' => ['dcterms:abstract'],

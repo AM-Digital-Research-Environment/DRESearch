@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Doc } from '../lib/types';
   import { cardTitleTag } from '../lib/headings';
-  import { t } from '../lib/i18n';
+  import { formatDate, t } from '../lib/i18n';
   import { markedLookup } from '../lib/highlight';
   import {
     cappedChips,
@@ -57,6 +57,9 @@
   const titleHl = $derived(titleMarkup(doc));
   const type = $derived(doc.type_s ?? '');
   const year = $derived(doc.year);
+  // A corpus with dated events (the GDO roundtables) sends the day as
+  // date_s; the card shows it in place of the bare year.
+  const dateLabel = $derived(formatDate(doc.date_s));
   // Abstract: the matched window when it matched, else the plain abstract.
   const snippet = $derived(cardSnippet(doc, ['abstract']));
   // Cap chips so a heavily-tagged publication doesn't blow out the card; the
@@ -102,7 +105,9 @@
 <article class="dre-shell dre-bcard">
   <div class="dre-shell__body">
     <header class="dre-shell__head">
-      {#if year != null}
+      {#if dateLabel}
+        <time class="dre-bcard__year" datetime={doc.date_s}>{dateLabel}</time>
+      {:else if year != null}
         <span class="dre-bcard__year">{year}</span>
       {/if}
       {#if type}

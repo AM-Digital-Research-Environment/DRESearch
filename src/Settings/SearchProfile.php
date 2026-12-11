@@ -93,7 +93,7 @@ final class SearchProfile
      * @param array<string,array{property:?string,type:string,facet:bool,sort:bool,index:bool,search_only:bool}> $displayFields
      * @param array<string,int> $itemSets
      * @param array<string,int> $typeItems
-     * @param array{mode:string,property:?string,label:string,facet:bool} $date
+     * @param array{mode:string,property:?string,label:string,facet:bool,fallback:?string} $date
      * @param list<string> $readProperties
      * @param array{from_template:int,property:string}|null $itemLink
      * @param array{counts?:array<string,array<string,mixed>>,roles?:list<array<string,mixed>>}|null $reverseLinks
@@ -103,6 +103,7 @@ final class SearchProfile
      * @param array<string,string> $classTypes resource class term => type label
      * @param list<string> $sites site slugs whose federated surfaces show the corpus; [] = unscoped
      * @param array{profile:string,property:string,facet:string}|null $valuesOf a value corpus's source
+     * @param list<string> $abstractProperties where a publication's abstract is read, first that has one
      */
     public function __construct(
         private readonly string $name,
@@ -132,6 +133,7 @@ final class SearchProfile
         private readonly array $classTypes = [],
         private readonly array $sites = [],
         private readonly ?array $valuesOf = null,
+        private readonly array $abstractProperties = ['bibo:abstract'],
     ) {
         $this->assertValid();
     }
@@ -281,6 +283,14 @@ final class SearchProfile
                 'property' => (string) ($c['values_of']['property'] ?? ''),
                 'facet'    => (string) ($c['values_of']['facet'] ?? ''),
             ] : null,
+            // Where a publication's abstract is read: the first property that
+            // has one. AMIRA's publications use bibo:abstract (the default);
+            // the ICDL records dcterms:abstract, and the GDO recordings only a
+            // dcterms:description.
+            isset($c['abstract_properties']) ? array_values(array_filter(
+                array_map('strval', (array) $c['abstract_properties']),
+                static fn (string $term): bool => $term !== '',
+            )) : ['bibo:abstract'],
         );
     }
 
@@ -696,6 +706,18 @@ final class SearchProfile
     {
         return $this->date['property'];
     }
+
+    /** The property read when the date property gives no date, or null. */
+    public function dateFallbackProperty(): ?string
+    {
+        return $this->date['fallback'] ?? null;
+    }
+
+    /** @return list<string> */
+    public function abstractProperties(): array
+    {
+        return $this->abstractProperties;
+    }
     public function dateLabel(): string
     {
         return $this->date['label'];
@@ -928,6 +950,14 @@ final class SearchProfile
         }
         if ($this->date['property']) {
             $terms[$this->date['property']] = true;
+        }
+        if (!empty($this->date['fallback'])) {
+            $terms[$this->date['fallback']] = true;
+        }
+        if ($this->kind === 'publication') {
+            foreach ($this->abstractProperties as $t) {
+                $terms[$t] = true;
+            }
         }
         foreach ($this->fulltextSource['properties'] ?? [] as $t) {
             $terms[$t] = true;
