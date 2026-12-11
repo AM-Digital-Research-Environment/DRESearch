@@ -4,6 +4,7 @@
             "id": "101",
             "is_public": true,
             "title": "A full record",
+            "abstract": "dcterms:abstract literal",
             "keyword_ss": [
                 "dcterms:subject A",
                 "dcterms:subject B",
@@ -56,6 +57,7 @@
             "id": "101",
             "is_public": true,
             "title": "A full record",
+            "abstract": "dcterms:abstract literal",
             "contributor_ss": [
                 "dcterms:contributor A",
                 "dcterms:contributor B",
@@ -75,6 +77,7 @@
                 "dcterms:creator uri"
             ],
             "year": 2019,
+            "date_s": "2019-03-04",
             "thumbnail_url": "https://example.org/thumb/101.jpg"
         },
         "empty": {
