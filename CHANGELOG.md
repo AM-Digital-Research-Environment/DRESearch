@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-11
+
 **Upgrade:** rebuild `icdl_bibliography` and `icdl_people` (`bin/dre-search reindex --site=icdl`, or the new per-site reindex button in Admin → DRE Search) so ICDL venue/publisher fields and editors enter Typesense. No database change.
 
 ### Added
