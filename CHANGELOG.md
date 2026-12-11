@@ -17,6 +17,10 @@ All notable changes to DRE Search are documented here. The project follows
 - **The `value` kind**: a corpus of the distinct values of one property across another corpus (`values_of`), for values stored as plain strings rather than records, such as ICDL's creators and subjects. Each document holds the value, how many public records carry it and a normalised key that sorts spellings together; its card opens the source corpus filtered on the value. Built whole at each rebuild (`Indexer\ValueCorpusSource`).
 - A publication profile may type its records by resource class (`class_types`), as chronicles already could.
 
+### Security
+
+- Guzzle, which the release zip bundles for the Typesense client, moves from 8.6.0 to 8.7.0 (and guzzlehttp/psr7 from 3.6.0 to 3.6.1), past two low-severity advisories: GHSA-q8xj-qg45-4pvq (response header lines misread as separate headers) and GHSA-fhrc-5gm6-wm85 (proxy credentials disclosed to tunnelled origins by the stream handler, which DRE Search does not use: it talks to Typesense directly, without a proxy).
+
 ## [1.44.0] - 2026-12-09
 
 ### Changed
