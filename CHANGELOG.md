@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild the four ICDL corpora (`icdl_bibliography`, `icdl_gdo_events`, `icdl_people`, `icdl_subjects`) once the ICDL records are imported, and place their blocks on pages of the `icdl` site. No `local.config.php` entry is needed any more. No database change.
+
+### Changed
+
+- **The ICDL corpora are configured out of the box.** The ICDL import created its item sets on AMIRA, so `icdl_bibliography` now ships scoped by item set 51693 (_ICDL Bibliographic Database_) and `icdl_gdo_events` by 51694 (_GDO Roundtables and Symposia_); `icdl_people` and `icdl_subjects` follow the bibliography. They are no longer dormant: they index, offer blocks and answer on the `icdl` site, and still never appear on AMIRA's. The `optional` mechanism stays for profiles whose source does not exist yet.
+
 ## [1.45.0] - 2026-12-11
 
 **Upgrade:** nothing to do for AMIRA: the new ICDL corpora ship dormant and AMIRA's search is unchanged. Once the ICDL import has created its item sets, name them in `local.config.php` (`dre_search.profiles.icdl_bibliography.item_set_id` and `icdl_gdo_events.item_set_id`), then rebuild the four ICDL corpora (in any order: each reads Omeka directly) and place their blocks on pages of the ICDL site. No database change.

@@ -21,9 +21,14 @@ final class ProfileSitesTest extends TestCase
         return $config['dre_search']['profiles'];
     }
 
-    public function testTheIcdlCorporaShipDormant(): void
+    public function testAnOptionalProfileWithoutAScopeIsDormant(): void
     {
-        $registry = ProfileRegistry::fromArray($this->shipped());
+        $profiles = $this->shipped();
+        foreach (['icdl_bibliography', 'icdl_gdo_events'] as $name) {
+            $profiles[$name]['optional'] = true;
+            $profiles[$name]['item_set_id'] = null;
+        }
+        $registry = ProfileRegistry::fromArray($profiles);
         foreach (['icdl_bibliography', 'icdl_gdo_events', 'icdl_people', 'icdl_subjects'] as $name) {
             self::assertFalse($registry->has($name), "{$name} waits for its item set.");
         }
@@ -34,8 +39,6 @@ final class ProfileSitesTest extends TestCase
     public function testConfiguredIcdlCorporaStayOnTheirSite(): void
     {
         $profiles = $this->shipped();
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
-        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
         $registry = ProfileRegistry::fromArray($profiles);
 
         $names = static fn(array $list): array => array_map(static fn(SearchProfile $p): string => $p->name(), $list);
@@ -53,12 +56,11 @@ final class ProfileSitesTest extends TestCase
     public function testAValueCorpusTakesItsSourcesScope(): void
     {
         $profiles = $this->shipped();
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
         $people = ProfileRegistry::fromArray($profiles)->get('icdl_people');
 
         self::assertNotNull($people);
         self::assertTrue($people->isValueCorpus());
-        self::assertSame(9001, $people->itemSetId());
+        self::assertSame(51693, $people->itemSetId(), 'ICDL Bibliographic Database');
         self::assertNull($people->templateId());
         self::assertSame(
             ['profile' => 'icdl_bibliography', 'property' => 'dcterms:creator', 'facet' => 'creator_ss'],
@@ -69,7 +71,6 @@ final class ProfileSitesTest extends TestCase
     public function testAValueCorpusMustNameAFacetOfItsSource(): void
     {
         $profiles = $this->shipped();
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
         $profiles['icdl_people']['values_of']['facet'] = 'nonexistent_ss';
 
         $this->expectException(\InvalidArgumentException::class);
@@ -94,8 +95,6 @@ final class ProfileSitesTest extends TestCase
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $profiles = $this->shipped();
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
-        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
         $registry = ProfileRegistry::fromArray($profiles);
         $logger = new \Laminas\Log\Logger();
         $logger->addWriter(new \Laminas\Log\Writer\Noop());
@@ -122,7 +121,7 @@ final class ProfileSitesTest extends TestCase
     public function testAProfileThatIsNotOptionalStillNeedsAScope(): void
     {
         $definition = $this->shipped()['icdl_gdo_events'];
-        unset($definition['optional']);
+        $definition['item_set_id'] = null;
 
         $this->expectException(\InvalidArgumentException::class);
         SearchProfile::fromArray('icdl_gdo_events', $definition);

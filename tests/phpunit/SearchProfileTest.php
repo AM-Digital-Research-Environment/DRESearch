@@ -45,7 +45,8 @@ final class SearchProfileTest extends TestCase
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $registry = ProfileRegistry::fromArray($config['dre_search']['profiles']);
 
-        self::assertCount(13, $registry->all());
+        self::assertCount(17, $registry->all());
+        self::assertCount(13, $registry->forSite('amira'), 'AMIRA searches its thirteen corpora, never the four ICDL ones.');
         self::assertSame('research_items', $registry->default()?->name());
     }
 

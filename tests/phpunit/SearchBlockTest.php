@@ -175,13 +175,11 @@ final class SearchBlockTest extends TestCase
         $this->factory($this->registry())('dreSearchNothing');
     }
 
-    /** The shipped profiles, with the ICDL item sets named as an operator would. */
+    /** The shipped profiles. */
     private function registry(): ProfileRegistry
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $profiles = $config['dre_search']['profiles'];
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
-        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
         return ProfileRegistry::fromArray($profiles);
     }
 

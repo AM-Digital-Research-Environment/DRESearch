@@ -84,7 +84,7 @@ return [
             'dreSearchLanguages'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchLocations'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchSubjects'     => Service\BlockLayout\SearchBlockFactory::class,
-            // The ICDL site's corpora (dormant until their item sets are set).
+            // The ICDL site's corpora (placed on pages of the icdl site only).
             'dreSearchIcdlBibliography' => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchIcdlGdoEvents'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchIcdlPeople'       => Service\BlockLayout\SearchBlockFactory::class,
@@ -1333,16 +1333,8 @@ return [
             // and off AMIRA's (ProfileRegistry::forSite()); they are never in
             // the home banner's counts (CorpusCounts names AMIRA's corpora).
             //
-            // The item sets exist only once the import has created them, so
-            // the ids ship empty and the profiles are `optional`: dormant, as
-            // if unconfigured, until local.config.php names them:
-            //
-            //     'dre_search' => ['profiles' => [
-            //         'icdl_bibliography' => ['item_set_id' => <ICDL Bibliographic Database>],
-            //         'icdl_gdo_events'   => ['item_set_id' => <GDO Roundtables and Symposia>],
-            //     ]],
-            //
-            // The people and subject indexes take the bibliography's scope.
+            // Scoped by the two item sets the import created (51693, 51694);
+            // the people and subject indexes take the bibliography's scope.
 
             // ICDL bibliography — every record of "ICDL Bibliographic
             // Database". Replaces the old site's faceted browse ("ICDL
@@ -1354,9 +1346,8 @@ return [
                 'collection'  => 'icdl_bibliography_current',
                 'kind'        => 'publication',
                 'sites'       => ['icdl'],
-                'optional'    => true,
                 'template_id' => null,
-                'item_set_id' => null,
+                'item_set_id' => 51693, // ICDL Bibliographic Database
                 'query_by'    => 'title,abstract,author_ss,editor_ss,keyword_ss,container_ss,publisher_ss',
                 // dcterms:date is a literal ("2019", "2019-05"): its first year.
                 'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => true],
@@ -1416,9 +1407,8 @@ return [
                 'collection'  => 'icdl_gdo_events_current',
                 'kind'        => 'publication',
                 'sites'       => ['icdl'],
-                'optional'    => true,
                 'template_id' => null,
-                'item_set_id' => null,
+                'item_set_id' => 51694, // GDO Roundtables and Symposia
                 'query_by'    => 'title,abstract,author_ss,contributor_ss',
                 'date'        => ['mode' => 'single', 'property' => 'dcterms:date', 'label' => 'Year', 'facet' => false],
                 'default_sort' => 'newest',

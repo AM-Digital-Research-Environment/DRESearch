@@ -43,6 +43,15 @@ template, item set and Omeka properties behind each are in
   publication counts; with them, the people, organisations and places that
   research items or publications name as a subject.
 
+Four more belong to the **ICDL site** (`/s/icdl`), a separate bibliography on
+the same instance, and appear only there: the **ICDL bibliography**, the
+**GDO roundtables and symposia**, and two indexes of names,
+**ICDL creators and authors** and **ICDL subject terms** (each distinct
+creator or subject string with its record count; a hit opens the bibliography
+filtered on it). A site whose corpora name it searches only those, on its
+blocks, header bar and results page; AMIRA's never list them
+([profile configuration](docs/profile-configuration.md#corpora-of-one-site)).
+
 All are **search profiles**: independent Typesense collections + facet/index
 mappings, all config-driven. Adding a further corpus of an existing kind is a
 profile plus a block layout row (`Settings\BlockProfiles::LAYOUTS`); a new kind
@@ -157,7 +166,8 @@ don't want a search backend.
 ## Global (federated) search — header bar + results page
 
 Beyond the per-corpus blocks, the module exposes a **site-wide search** across
-**all** corpora at once, designed to replace a theme's header search:
+**all** the site's corpora at once (AMIRA's thirteen, or the ICDL site's four),
+designed to replace a theme's header search:
 
 - A **header search bar** (a `dreSearchBar` view helper the theme drops into its
   header) with a **federated autocomplete**: one Typesense `multi_search` over
@@ -338,8 +348,10 @@ Edit a site page → add the **Research items search**, **Research projects
 search**, **Publications search**, **Podcasts search**, **YouTube videos
 search**, **Cluster Chronicles search**, **People search**, **Research sections search**, **Organisations
 search**, **Genres search**, **Languages search**, **Locations search**, or
-**Subjects & tags search** block. All thirteen are one block class, configured per
-corpus, and share the same options:
+**Subjects & tags search** block (on the ICDL site: **ICDL bibliography search**, **GDO roundtables and
+symposia search**, **ICDL creators and authors search** or **ICDL subject terms
+search**). All are one block class, configured per corpus, and share
+the same options:
 
 - **Filters to show** — which facets appear in the sidebar, including whether the
   **Year** range slider shows.

@@ -169,19 +169,23 @@ site (`icdl`) on the same instance, and its four corpora name it, so they never
 appear on AMIRA and AMIRA's never appear there. The cross-corpus endpoints sit
 outside the site, so the page writes the slug into their URLs (`?site=icdl`).
 
-The ICDL item sets exist only once the import has created them, so the ICDL
-profiles ship with `optional: true` and no `template_id` or `item_set_id`. An
-optional profile with no scope is **dormant**: the registry leaves it out (no
-tab, no block, no indexing), though its site still counts as claimed, so the
-ICDL site searches nothing rather than AMIRA's corpora. Name the ids in
-`local.config.php` to wake them:
+The ICDL profiles are scoped by the two item sets the import created on AMIRA:
+`icdl_bibliography` by 51693 (*ICDL Bibliographic Database*) and
+`icdl_gdo_events` by 51694 (*GDO Roundtables and Symposia*); the people and
+subject indexes take the bibliography's.
+
+A profile whose source does not exist yet can wait for it: mark it
+`optional: true` and leave out `template_id` and `item_set_id`. Such a profile
+is **dormant**: the registry leaves it out (no tab, no block, no indexing),
+though the sites it names still count as claimed, so such a site searches
+nothing rather than another site's corpora. Name the id later, in
+`local.config.php` if it is instance-specific:
 
 ```php
 return [
     'dre_search' => [
         'profiles' => [
-            'icdl_bibliography' => ['item_set_id' => 123], // "ICDL Bibliographic Database"
-            'icdl_gdo_events'   => ['item_set_id' => 124], // "GDO Roundtables and Symposia"
+            'some_corpus' => ['item_set_id' => 123],
         ],
     ],
 ];

@@ -45,6 +45,19 @@ collection.
 A profile's `kind` selects its indexer mapper and its result card; the four
 authority-term corpora share the generic `term` kind.
 
+The ICDL site (`/s/icdl`, a separate site on the same instance) has four corpora
+of its own, which name the site (`sites: ['icdl']`) and never appear on AMIRA:
+
+| Corpus                       | Profile             | Kind          | Source scope                                                  | Alias                       |
+| ---------------------------- | ------------------- | ------------- | ------------------------------------------------------------- | --------------------------- |
+| ICDL bibliography            | `icdl_bibliography` | `publication` | item set 51693 (template 35; type from the resource class)    | `icdl_bibliography_current` |
+| GDO roundtables and symposia | `icdl_gdo_events`   | `publication` | item set 51694                                                | `icdl_gdo_events_current`   |
+| ICDL creators and authors    | `icdl_people`       | `value`       | the distinct `dcterms:creator` strings of `icdl_bibliography` | `icdl_people_current`       |
+| ICDL subject terms           | `icdl_subjects`     | `value`       | the distinct `dcterms:subject` strings of `icdl_bibliography` | `icdl_subjects_current`     |
+
+See [profile-configuration.md](profile-configuration.md#corpora-of-one-site) for
+site scoping and the `value` kind.
+
 ## Research items (`research_items`) — resource template 10
 
 | Facet               | Omeka property       | Authority set                                              |
@@ -302,8 +315,7 @@ Notes:
   discriminator items the research-items mapper uses to split Subject vs Tag
   (`3167` / `22199`) and Country vs geographic location (`3168` / `22431`).
 - **Subjects & tags** also holds the people (set 18), organisations (110) and
-  places (1851) that a public research item (template 10) or publication (set
-  29918) links through `dcterms:subject` (`extra_sources` with
+  places (1851) that a public research item (template 10) or publication (set 29918) links through `dcterms:subject` (`extra_sources` with
   `require_linked_by`). Their Type is their resource class (`class_types`):
   `foaf:Person` → Person, `foaf:Organization` → Organisation,
   `dcterms:Location` → Place; subjects and tags (`fabio:AuthorityFile`) keep

@@ -104,7 +104,7 @@ final class SurfaceBootstrapTest extends TestCase
         self::assertSame('kenya', $bootstrap['initial_query']);
         self::assertSame('research_items', $bootstrap['default_profile']);
         self::assertSame(['facet', 'search', 'export', 'search_all', 'union', 'map', 'suggest', 'suggest_all'], array_keys($bootstrap['endpoints']));
-        self::assertCount(count($registry->all()), $bootstrap['profiles']);
+        self::assertCount(count($registry->forSite('amira')), $bootstrap['profiles']);
         $tab = $bootstrap['profiles'][0];
         self::assertSame([
             'name', 'label', 'kind', 'date_mode', 'show_year', 'year_bounds', 'facets', 'facet_labels',
@@ -186,8 +186,6 @@ final class SurfaceBootstrapTest extends TestCase
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $profiles = $config['dre_search']['profiles'];
-        $profiles['icdl_bibliography']['item_set_id'] = 9001;
-        $profiles['icdl_gdo_events']['item_set_id'] = 9002;
         $registry = ProfileRegistry::fromArray($profiles);
         $logger = new \Laminas\Log\Logger();
         $logger->addWriter(new \Laminas\Log\Writer\Noop());
