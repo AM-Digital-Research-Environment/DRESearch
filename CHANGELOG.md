@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.45.1] - 2026-12-11
+
 **Upgrade:** rebuild the four ICDL corpora (`icdl_bibliography`, `icdl_gdo_events`, `icdl_people`, `icdl_subjects`) once the ICDL records are imported, and place their blocks on pages of the `icdl` site. No `local.config.php` entry is needed any more. No database change.
 
 ### Changed
