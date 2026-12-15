@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-15
+
 **Upgrade:** rebuild Subjects & tags, Languages and Locations (`research_subjects`, `research_languages`, `research_locations`): their schemas gain `chronicle_count`. No database change.
 
 ### Added
