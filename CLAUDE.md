@@ -102,7 +102,9 @@ borrow from each other, but the boundaries below are this module's own.
 - Client: Svelte 5 runes, type-aware ESLint (mark a deliberate fire-and-forget
   promise with `void`), Prettier. Style with DRE-theme's tokens:
   `npm run lint:tokens` runs the theme's rules, vendored into `scripts/lib/` and
-  hash-checked — change them in DRE-theme, never here.
+  hash-checked — change them in DRE-theme, never here. `npm run lint:styles`
+  (Stylelint, DRE-theme's bug-catching set) reads the stylesheets and every
+  component's `<style>`.
 - The DRE theme no longer paints bare `<button>`s (the module dropped its
   `!important` resets in 1.15.2), so the components' single-class rules hold
   without them; the shared outline button is `styles/buttons.css`. Host-theme

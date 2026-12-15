@@ -41,6 +41,7 @@ asset/dist/*.js -whitespace
 /.prettierignore   export-ignore
 /.prettierrc.json  export-ignore
 /eslint.config.js  export-ignore
+/stylelint.config.mjs export-ignore
 /svelte.config.js  export-ignore
 /vite.config.ts    export-ignore
 /playwright.config.ts export-ignore
