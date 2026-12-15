@@ -295,11 +295,28 @@ function summaryTable(pages, measured, runs, problems) {
   return `## Lighthouse (median of ${runs})\n\n${table.join('\n')}\n\n${problems}\n`;
 }
 
+/**
+ * The committed baseline, or null when there is none yet (bootstrap). Read
+ * directly rather than after an existsSync() check, so there is no window in
+ * which the file can change between the check and the read.
+ */
+function readBaseline() {
+  let text;
+  try {
+    text = readFileSync(BASELINE, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+  return JSON.parse(text);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const pages = args.only || PAGES;
-  const hasBaseline = existsSync(BASELINE);
-  const committed = hasBaseline ? JSON.parse(readFileSync(BASELINE, 'utf8')) : { pages: {} };
+  const baseline = readBaseline();
+  const hasBaseline = baseline !== null;
+  const committed = baseline ?? { pages: {} };
   if (!existsSync(join(ROOT, 'asset', 'dist', 'manifest.json'))) {
     throw new Error('asset/dist is not built — run `npm run build` first');
   }
