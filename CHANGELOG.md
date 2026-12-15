@@ -10,6 +10,13 @@ All notable changes to DRE Search are documented here. The project follows
 ### Added
 
 - **Cluster Chronicles counts on term cards (#72).** Subjects & tags, Languages and Locations count the chronicles (template 34) that link a term through `dcterms:subject`, `dcterms:language` or `dcterms:spatial`, shown as "{n} chronicles" beside the research-item and publication counts and as a third sparkline bar. A person, organisation or place named as a subject only by a chronicle is now listed in Subjects & tags. Chronicle subjects and places entered as literals rather than links cannot be counted. "Most research items" stays the only count sort.
+- **Stylelint (#58).** `npm run lint:styles`, part of `npm run lint`, checks the stylesheets and every component's `<style>` with DRE-theme's bug-catching rules (unknown properties, units and selectors, invalid colours, duplicate declarations, `outline: none`).
+- **Tests for the remaining boundaries (#58):** the admin maintenance POST actions, the five jobs, the reindex orchestrator and `bin/dre-search` in PHPUnit; the year slider's thumbs and the mobile filters toggle in Vitest and Playwright.
+
+### Fixed
+
+- **A reindex naming no corpus no longer rebuilds the first one.** `ProfileRegistry::get('')` answers the default profile, so an `IndexSearchProfile` job without a profile, or an admin POST with neither a button nor a corpus (an instance-wide button posted from a site page), rebuilt the first configured corpus. Both are now refused as an unknown search profile.
+- **`bin/dre-search help` lists `--site=<slug>`**, which `reindex` has accepted since 1.47.0.
 
 ## [1.47.0] - 2026-12-11
 

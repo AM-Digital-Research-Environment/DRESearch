@@ -28,14 +28,9 @@ where the module already degrades).
 
 ## Planned
 
-The rest of #58 (coherence review, 2026-11-10): tests for the admin POST
-actions, the jobs, the orchestrator and the CLI, and for the map view beyond
-its initial bounds (now tested), the year slider and the mobile filter drawer
-in the client; the secondary button still
-copied from the theme by hand (`styles/buttons.css`, waiting on the shared
-widgets decision in DRE-theme#37); and every CSS outside a linter beyond the
-token rules. The spacing scale is now read from the tokens and
-`asset/css/dre-search.css` is under Prettier.
+Left from #58 (coherence review, 2026-11-10): the secondary button is still
+copied from the theme by hand (`styles/buttons.css`), waiting on the shared
+widgets decision in DRE-theme#37.
 
 | Item                                                                                                                                                                             | Notes                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |

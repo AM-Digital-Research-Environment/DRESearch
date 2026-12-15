@@ -47,7 +47,7 @@ $out = static function (string $line) use ($quiet): void {
 };
 
 if (in_array($command, ['help', '--help', '-h'], true)) {
-    fwrite(STDOUT, "Usage: dre-search status | drain | reindex <profile>|--all [--allow-shrink] | sync-stopwords [--quiet]\n");
+    fwrite(STDOUT, "Usage: dre-search status | drain | reindex <profile>|--all|--site=<slug> [--allow-shrink] | sync-stopwords [--quiet]\n");
     exit(0);
 }
 

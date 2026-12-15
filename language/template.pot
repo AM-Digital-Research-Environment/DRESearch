@@ -856,7 +856,7 @@ msgstr ""
 msgid "Reindex of “%4$s” corpora queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:305
+#: src/Controller/Admin/MaintenanceController.php:309
 #, php-format
 msgid "Reindex of “%4$s” queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -1167,7 +1167,7 @@ msgstr ""
 msgid "Target audience"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:335
+#: src/Controller/Admin/MaintenanceController.php:339
 msgid "The background job could not be queued. Check the Omeka job runner (PHP CLI path) under Settings."
 msgstr ""
 
@@ -1306,7 +1306,7 @@ msgstr ""
 msgid "Typesense status"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:183 src/Controller/Admin/MaintenanceController.php:299
+#: src/Controller/Admin/MaintenanceController.php:183 src/Controller/Admin/MaintenanceController.php:303
 msgid "Unknown search profile."
 msgstr ""
 

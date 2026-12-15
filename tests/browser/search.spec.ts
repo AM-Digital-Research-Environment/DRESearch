@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { serve } from './fixture';
+import { serve, YEAR_BOUNDS, type ApiStub } from './fixture';
 
 /** axe violations a visitor would hit: serious and critical only. */
 async function seriousViolations(page: Page): Promise<string[]> {
@@ -386,5 +386,134 @@ test.describe('header search bar', () => {
     expect(Math.round(box.width)).toBe(Math.round(fieldBox.width));
     expect(Math.round(box.y)).toBe(Math.round(fieldBox.y + fieldBox.height + 10));
     await expect(field).toHaveCSS('border-top-left-radius', '4px');
+  });
+});
+
+test.describe('the filters toggle', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+  });
+
+  test('on a phone it shows and hides the filters, keeps them open while filtering and counts them', async ({
+    page,
+  }) => {
+    await serve(page);
+    await page.goto('/');
+    await expect(page.getByRole('article').first()).toBeVisible();
+    // The label changes with the state ("Filters" / "Hide filters").
+    const toggle = page.getByRole('button', { name: /^(Filters|Hide filters)/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // Collapsed, the panel is out of the accessibility tree: find it by the id
+    // the toggle controls, then by role once it shows.
+    const controls = await toggle.getAttribute('aria-controls');
+    expect(controls).toBeTruthy();
+    await expect(page.locator(`[id="${controls}"]`)).toBeHidden();
+    const panel = page.getByRole('complementary', { name: 'Filters' });
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAccessibleName('Hide filters');
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('id', controls!);
+    // Focus moves to the panel's first control.
+    await expect(panel.locator(':focus')).toHaveCount(1);
+
+    await panel.getByRole('checkbox', { name: /Audio/ }).check();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(panel).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveText(/Hide filters\s*1/);
+
+    await toggle.click();
+    await expect(page.locator(`[id="${controls}"]`)).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveText(/Filters\s*1/);
+  });
+
+  test('on a wide screen the filters show without a toggle', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await serve(page);
+    await page.goto('/');
+    await expect(page.getByRole('complementary', { name: 'Filters' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeHidden();
+  });
+});
+
+test.describe('year slider', () => {
+  /** The year window of the latest search, or null before the first. */
+  function lastYears(stub: ApiStub): { from: unknown; to: unknown } | null {
+    const last = stub.searches.at(-1);
+    return last ? { from: last.year_from ?? null, to: last.year_to ?? null } : null;
+  }
+
+  test('typed years are at least 16px, so iOS Safari does not zoom on focus', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await serve(page, 'year-block');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Filters', expanded: false }).click();
+    for (const name of ['From', 'To']) {
+      const field = page.getByRole('spinbutton', { name });
+      await expect(field).toBeVisible();
+      const size = await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size, `${name} font size`).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  test('the thumbs follow the keyboard and commit the years in order', async ({ page }) => {
+    const stub = await serve(page, 'year-block');
+    await page.goto('/');
+    await expect(page.getByRole('article').first()).toBeVisible();
+    const lo = page.getByRole('slider', { name: `From (${YEAR_BOUNDS.min}–${YEAR_BOUNDS.max})` });
+    const hi = page.getByRole('slider', { name: `To (${YEAR_BOUNDS.min}–${YEAR_BOUNDS.max})` });
+
+    await lo.focus();
+    await lo.press('ArrowRight');
+    await lo.press('ArrowRight');
+    await lo.press('ArrowRight');
+    await expect(lo).toHaveValue('1903');
+    await expect(page.getByRole('spinbutton', { name: 'From' })).toHaveValue('1903');
+    // The debounce itself is timed in tests/frontend/YearRangeFacet.test.ts;
+    // a loaded browser can space key presses past it, so only the outcome here.
+    await expect.poll(() => lastYears(stub)).toEqual({ from: 1903, to: null });
+
+    // Home on the high thumb stops at the low one rather than crossing it.
+    await hi.focus();
+    await hi.press('Home');
+    await expect(hi).toHaveValue('1903');
+    await expect.poll(() => lastYears(stub)).toEqual({ from: 1903, to: 1903 });
+  });
+
+  test('both thumbs can be dragged with a pointer through the overlaid inputs', async ({
+    page,
+  }) => {
+    const stub = await serve(page, 'year-block');
+    await page.goto('/');
+    await expect(page.getByRole('article').first()).toBeVisible();
+    const lo = page.getByRole('slider', { name: /^From/ });
+    const hi = page.getByRole('slider', { name: /^To/ });
+    const box = (await hi.boundingBox())!;
+    const y = box.y + box.height / 2;
+    // The 1rem thumbs sit inside the track's ends.
+    const thumb = 8;
+    const at = (pct: number) => box.x + thumb + (box.width - 2 * thumb) * pct;
+
+    // The high thumb, from the ceiling to the middle.
+    await page.mouse.move(at(1), y);
+    await page.mouse.down();
+    await page.mouse.move(at(0.5), y, { steps: 8 });
+    await page.mouse.up();
+    const middle = Number(await hi.inputValue());
+    expect(middle).toBeGreaterThan(YEAR_BOUNDS.min + 40);
+    expect(middle).toBeLessThan(YEAR_BOUNDS.max - 40);
+    await expect.poll(() => lastYears(stub)).toEqual({ from: null, to: middle });
+
+    // The low thumb, dragged past the high one, stops on it.
+    await page.mouse.move(at(0), y);
+    await page.mouse.down();
+    await page.mouse.move(at(0.9), y, { steps: 8 });
+    await page.mouse.up();
+    await expect(lo).toHaveValue(String(middle));
+    await expect(hi).toHaveValue(String(middle));
+    await expect.poll(() => lastYears(stub)).toEqual({ from: middle, to: middle });
   });
 });

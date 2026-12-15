@@ -124,14 +124,17 @@ const ENDPOINTS = {
   suggest_all: '/dre-search/api/suggest-all',
 };
 
-function blockPage(title: string): string {
+/** The year slider's bounds on the `year-block` surface. */
+export const YEAR_BOUNDS = { min: 1900, max: 2020 };
+
+function blockPage(title: string, year = false): string {
   const bootstrap = {
     block_id: 5,
     profile: 'research_items',
     card_kind: 'item',
     date_mode: 'single',
-    show_year: false,
-    year_bounds: null,
+    show_year: year,
+    year_bounds: year ? YEAR_BOUNDS : null,
     facets: ['type_s'],
     facet_labels: { type_s: 'Type' },
     default_sort: 'relevance',
@@ -273,11 +276,13 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 
 /**
  * Serve the fixture origin on `page` and return the API stub. `surface` picks
- * the page: a titled block, an untitled block, or the federated results page.
+ * the page: a titled block, an untitled block, a block with the year slider,
+ * or the federated results page.
  */
 export async function serve(
   page: Page,
-  surface: 'block' | 'titled-block' | 'federated' | 'project-records' | 'header' = 'block',
+  surface:
+    'block' | 'titled-block' | 'year-block' | 'federated' | 'project-records' | 'header' = 'block',
 ): Promise<ApiStub> {
   const stub: ApiStub = { failSearches: 0, searches: [] };
 
@@ -292,7 +297,10 @@ export async function serve(
           : surface === 'project-records'
             ? shell(projectRecordsPage(), 'Muslim Youth in Kenya')
             : shell(
-                blockPage(surface === 'titled-block' ? 'Find research items' : ''),
+                blockPage(
+                  surface === 'titled-block' ? 'Find research items' : '',
+                  surface === 'year-block',
+                ),
                 'Collection',
                 surface === 'header' ? headerBars() : '',
               );

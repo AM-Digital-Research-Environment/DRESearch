@@ -38,7 +38,9 @@ final class ReindexOrchestrator
             return ['skipped' => true];
         }
         $this->awaitReady($client, $cancel);
-        $profile = $this->registry->get($profileName);
+        // ProfileRegistry::get('') answers the default profile; a job or CLI
+        // call that names no corpus must fail, not rebuild the first one.
+        $profile = $profileName === '' ? null : $this->registry->get($profileName);
         if ($profile === null) {
             throw new \InvalidArgumentException(sprintf('Unknown search profile "%s".', $profileName));
         }

@@ -294,7 +294,11 @@ class MaintenanceController extends AbstractActionController
                 [$siteLabel],
             );
         } else {
-            $profile = $this->registry->get((string) $this->params()->fromPost('profile', ''));
+            // An empty name is no corpus: ProfileRegistry::get('') answers the
+            // default profile, so a POST naming none (an instance-wide button on
+            // a site page, say) would otherwise rebuild the first corpus.
+            $profileName = (string) $this->params()->fromPost('profile', '');
+            $profile = $profileName === '' ? null : $this->registry->get($profileName);
             if ($profile === null || ($site !== null && !$this->profileAllowedForSite($profile, $site))) {
                 $this->messenger()->addError('Unknown search profile.'); // @translate
                 return $back();
