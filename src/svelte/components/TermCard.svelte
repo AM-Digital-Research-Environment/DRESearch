@@ -24,7 +24,7 @@
    *   ┌──────────────────────────────────────────────────┐
    *   │ Lagos                                       Country │  ← type chip (if any), click to filter
    *   │ [Place of origin] [Current location]                │  ← relationship chips (locations), click to filter
-   *   │ 142 research items · 8 publications                  │  ← association counts
+   *   │ 142 research items · 8 publications · 2 chronicles   │  ← association counts
    *   └──────────────────────────────────────────────────┘
    *
    * Name links to the term's Omeka page; the type chip (present only for corpora
@@ -50,8 +50,10 @@
   const roles = $derived(doc.roles_ss ?? []);
 
   // Association counts — show only the non-zero ones, joined with "·".
-  const counts = $derived(associationCounts(doc, ['items', 'publications']));
-  const series = $derived(associationSeries(doc.item_count, doc.publication_count));
+  const counts = $derived(associationCounts(doc, ['items', 'publications', 'chronicles']));
+  const series = $derived(
+    associationSeries(doc.item_count, doc.publication_count, doc.chronicle_count),
+  );
   // A subject's LCSH heading and Wikidata item; a place's or language's QID.
   const ids = $derived(externalIds(doc.same_as_ss ?? []));
 </script>

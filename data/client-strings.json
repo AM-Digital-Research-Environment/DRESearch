@@ -5,6 +5,8 @@
     "association_counts": "Associations: {values}",
     "chronicle_number": "No. {n}",
     "chronicle_source_label": "Cluster website",
+    "chronicles_one": "{n} chronicle",
+    "chronicles_other": "{n} chronicles",
     "cite": "Cite",
     "clear_all_filters": "Clear all filters",
     "clear_search": "Clear search",

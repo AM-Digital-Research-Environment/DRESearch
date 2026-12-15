@@ -213,6 +213,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
   // Person & value cards.
   publications_one: '{n} publication',
   publications_other: '{n} publications',
+  chronicles_one: '{n} chronicle',
+  chronicles_other: '{n} chronicles',
   records_one: '{n} record',
   records_other: '{n} records',
 
@@ -404,6 +406,11 @@ export function researchItemsLabel(n: number): string {
 /** Pluralised "{n} publications". */
 export function publicationsLabel(n: number): string {
   return plural('publications', n, { n: formatNumber(n) });
+}
+
+/** Pluralised "{n} chronicles" (Cluster Chronicles works). */
+export function chroniclesLabel(n: number): string {
+  return plural('chronicles', n, { n: formatNumber(n) });
 }
 
 /** Pluralised "{n} records". */

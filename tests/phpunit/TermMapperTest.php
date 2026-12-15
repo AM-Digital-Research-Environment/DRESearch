@@ -49,7 +49,7 @@ final class TermMapperTest extends TestCase
     {
         $mapper = new TermMapper($this->configProfile('research_locations'));
         $doc = $mapper->map(
-            $this->record(77, 'Lagos', ['counts' => ['item_count' => 4], 'roles' => ['Place of origin', 'Current location']]),
+            $this->record(77, 'Lagos', ['counts' => ['item_count' => 4, 'chronicle_count' => 1], 'roles' => ['Place of origin', 'Current location']]),
             [
                 'dcterms:type' => [$this->link(3170, 'Geographic location')],
                 'geo:lat' => [$this->literal('6.455')],
@@ -64,6 +64,7 @@ final class TermMapperTest extends TestCase
             'type_s' => 'Geographic location',
             'roles_ss' => ['Place of origin', 'Current location'],
             'item_count' => 4,
+            'chronicle_count' => 1,
             'has_coords' => true,
             'geo' => [6.455, 3.384],
         ], $doc);
@@ -102,6 +103,6 @@ final class TermMapperTest extends TestCase
             ['geo:lat' => [$this->literal('6.455')], 'geo:long' => [$this->literal('3.384')]],
             null,
         );
-        self::assertSame(['id' => '5', 'is_public' => true, 'title' => 'Swahili', 'item_count' => 0, 'publication_count' => 2], $doc);
+        self::assertSame(['id' => '5', 'is_public' => true, 'title' => 'Swahili', 'item_count' => 0, 'publication_count' => 2, 'chronicle_count' => 0], $doc);
     }
 }

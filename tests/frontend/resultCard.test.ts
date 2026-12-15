@@ -94,6 +94,16 @@ describe('association counts', () => {
     expect(associationCounts(doc(), ['items', 'publications'])).toEqual([]);
   });
 
+  it('counts the Cluster Chronicles that name a subject', () => {
+    expect(
+      associationCounts(doc({ item_count: 2, chronicle_count: 1 }), [
+        'items',
+        'publications',
+        'chronicles',
+      ]),
+    ).toEqual(['2 research items', '1 chronicle']);
+  });
+
   it("uses the page locale's plural rules", () => {
     configureI18n('fr', { projects_one: '{n} projet', projects_other: '{n} projets' });
     expect(associationCounts(doc({ project_count: 2 }), ['projects'])).toEqual(['2 projets']);

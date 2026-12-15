@@ -1192,9 +1192,9 @@ return [
                 ],
             ],
 
-            // Languages — item set 19. Both research items and publications link to
-            // a language via dcterms:language, so two reverse counts (items +
-            // publications). No sub-type → no facets.
+            // Languages — item set 19. Research items, publications and Cluster
+            // Chronicles (template 34) link to a language via dcterms:language,
+            // so three reverse counts. No sub-type → no facets.
             'research_languages' => [
                 'label'       => 'Languages', // @translate
                 'placeholder' => 'Search languages…', // @translate
@@ -1217,12 +1217,14 @@ return [
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count'        => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
                     'publication_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
+                    'chronicle_count'   => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
                 ],
 
                 'reverse_links' => [
                     'counts' => [
                         'item_count'        => ['from_template' => 10,    'properties' => ['dcterms:language']],
                         'publication_count' => ['from_item_set' => 29918, 'properties' => ['dcterms:language']],
+                        'chronicle_count'   => ['from_template' => 34,    'properties' => ['dcterms:language']],
                     ],
                 ],
             ],
@@ -1282,6 +1284,7 @@ return [
                     // Reconciled identifiers (ORCID, Wikidata, GND, LCSH): the URIs only, shown as marked links.
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
+                    'chronicle_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
                     // Typesense geopoints use [lat, lng]. Both fields are
                     // mapper-derived from geo:lat / geo:long and optional.
                     'geo'        => ['property' => null, 'type' => 'geopoint', 'facet' => false],
@@ -1295,6 +1298,9 @@ return [
                         // Research items referencing the place as origin OR current
                         // location (deduped — an item counted once even if both).
                         'item_count' => ['from_template' => 10, 'properties' => ['dcterms:spatial', 'dcterms:provenance']],
+                        // Cluster Chronicles (template 34) set in the place. Their
+                        // literal places cannot be counted.
+                        'chronicle_count' => ['from_template' => 34, 'properties' => ['dcterms:spatial']],
                     ],
                     'roles' => [
                         ['label' => 'Place of origin',  'from_template' => 10, 'properties' => ['dcterms:spatial']],
@@ -1306,13 +1312,14 @@ return [
             // Subjects & tags — item set 1852, the same set the research-items
             // Subject / Tag facets read. A term's own dcterms:type (LCSH heading vs
             // tag) drives the Type facet, so this one corpus covers both. Research
-            // items and publications both reference them via dcterms:subject; two
-            // reverse counts (items + publications).
+            // items, publications and Cluster Chronicles (template 34) all
+            // reference them via dcterms:subject; three reverse counts. Chronicle
+            // subjects that are literals rather than links cannot be counted.
             //
             // dcterms:subject also links people (set 18), organisations (110) and
             // places (1851) — Wilhelmine von Bayreuth, the Royal African Company,
-            // Zimbabwe. Those named as a subject by a public research item or
-            // publication are folded in (`require_linked_by`, the same links the
+            // Zimbabwe. Those named as a subject by a public research item,
+            // publication or chronicle are folded in (`require_linked_by`, the same links the
             // counts read, so none has a zero count) and typed by class: Person,
             // Organisation, Place. They stay out of the home banner's
             // Subjects & tags figure (`corpus_count`), being counted as people,
@@ -1330,6 +1337,7 @@ return [
                         'require_linked_by' => [
                             ['properties' => ['dcterms:subject'], 'from_template' => 10],
                             ['properties' => ['dcterms:subject'], 'from_item_set' => 29918],
+                            ['properties' => ['dcterms:subject'], 'from_template' => 34],
                         ],
                         'corpus_count'      => false,
                     ],
@@ -1361,12 +1369,14 @@ return [
                     'same_as_ss' => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'item_count'        => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
                     'publication_count' => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
+                    'chronicle_count'   => ['property' => null, 'type' => 'int32', 'facet' => false, 'sort' => true],
                 ],
 
                 'reverse_links' => [
                     'counts' => [
                         'item_count'        => ['from_template' => 10,    'properties' => ['dcterms:subject']],
                         'publication_count' => ['from_item_set' => 29918, 'properties' => ['dcterms:subject']],
+                        'chronicle_count'   => ['from_template' => 34,    'properties' => ['dcterms:subject']],
                     ],
                 ],
             ],

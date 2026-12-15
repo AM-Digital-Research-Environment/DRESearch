@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild Subjects & tags, Languages and Locations (`research_subjects`, `research_languages`, `research_locations`): their schemas gain `chronicle_count`. No database change.
+
+### Added
+
+- **Cluster Chronicles counts on term cards (#72).** Subjects & tags, Languages and Locations count the chronicles (template 34) that link a term through `dcterms:subject`, `dcterms:language` or `dcterms:spatial`, shown as "{n} chronicles" beside the research-item and publication counts and as a third sparkline bar. A person, organisation or place named as a subject only by a chronicle is now listed in Subjects & tags. Chronicle subjects and places entered as literals rather than links cannot be counted. "Most research items" stays the only count sort.
+
 ## [1.47.0] - 2026-12-11
 
 **Upgrade:** rebuild `icdl_bibliography` and `icdl_people` (`bin/dre-search reindex --site=icdl`, or the new per-site reindex button in Admin → DRE Search) so ICDL venue/publisher fields and editors enter Typesense. No database change.

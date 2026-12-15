@@ -5,9 +5,17 @@
   }
   const { values, label }: Props = $props();
   const max = $derived(Math.max(1, ...values));
+  // 17 viewBox units per bar, drawn at 1/16 rem each: two bars are 2.125rem.
+  const width = $derived(values.length * 17);
 </script>
 
-<svg class="dre-spark" viewBox="0 0 34 14" role="img" aria-label={label}>
+<svg
+  class="dre-spark"
+  viewBox="0 0 {width} 14"
+  style:width="{width / 16}rem"
+  role="img"
+  aria-label={label}
+>
   {#each values as value, i (i)}
     <rect
       x={i * 17 + 2}
@@ -22,7 +30,6 @@
 <style>
   .dre-spark {
     flex: none;
-    width: 2.125rem;
     height: 0.875rem;
     fill: var(--type-entity-term, #d57912);
     opacity: 0.78;

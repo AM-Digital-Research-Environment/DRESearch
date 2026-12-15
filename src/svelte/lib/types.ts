@@ -265,6 +265,8 @@ export interface Doc {
   // Authority-term fields (genres, languages, locations, subjects & tags). Reuses
   // type_s (sub-type, e.g. Country / Tag — absent for genres & languages) and the
   // shared item_count / publication_count association figures.
+  /** Cluster Chronicles linking the term (subjects & tags, languages, locations). */
+  chronicle_count?: number;
 
   // Shared.
   /** Typesense geopoint order: [latitude, longitude]. */

@@ -544,6 +544,7 @@
             "title": "A full record",
             "item_count": 3,
             "publication_count": 6,
+            "chronicle_count": 9,
             "thumbnail_url": "https://example.org/thumb/101.jpg"
         },
         "empty": {
@@ -551,7 +552,8 @@
             "is_public": false,
             "title": "[Unnamed #102]",
             "item_count": 0,
-            "publication_count": 0
+            "publication_count": 0,
+            "chronicle_count": 0
         }
     },
     "research_locations": {
@@ -566,6 +568,7 @@
                 "Member"
             ],
             "item_count": 3,
+            "chronicle_count": 6,
             "thumbnail_url": "https://example.org/thumb/101.jpg",
             "has_coords": true,
             "geo": [
@@ -578,6 +581,7 @@
             "is_public": false,
             "title": "[Unnamed #102]",
             "item_count": 0,
+            "chronicle_count": 0,
             "has_coords": false
         }
     },
@@ -899,6 +903,7 @@
             "type_s": "dcterms:type A",
             "item_count": 3,
             "publication_count": 6,
+            "chronicle_count": 9,
             "thumbnail_url": "https://example.org/thumb/101.jpg"
         },
         "empty": {
@@ -906,7 +911,8 @@
             "is_public": false,
             "title": "[Unnamed #102]",
             "item_count": 0,
-            "publication_count": 0
+            "publication_count": 0,
+            "chronicle_count": 0
         }
     },
     "research_videos": {

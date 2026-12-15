@@ -2,6 +2,7 @@ import type { Doc, Suggestion } from './types';
 import { firstMarked } from './highlight';
 import { externalIds, type ExternalId } from './identifiers';
 import {
+  chroniclesLabel,
   membersLabel,
   peopleLabel,
   projectsLabel,
@@ -140,12 +141,14 @@ export function linkedPeople(
 }
 
 /** A count an authority card can show, in the order the card lists them. */
-export type AssociationKind = 'projects' | 'items' | 'publications' | 'people' | 'members';
+export type AssociationKind =
+  'projects' | 'items' | 'publications' | 'chronicles' | 'people' | 'members';
 
 const ASSOCIATIONS: Record<AssociationKind, (doc: Doc) => [number, (n: number) => string]> = {
   projects: (doc) => [doc.project_count ?? 0, projectsLabel],
   items: (doc) => [doc.item_count ?? 0, researchItemsLabel],
   publications: (doc) => [doc.publication_count ?? 0, publicationsLabel],
+  chronicles: (doc) => [doc.chronicle_count ?? 0, chroniclesLabel],
   people: (doc) => [doc.people_count ?? 0, peopleLabel],
   members: (doc) => [doc.member_count ?? 0, membersLabel],
 };

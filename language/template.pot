@@ -1429,6 +1429,14 @@ msgstr ""
 msgid "{mapped} of {found} matching locations have coordinates."
 msgstr ""
 
+#: src/svelte/lib/i18n.ts (chronicles_one)
+msgid "{n} chronicle"
+msgstr ""
+
+#: src/svelte/lib/i18n.ts (chronicles_other)
+msgid "{n} chronicles"
+msgstr ""
+
 #: src/svelte/lib/i18n.ts (members_one)
 msgid "{n} member"
 msgstr ""
