@@ -8,6 +8,7 @@ use DRESearch\Indexer\ChronicleMapper;
 use DRESearch\Indexer\DocumentAssembler;
 use DRESearch\Indexer\OmekaSourceRepository;
 use DRESearch\Indexer\ProjectMapper;
+use DRESearch\Indexer\PublicationMapper;
 use DRESearch\Indexer\ReverseLinkMapper;
 use DRESearch\Test\Support\MapperFixtures;
 use DRESearch\Test\Support\RecordingMapper;
@@ -120,6 +121,44 @@ final class DocumentAssemblerTest extends TestCase
 
         self::assertSame('Essay', $docs[0]['type_s'] ?? null, 'The class read by the source reaches the mapper.');
         self::assertArrayNotHasKey('type_s', $docs[1]);
+    }
+
+    /**
+     * The ICDL bibliography after its Wikidata reconciliation: the work's
+     * item is a public URI identifier beside a private `icdl:<id>` literal, and
+     * names, venue and language are URI values labelled with the record's
+     * text. The card gets the Wikidata link; every name field keeps the label.
+     */
+    public function testAReconciledIcdlRecordKeepsItsLabelsAndGainsItsWikidataItem(): void
+    {
+        $profile = $this->configProfile('icdl_bibliography');
+        $this->item(51695, 'A Cyborg Manifesto', 35, [51693]);
+        $this->classify(51695, 'bibo:AcademicArticle');
+        $this->uriValue(51695, 'dcterms:identifier', 'http://www.wikidata.org/entity/Q29014379', 'Q29014379');
+        $this->literalValue(51695, 'dcterms:identifier', 'icdl:1234', false);
+        $this->uriValue(51695, 'dcterms:creator', 'http://www.wikidata.org/entity/Q253407', 'Donna Haraway');
+        $this->literalValue(51695, 'dcterms:creator', 'Doe, Jane');
+        $this->uriValue(51695, 'bibo:editor', 'http://www.wikidata.org/entity/Q6409990', 'Kimberle Crenshaw');
+        $this->uriValue(51695, 'dcterms:isPartOf', 'http://www.wikidata.org/entity/Q1404511', 'Feminist Studies');
+        $this->uriValue(51695, 'dcterms:publisher', 'http://www.wikidata.org/entity/Q1', 'Feminist Studies, Inc.');
+        $this->uriValue(51695, 'dcterms:language', 'http://www.wikidata.org/entity/Q1860', 'en');
+        $this->item(51696, 'Not reconciled', 35, [51693]);
+        $this->literalValue(51696, 'dcterms:identifier', 'icdl:5678', false);
+        $this->literalValue(51696, 'dcterms:language', 'fr');
+        $source = new OmekaSourceRepository($this->db, $profile);
+
+        $docs = (new DocumentAssembler($source, new PublicationMapper($profile), $profile))->documents($source->rows([51695, 51696]));
+
+        self::assertSame(['http://www.wikidata.org/entity/Q29014379'], $docs[0]['same_as_ss'] ?? null, 'Only the public Wikidata link, never the ICDL id.');
+        self::assertSame('Academic article', $docs[0]['type_s'] ?? null);
+        self::assertSame(['Donna Haraway', 'Doe, Jane'], $docs[0]['author_ss'] ?? null);
+        self::assertSame(['Kimberle Crenshaw'], $docs[0]['editor_ss'] ?? null);
+        self::assertSame(['Donna Haraway', 'Doe, Jane', 'Kimberle Crenshaw'], $docs[0]['creator_ss'] ?? null);
+        self::assertSame(['Feminist Studies'], $docs[0]['container_ss'] ?? null);
+        self::assertSame(['Feminist Studies, Inc.'], $docs[0]['publisher_ss'] ?? null);
+        self::assertSame(['en'], $docs[0]['language_ss'] ?? null, 'A language URI facets on its label, as a literal code does.');
+        self::assertArrayNotHasKey('same_as_ss', $docs[1]);
+        self::assertSame(['fr'], $docs[1]['language_ss'] ?? null);
     }
 
     /** A person who appears only in a podcast or a research section still has roles. */

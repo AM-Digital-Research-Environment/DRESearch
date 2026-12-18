@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** rebuild the ICDL corpora (`bin/dre-search reindex --site=icdl`, or **Reindex icdl corpora** in Admin → DRE Search): `icdl_bibliography`'s schema gains `same_as_ss`, and the bibliography's Wikidata reconciliation rewrote its records. No database change.
+
+### Added
+
+- **Wikidata links on ICDL bibliography cards.** A reconciled record's Wikidata item (its public `dcterms:identifier` URI) appears in the card's action row with the Wikidata mark, as on Publications, and travels in the JSON export. The record's private ICDL identifier is never read. Names, venues, publishers and languages reconciled as Wikidata URI values are indexed by their label, as before, so the facets, the Author / Editor filter and the creators index keep working.
+
 ## [1.48.0] - 2026-12-15
 
 **Upgrade:** rebuild Subjects & tags, Languages and Locations (`research_subjects`, `research_languages`, `research_locations`): their schemas gain `chronicle_count`. No database change.

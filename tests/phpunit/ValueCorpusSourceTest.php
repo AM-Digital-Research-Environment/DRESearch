@@ -64,6 +64,22 @@ final class ValueCorpusSourceTest extends TestCase
         self::assertSame('value', $docs[0]['_kind']);
     }
 
+    public function testAReconciledNameCountsUnderItsLabel(): void
+    {
+        $this->item(1, 'Reconciled', null, [7]);
+        $this->uriValue(1, 'dcterms:creator', 'http://www.wikidata.org/entity/Q253407', 'Donna Haraway');
+        $this->item(2, 'Not reconciled', null, [7]);
+        $this->literalValue(2, 'bibo:editor', 'Donna Haraway');
+
+        $docs = (new ValueCorpusSource($this->db, $this->people()))->documents();
+
+        self::assertSame(
+            [['Donna Haraway', 2]],
+            array_map(static fn(array $d): array => [$d['title'], $d['record_count']], $docs),
+            'A Wikidata URI value counts as its label, the same name as the literal.',
+        );
+    }
+
     public function testOnlyAValueCorpusIsBuiltThisWay(): void
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';

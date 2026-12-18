@@ -58,6 +58,14 @@ of its own, which name the site (`sites: ['icdl']`) and never appear on AMIRA:
 See [profile-configuration.md](profile-configuration.md#corpora-of-one-site) for
 site scoping and the `value` kind.
 
+The bibliography is reconciled with Wikidata (MongoDB2OmekaS): a record's work
+is a public URI `dcterms:identifier` (the QID as label) beside a private
+`icdl:<id>` literal, which is never read, and its names, venue, publisher and
+language are URI values whose label is the record's own text. The indexer reads
+those labels exactly as it reads literals, so the facets, bylines and the two
+value corpora are unchanged; the identifier URI becomes `same_as_ss`, the card's
+Wikidata link, as on Publications.
+
 ## Research items (`research_items`) — resource template 10
 
 | Facet               | Omeka property       | Authority set                                              |

@@ -1441,7 +1441,14 @@ return [
                     'language_ss'  => ['property' => 'dcterms:language', 'label' => 'Language', 'array' => true],
                 ],
 
+                // The Wikidata reconciliation writes names, venues, publishers
+                // and languages as URI values labelled with the record's text:
+                // the fields below read the label, as they read a literal.
                 'display_fields' => [
+                    // The work's Wikidata item (a public URI value; the record's
+                    // own `icdl:<id>` is a private literal, never read), shown
+                    // as the card's marked Wikidata link.
+                    'same_as_ss'   => ['property' => 'dcterms:identifier', 'type' => 'string[]', 'facet' => false, 'index' => false],
                     'author_ss'    => ['property' => 'dcterms:creator',  'type' => 'string[]', 'facet' => false],
                     'editor_ss'    => ['property' => 'bibo:editor',      'type' => 'string[]', 'facet' => false],
                     'container_ss' => ['property' => 'dcterms:isPartOf', 'type' => 'string[]', 'facet' => false],
