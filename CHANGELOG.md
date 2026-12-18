@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-18
+
 **Upgrade:** rebuild the ICDL corpora (`bin/dre-search reindex --site=icdl`, or **Reindex icdl corpora** in Admin → DRE Search): `icdl_bibliography`'s schema gains `same_as_ss`, and the bibliography's Wikidata reconciliation rewrote its records. No database change.
 
 ### Added
