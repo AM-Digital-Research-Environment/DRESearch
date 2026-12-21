@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-21
+
 **Upgrade:** no rebuild and no database change: every site keeps the corpora it searches until an administrator saves a selection for it. A site's own corpus is built by reindexing it after turning it on. An operator-configured search-only key (`TYPESENSE_SEARCH_API_KEY` or the config form) is not re-scoped: extend it to each `dre_site_<site id>_items_current` alias you enable. A minted key follows by itself.
 
 ### Added
