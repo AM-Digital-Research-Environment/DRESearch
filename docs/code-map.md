@@ -40,7 +40,10 @@ DRESearch/
 │   ├── Settings/                    # The profile contract everything else is parameterised by
 │   │   ├── SearchProfile.php        #   one corpus, from a dre_search.profiles.<name> block (incl.
 │   │   │                            #   each kind's suggestion subtitle, SUBTITLE_DEFAULTS)
-│   │   ├── ProfileRegistry.php      #   all of them; the first is the default
+│   │   ├── ProfileRegistry.php      #   all of them; the first is the default; forSite(), and
+│   │   │                            #   each site's generated corpus (site_items_<id>)
+│   │   ├── SiteSelection.php        #   the corpora an admin chose for one site (site_setting),
+│   │   ├── SiteSelectionStore.php   #   read for every site in one query (docs/site-corpora.md)
 │   │   ├── Definition/              #   Field / Date / Sort definitions, SourceScope
 │   │   ├── SourcePredicate.php      #   the SQL membership rule (template, item set, extra sources)
 │   │   │                            #   shared by indexing, ScopeMatcher and CorpusCounts
@@ -223,7 +226,8 @@ DRESearch/
 │   ├── maplibre-pins.yml            # weekly MapLibre lockstep with DRE Visualizations
 │   └── codeql.yml
 └── docs/                            # architecture · code-map · data-model · operations ·
-                                     #   profile-configuration · public-api · upgrade-1.17
+                                     #   profile-configuration · public-api · site-corpora ·
+                                     #   upgrade-1.17
 ```
 
 ## Where to start

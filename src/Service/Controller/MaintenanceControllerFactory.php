@@ -12,6 +12,7 @@ use DRESearch\Search\PopularModeration;
 use DRESearch\Search\TypesenseClientProvider;
 use DRESearch\Search\TypesenseSearchKeyProvider;
 use DRESearch\Settings\ProfileRegistry;
+use DRESearch\Settings\SiteSelectionStore;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 
@@ -33,6 +34,8 @@ final class MaintenanceControllerFactory implements FactoryInterface
             $container->get(TypesenseSearchKeyProvider::class),
             // The same default as ReindexOrchestratorFactory, which enforces it.
             (float) ($config['operations']['min_retained_ratio'] ?? 0.5),
+            new SiteSelectionStore($connection),
+            is_array($config['site_corpus'] ?? null),
         );
     }
 }

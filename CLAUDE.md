@@ -47,6 +47,10 @@ borrow from each other, but the boundaries below are this module's own.
   and a block layout (a row in `Settings\BlockProfiles::LAYOUTS`); a new kind
   adds a mapper (one line in `Indexer\MapperRegistry`) and a card
   (docs/profile-configuration.md).
+  Which corpora a _site_ searches is not config: it is a site setting chosen
+  under Sites → {site} → DRE Search, keyed by site id, with the config's
+  `sites` as the default, and a site may get a generated `site_items_<id>`
+  corpus (docs/site-corpora.md). A new sub-site never needs a config entry.
 - **Typesense is optional.** No host or key: the module installs, the site runs,
   the blocks say search is unavailable (`TypesenseClientProvider`). Every
   integration degrades rather than fails.

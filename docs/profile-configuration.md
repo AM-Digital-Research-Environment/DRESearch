@@ -161,6 +161,13 @@ alone must stay confidential out of every listed set.
 
 ## Corpora of one site
 
+An administrator can choose which corpora a site searches, and give it a corpus
+of its own research items, under **Sites → *{site}* → DRE Search**, with no
+config change; that choice, stored per site id, replaces what follows for that
+site. [Corpora per site](site-corpora.md) is the design, and the `site_corpus`
+key below configures the generated corpus. The config remains the default for
+every site nobody configured.
+
 A profile may name the Omeka sites it belongs to with `sites`, a list of site
 slugs. A site that some profile names searches only the profiles naming it:
 its federated page, header bar, tab counts and merged stream. Every other site
@@ -219,12 +226,35 @@ whole at every rebuild (`Indexer\ValueCorpusSource`); saving a record queues no
 work for it, so its counts follow the records at the next rebuild of the value
 corpus.
 
+### A site's own corpus
+
+`site_corpus` shapes the corpus a site gets when its administrator ticks
+*This site’s research items*: the `base` profile's kind, mapping, facets,
+fields, sorts and source scope, narrowed to the site's items
+(`item_site.site_id`), as profile `site_items_<site id>` on `collection` with
+`{site}` replaced by the site id. The base's `restricted_fulltext` is never
+carried over.
+
+```php
+'site_corpus' => [
+    'base'       => 'research_items',
+    'label'      => 'Research items',
+    'collection' => 'dre_site_{site}_items_current',
+],
+```
+
+Set it to `null` in `local.config.php` to offer no site corpora. Profile names
+of the form `site_items_<number>` are reserved for these corpora. The block
+layout **This site’s research items search** (`dreSearchSiteItems`) searches the
+corpus of the site its page belongs to.
+
 ### Merged stream per site
 
 `federated.union_profiles` scopes the merged stream of the sites that claim no
 corpora, limited to their corpora whatever it lists. A claiming site merges
 the list under its slug in `federated.site_union_profiles`, or else all its
-corpora:
+corpora that are not value corpora; of those it shares with AMIRA, only the
+ones `union_profiles` lists, so the term corpora keep their own tabs there too:
 
 ```php
 'site_union_profiles' => ['icdl' => ['icdl_bibliography', 'icdl_gdo_events']],

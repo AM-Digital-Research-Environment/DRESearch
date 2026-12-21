@@ -18,6 +18,7 @@ use DRESearch\Job\SyncStopwords;
 use DRESearch\Search\PopularModeration;
 use DRESearch\Search\TypesenseClientProvider;
 use DRESearch\Settings\ProfileRegistry;
+use DRESearch\Settings\SiteSelectionStore;
 use DRESearch\Test\Support\SqliteMysqlConnection;
 use Laminas\Http\Request;
 use Laminas\Http\Response;
@@ -68,6 +69,15 @@ final class MaintenanceActionsTest extends TestCase
             . ' status TEXT NOT NULL, decided_by INTEGER NULL, decided_at TEXT NOT NULL, PRIMARY KEY (profile, query_hash))',
         );
         $this->db->executeStatement('CREATE TABLE dre_search_cache (cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at TEXT NOT NULL)');
+        $this->db->executeStatement(
+            'CREATE TABLE dre_search_profile_state (profile TEXT PRIMARY KEY, status TEXT, dirty INTEGER NOT NULL DEFAULT 0,'
+            . ' dirty_reason TEXT, dirty_revision TEXT, updated_at TEXT)',
+        );
+        $this->db->executeStatement('CREATE TABLE site (id INTEGER PRIMARY KEY, slug TEXT NOT NULL)');
+        $this->db->executeStatement('CREATE TABLE site_setting (id TEXT NOT NULL, site_id INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY (id, site_id))');
+        foreach ([1 => 'amira', 2 => 'liberia', 3 => 'icdl', 4 => 'wm2w'] as $id => $slug) {
+            $this->db->insert('site', ['id' => $id, 'slug' => $slug]);
+        }
     }
 
     // Reindex and the other maintenance buttons
@@ -216,6 +226,69 @@ final class MaintenanceActionsTest extends TestCase
         ], $this->flashes);
     }
 
+    // The corpora a site searches
+
+    public function testASiteAdminChoosesTheSitesCorpora(): void
+    {
+        $this->site = $this->site('liberia', 'Liberia', true, 2);
+        $this->call('siteCorporaAction', [
+            'corpora_mode' => 'custom',
+            'corpora' => ['research_items', 'research_people', 'no_such_corpus', 'site_items_4'],
+        ]);
+
+        $saved = (new SiteSelectionStore($this->db))->all();
+        self::assertCount(1, $saved);
+        self::assertSame(2, $saved[0]->siteId);
+        self::assertSame(['research_items', 'research_people'], $saved[0]->profiles, 'Only configured corpora are saved.');
+        self::assertFalse($saved[0]->ownCorpus);
+        self::assertSame([['success', 'Saved the corpora this site searches.']], $this->flashes);
+        self::assertSame([['admin/site/slug/dre-search', ['site-slug' => 'liberia'], ['fragment' => 'dre-search-corpora']]], $this->redirects);
+        self::assertSame([], $this->jobs, 'Saving queues no rebuild.');
+    }
+
+    /**
+     * Turning a site's own corpus on pauses it until a rebuild: no write
+     * queued work for it while it was off, so an old generation may hold a
+     * record made private since. Saving it again leaves the state alone.
+     */
+    public function testTurningOnASitesOwnCorpusPausesItUntilItIsRebuilt(): void
+    {
+        $this->site = $this->site('wm2w', 'Two wheels', true, 4);
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'own_corpus' => '1']);
+
+        $saved = (new SiteSelectionStore($this->db))->all();
+        self::assertTrue($saved[0]->ownCorpus);
+        self::assertSame('1', (string) $this->db->fetchOne("SELECT dirty FROM dre_search_profile_state WHERE profile = 'site_items_4'"));
+        self::assertStringContainsString('Reindex this site’s research items', (string) $this->flashes[0][1]);
+
+        $this->db->executeStatement("UPDATE dre_search_profile_state SET dirty = 0 WHERE profile = 'site_items_4'");
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'own_corpus' => '1', 'corpora' => ['research_items']]);
+        self::assertSame('0', (string) $this->db->fetchOne("SELECT dirty FROM dre_search_profile_state WHERE profile = 'site_items_4'"));
+    }
+
+    public function testASiteGoesBackToTheDefault(): void
+    {
+        $this->site = $this->site('wm2w', 'Two wheels', true, 4);
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'corpora' => ['research_items']]);
+        $this->call('siteCorporaAction', ['corpora_mode' => 'default', 'corpora' => ['research_items']]);
+        self::assertSame([], (new SiteSelectionStore($this->db))->all());
+        self::assertSame('This site now searches the module’s default corpora.', $this->flashes[1][1]);
+    }
+
+    public function testChoosingCorporaNeedsUpdateRightsAPostAndAToken(): void
+    {
+        $this->site = $this->site('wm2w', 'Two wheels', false, 4);
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'own_corpus' => '1']);
+        $this->site = $this->site('wm2w', 'Two wheels', true, 4);
+        $this->call('siteCorporaAction', null);
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'csrf' => 'forged']);
+        self::assertSame([], (new SiteSelectionStore($this->db))->all());
+        self::assertSame([
+            ['error', 'You do not have permission to manage search for this site.'],
+            ['error', 'Invalid form submission. Please try again.'],
+        ], $this->flashes);
+    }
+
     // Popular-search moderation
 
     public function testAGetModeratesNothing(): void
@@ -309,7 +382,7 @@ final class MaintenanceActionsTest extends TestCase
      * Run an action as a POST (or a GET when $post is null), with the CSRF
      * token added unless the post names its own.
      *
-     * @param ?array<string,string> $post
+     * @param ?array<string,string|list<string>> $post
      * @param array<string,string> $query
      */
     private function call(
@@ -321,14 +394,20 @@ final class MaintenanceActionsTest extends TestCase
     ): void {
         $logger = (new Logger())->addWriter($this->log = new Mock());
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $selections = new SiteSelectionStore($this->db);
         $controller = new MaintenanceController(
             $provider ?? new TypesenseClientProvider('typesense.test', 8108, 'http', 'test'),
-            ProfileRegistry::fromArray($config['dre_search']['profiles']),
+            ProfileRegistry::fromArray($config['dre_search']['profiles'], $selections->all(), $config['dre_search']['site_corpus']),
             new RebuildStateStore($this->db),
             new ChangeQueue($this->db),
             null,
             250,
             $moderation ? new PopularModeration($this->db) : null,
+            [],
+            null,
+            0.5,
+            $selections,
+            true,
         );
         $controller->setPluginManager($this->plugins($logger));
 
@@ -460,15 +539,21 @@ final class MaintenanceActionsTest extends TestCase
         return $form;
     }
 
-    private function site(string $slug, string $title = 'A site', bool $allowed = true): SiteRepresentation
+    private function site(string $slug, string $title = 'A site', bool $allowed = true, int $id = 1): SiteRepresentation
     {
-        return new class ($slug, $title, $allowed) extends SiteRepresentation {
+        return new class ($slug, $title, $allowed, $id) extends SiteRepresentation {
             /** The representation's own constructor needs an entity and an API adapter; none is read here. */
             public function __construct(
                 private readonly string $siteSlug,
                 private readonly string $siteTitle,
                 private readonly bool $allowed,
+                private readonly int $siteId,
             ) {
+            }
+
+            public function id(): int
+            {
+                return $this->siteId;
             }
 
             public function slug(): string

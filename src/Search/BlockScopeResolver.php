@@ -58,7 +58,19 @@ final class BlockScopeResolver
             // let anyone enumerate which block ids exist.
             throw new RequestValidationException('invalid_block_scope', 'The requested block scope is not available.');
         }
-        $expected = \DRESearch\Settings\BlockProfiles::profileFor((string) ($row['layout'] ?? ''));
+        $layout = (string) ($row['layout'] ?? '');
+        // The page's site names the profile of a site-corpus block
+        // (BlockProfiles::SITE_CORPUS): a block of one site can never scope a
+        // search of another site's corpus.
+        $siteId = null;
+        if (\DRESearch\Settings\BlockProfiles::isSiteCorpusLayout($layout)) {
+            $site = $this->connection->executeQuery(
+                'SELECT site_id FROM site_page WHERE id = :id',
+                ['id' => (int) ($row['page_id'] ?? 0)],
+            )->fetchOne();
+            $siteId = $site === false ? null : (int) $site;
+        }
+        $expected = \DRESearch\Settings\BlockProfiles::profileFor($layout, $siteId);
         if ($expected === null || $expected !== $profile) {
             throw new RequestValidationException('invalid_block_scope', 'The requested block scope is not available.');
         }

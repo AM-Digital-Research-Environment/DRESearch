@@ -6,11 +6,12 @@ namespace DRESearch\Settings;
 
 /**
  * The set of search profiles (corpora) the module exposes, built from
- * `dre_search.profiles` config. The first profile is the default — used when a
- * request or block omits an explicit profile name (back-compat with the
- * single-corpus era, where everything was "research items").
+ * `dre_search.profiles` config and the sites' saved selections. The first
+ * profile is the default — used when a request or block omits an explicit
+ * profile name (back-compat with the single-corpus era, where everything was
+ * "research items").
  *
- * Two things are settled here, before any profile is built:
+ * Three things are settled here, before any profile is built:
  *
  *   - **Dormant profiles.** A profile marked `optional` with neither a
  *     `template_id` nor an `item_set_id` is left out, as if it were not
@@ -22,49 +23,100 @@ namespace DRESearch\Settings;
  *   - **Value corpora** (`kind: value`) read the records of the profile their
  *     `values_of` names, so they take that profile's source scope (template,
  *     item set, extra sources) unless they set their own, and go dormant with it.
+ *   - **A site's own corpus.** A site whose saved selection asks for one gets a
+ *     generated profile, `site_items_<site id>`: the `site_corpus.base`
+ *     profile's mapping and source scope narrowed to the site's items
+ *     (`item_site`), on an alias of its own (docs/site-corpora.md).
  */
 final class ProfileRegistry
 {
+    /** The generated corpus's defaults ({@see siteCorpusConfig()}). */
+    public const SITE_CORPUS_DEFAULTS = [
+        'base'       => 'research_items',
+        'label'      => 'Research items',
+        'collection' => 'dre_site_{site}_items_current',
+    ];
+
     /** @var array<string,SearchProfile> */
     private readonly array $profiles;
 
-    /** @var array<string,true> site slugs some configured profile names, dormant or not */
+    /** @var array<string,true> site slugs some configured profile names, dormant or not, or that saved a selection */
     private readonly array $claimedSites;
+
+    /** @var array<string,SiteSelection> the saved selections, by site slug */
+    private readonly array $selections;
+
+    /** @var array<string,true> the generated corpora's names */
+    private readonly array $siteCorpora;
 
     /**
      * @param array<string,SearchProfile> $profiles
      * @param list<string> $claimedSites site slugs named by profiles, including dormant ones
+     * @param list<SiteSelection> $selections the sites' saved selections
      */
-    public function __construct(array $profiles, array $claimedSites = [])
+    public function __construct(array $profiles, array $claimedSites = [], array $selections = [])
     {
         $this->profiles = $profiles;
         $claimed = [];
-        foreach ($profiles as $profile) {
+        foreach ($claimedSites as $site) {
+            $claimed[(string) $site] = true;
+        }
+        $siteCorpora = [];
+        foreach ($profiles as $name => $profile) {
+            if (SiteSelection::siteOfCorpus((string) $name) !== null && $profile->siteId() !== null) {
+                $siteCorpora[(string) $name] = true;
+                continue;
+            }
             foreach ($profile->sites() as $site) {
                 $claimed[$site] = true;
             }
         }
-        foreach ($claimedSites as $site) {
-            $claimed[(string) $site] = true;
+        $bySlug = [];
+        foreach ($selections as $selection) {
+            $bySlug[$selection->slug] = $selection;
+            $claimed[$selection->slug] = true;
         }
         $this->claimedSites = $claimed;
+        $this->selections = $bySlug;
+        $this->siteCorpora = $siteCorpora;
     }
 
-    public static function fromArray(array $profilesConfig): self
+    /**
+     * @param array<string,mixed> $profilesConfig `dre_search.profiles`
+     * @param list<SiteSelection> $selections the sites' saved selections ({@see SiteSelectionStore})
+     * @param array<string,mixed>|null $siteCorpus `dre_search.site_corpus`; null turns sites' own corpora off
+     */
+    public static function fromArray(array $profilesConfig, array $selections = [], ?array $siteCorpus = null): self
     {
         $configs = [];
         foreach ($profilesConfig as $name => $config) {
             if (!is_array($config)) {
                 throw new \InvalidArgumentException(sprintf('Search profile "%s" must be an object.', (string) $name));
             }
+            if (SiteSelection::siteOfCorpus((string) $name) !== null) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Search profile "%s": names of the form site_items_<id> are reserved for sites\' own corpora.',
+                    (string) $name,
+                ));
+            }
             $configs[(string) $name] = $config;
+        }
+        // Each site's own corpus, generated after the configured ones: the
+        // first configured profile stays the default.
+        $generated = [];
+        foreach ($selections as $selection) {
+            if ($selection->ownCorpus && $siteCorpus !== null) {
+                $generated[SiteSelection::corpusName($selection->siteId)] = self::siteCorpusConfig($siteCorpus, $configs, $selection);
+            }
         }
         $profiles = [];
         $collections = [];
         $claimedSites = [];
-        foreach ($configs as $name => $config) {
-            foreach ((array) ($config['sites'] ?? []) as $site) {
-                $claimedSites[] = (string) $site;
+        foreach ($configs + $generated as $name => $config) {
+            if (!isset($generated[$name])) {
+                foreach ((array) ($config['sites'] ?? []) as $site) {
+                    $claimedSites[] = (string) $site;
+                }
             }
             if (($config['kind'] ?? null) === SearchProfile::VALUE_KIND) {
                 $config = self::withSourceScope($name, $config, $configs);
@@ -100,7 +152,39 @@ final class ProfileRegistry
                 ));
             }
         }
-        return new self($profiles, $claimedSites);
+        return new self($profiles, $claimedSites, $selections);
+    }
+
+    /**
+     * A site's own corpus: the base profile's config (its kind, mapping,
+     * facets, fields, sorts and source scope), narrowed to the site's items by
+     * `site_id`, listed on that site only, on an alias named after the site
+     * id. The base's restricted full text is not carried over: discovery
+     * through a private text is an operator's opt-in per corpus, never
+     * widened to a generated one. A dormant base leaves it dormant.
+     *
+     * @param array<string,mixed> $siteCorpus
+     * @param array<string,array<string,mixed>> $configs
+     * @return array<string,mixed>
+     */
+    private static function siteCorpusConfig(array $siteCorpus, array $configs, SiteSelection $selection): array
+    {
+        $siteCorpus += self::SITE_CORPUS_DEFAULTS;
+        $baseName = (string) $siteCorpus['base'];
+        $base = $configs[$baseName] ?? null;
+        if ($base === null || ($base['kind'] ?? 'item') === SearchProfile::VALUE_KIND) {
+            throw new \InvalidArgumentException(sprintf('site_corpus.base must name a configured record corpus, not "%s".', $baseName));
+        }
+        $collection = (string) $siteCorpus['collection'];
+        if (!str_contains($collection, '{site}')) {
+            throw new \InvalidArgumentException('site_corpus.collection must contain {site}, so each site has its own alias.');
+        }
+        unset($base['restricted_fulltext']);
+        $base['site_id'] = $selection->siteId;
+        $base['sites'] = [$selection->slug];
+        $base['label'] = (string) $siteCorpus['label'];
+        $base['collection'] = str_replace('{site}', (string) $selection->siteId, $collection);
+        return $base;
     }
 
     /**
@@ -172,26 +256,101 @@ final class ProfileRegistry
     }
 
     /**
+     * The configured profiles, without the sites' generated corpora: what a
+     * site's selection may list.
+     *
+     * @return list<SearchProfile>
+     */
+    public function configured(): array
+    {
+        return array_values(array_filter(
+            $this->profiles,
+            fn(SearchProfile $profile): bool => !$this->isSiteCorpus($profile),
+        ));
+    }
+
+    /** Whether a profile is a site's generated corpus. */
+    public function isSiteCorpus(SearchProfile $profile): bool
+    {
+        return isset($this->siteCorpora[$profile->name()]);
+    }
+
+    /** A site's own corpus, when its selection enables one and the base is active. */
+    public function siteCorpus(int $siteId): ?SearchProfile
+    {
+        $name = SiteSelection::corpusName($siteId);
+        return isset($this->siteCorpora[$name]) ? $this->profiles[$name] : null;
+    }
+
+    /** The site's saved selection, or null while it follows the module's default. */
+    public function selection(?string $slug): ?SiteSelection
+    {
+        return $slug !== null ? ($this->selections[$slug] ?? null) : null;
+    }
+
+    /**
      * The corpora a site's federated surfaces show (the header bar, the results
-     * page's tabs, the merged stream): those that name the site in `sites`
-     * when some profile claims it (none, while its corpora are dormant), else
-     * those that name no site. AMIRA's corpora name none; the ICDL corpora name
-     * `icdl`, so neither site ever searches the other's.
+     * page's tabs, the merged stream):
+     *
+     *   1. its saved selection, with its own corpus first;
+     *   2. else, when some configured profile names the site in `sites`, those
+     *      (none, while its corpora are dormant);
+     *   3. else those that name no site.
+     *
+     * AMIRA's corpora name none; the ICDL corpora name `icdl`, so neither site
+     * ever searches the other's. A selected value corpus is listed only with
+     * its source, whose tab its cards open.
      *
      * @return list<SearchProfile>
      */
     public function forSite(?string $slug): array
     {
+        $selection = $this->selection($slug);
+        if ($selection !== null) {
+            $chosen = array_flip($selection->profiles);
+            $list = [];
+            $own = $selection->ownCorpus ? $this->siteCorpus($selection->siteId) : null;
+            if ($own !== null) {
+                $list[] = $own;
+            }
+            foreach ($this->profiles as $name => $profile) {
+                if (isset($chosen[$name]) && !$this->isSiteCorpus($profile)) {
+                    $list[] = $profile;
+                }
+            }
+            $names = array_flip(array_map(static fn(SearchProfile $p): string => $p->name(), $list));
+            return array_values(array_filter(
+                $list,
+                static fn(SearchProfile $p): bool => !$p->isValueCorpus() || isset($names[$p->valuesOf()['profile'] ?? '']),
+            ));
+        }
         $claimed = $slug !== null && isset($this->claimedSites[$slug]);
         return array_values(array_filter(
             $this->profiles,
-            static fn(SearchProfile $profile): bool => $claimed
+            fn(SearchProfile $profile): bool => !$this->isSiteCorpus($profile) && ($claimed
                 ? in_array($slug, $profile->sites(), true)
-                : $profile->sites() === [],
+                : $profile->sites() === []),
         ));
     }
 
-    /** Whether some configured profile, dormant or not, names the site. */
+    /**
+     * Whether a page block of this corpus may render on a site: a corpus of no
+     * site renders anywhere (as it always has); a corpus of particular sites
+     * renders on those its config names and on those that selected it; a
+     * site's own corpus, on that site only.
+     */
+    public function allowedOnSite(SearchProfile $profile, string $slug): bool
+    {
+        if ($this->isSiteCorpus($profile)) {
+            return in_array($profile, $this->forSite($slug), true);
+        }
+        if ($profile->sites() === [] || in_array($slug, $profile->sites(), true)) {
+            return true;
+        }
+        return in_array($profile, $this->forSite($slug), true);
+    }
+
+    /** Whether the site has corpora of its own: a saved selection, or a configured profile, dormant or not, that names it. */
     public function claimsSite(?string $slug): bool
     {
         return $slug !== null && isset($this->claimedSites[$slug]);
@@ -199,7 +358,7 @@ final class ProfileRegistry
 
     /**
      * Site slugs claimed by any configured profile (active or dormant), in
-     * config order.
+     * config order, then those with a saved selection, by site id.
      *
      * @return list<string>
      */

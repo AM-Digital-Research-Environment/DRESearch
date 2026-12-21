@@ -225,4 +225,19 @@ describe('suggestionUrl', () => {
       '/s/icdl/item/51700',
     );
   });
+
+  it('follows a site served at the root of its own host', () => {
+    const base = 'https://wm2w.example.org/item';
+    expect(suggestionUrl(base, { id: '51700', title: 'An article' })).toBe(
+      'https://wm2w.example.org/item/51700',
+    );
+    expect(
+      suggestionUrl(base, {
+        id: 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3',
+        title: 'Bicycle',
+        filter_profile: 'site_items_4',
+        filter_field: 'subject_ss',
+      }),
+    ).toBe('https://wm2w.example.org/dre-search?profile=site_items_4&f.subject_ss=Bicycle');
+  });
 });

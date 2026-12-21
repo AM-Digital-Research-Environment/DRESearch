@@ -11,6 +11,7 @@
  * @var array{requested:bool,heartbeat:?string,alive:bool}|null $worker
  * @var array{source:string, scope:list<string>, actions:?list<string>, collections:?list<string>, problem:?string, detail:?string, failure:?array{at:string,message:string}}|null $search_key
  * @var array{enabled:bool, store:bool, analytics:bool, min_count:int, limit:int, profiles:list<array{name:string, label:string, more:int, rows:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>, hidden:list<array{q:string, count:?int, status:string, shown:bool, decided_at:?string}>}>} $popular
+ * @var array{custom:bool, own_offered:bool, own:bool, editable:bool, profiles:list<array{name:string, label:string, checked:bool, source:?string}>}|null $corpora on a site's screen
  */
 $currentSite = $site ?? null;
 $reindexUrl = $currentSite !== null
@@ -121,6 +122,60 @@ $form->prepare();
     </tbody>
 </table>
 <?php endforeach; ?>
+
+<?php $corpora = $corpora ?? null; ?>
+<?php if ($currentSite !== null && $corpora !== null): ?>
+<h2 id="dre-search-corpora"><?= $this->escapeHtml($this->translate('Corpora on this site')) ?></h2>
+<p>
+    <?= $this->escapeHtml($this->translate('Which corpora this site’s search page, header search bar and merged results cover. A site without a selection follows the module’s default: the corpora its configuration names for the site, else AMIRA’s.')) ?>
+</p>
+<?php if ($corpora['editable']): ?>
+<form method="post" action="<?= $this->escapeHtmlAttr($this->url('admin/site/slug/dre-search/corpora', ['site-slug' => $currentSite->slug()])) ?>">
+    <?= $this->formHidden($form->get('csrf')) ?>
+    <fieldset>
+        <legend><?= $this->escapeHtml($this->translate('Corpora')) ?></legend>
+        <p>
+            <label>
+                <input type="radio" name="corpora_mode" value="default"<?= $corpora['custom'] ? '' : ' checked' ?>>
+                <?= $this->escapeHtml($this->translate('Use the module’s default')) ?>
+            </label>
+        </p>
+        <p>
+            <label>
+                <input type="radio" name="corpora_mode" value="custom"<?= $corpora['custom'] ? ' checked' : '' ?>>
+                <?= $this->escapeHtml($this->translate('Choose this site’s corpora')) ?>
+            </label>
+        </p>
+        <?php if ($corpora['own_offered']): ?>
+        <p>
+            <label>
+                <input type="checkbox" name="own_corpus" value="1"<?= $corpora['own'] ? ' checked' : '' ?>>
+                <strong><?= $this->escapeHtml($this->translate('This site’s research items')) ?></strong>
+            </label>
+            <br><small><?= $this->escapeHtml($this->translate('A corpus of its own: the research items assigned to this site, with the research-item facets. Reindex it after turning it on. The block “This site’s research items search” shows it on a page.')) ?></small>
+        </p>
+        <?php endif; ?>
+        <ul style="list-style:none; padding-inline-start:0;">
+            <?php foreach ($corpora['profiles'] as $c): ?>
+            <li>
+                <label>
+                    <input type="checkbox" name="corpora[]" value="<?= $this->escapeHtmlAttr($c['name']) ?>"<?= $c['checked'] ? ' checked' : '' ?>>
+                    <?= $this->escapeHtml($this->translate($c['label'])) ?> <code><?= $this->escapeHtml($c['name']) ?></code>
+                </label>
+                <?php if ($c['source'] !== null): ?>
+                    <small><?= $this->escapeHtml(sprintf($this->translate('(shown only with %s)'), $c['source'])) ?></small>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <p><small><?= $this->escapeHtml($this->translate('The ticked corpora apply only when “Choose this site’s corpora” is selected.')) ?></small></p>
+    </fieldset>
+    <button type="submit" class="button"><?= $this->escapeHtml($this->translate('Save corpora')) ?></button>
+</form>
+<?php else: ?>
+<p><?= $this->escapeHtml($corpora['custom'] ? $this->translate('This site searches the corpora chosen for it.') : $this->translate('This site follows the module’s default.')) ?></p>
+<?php endif; ?>
+<?php endif; ?>
 
 <?php $searchKey = $search_key ?? null; ?>
 <?php if ($searchKey !== null): ?>

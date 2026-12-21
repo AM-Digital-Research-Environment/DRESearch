@@ -13,7 +13,9 @@ DRE Search is an Omeka S module with three boundaries:
 
 Each corpus is a typed profile. Its source scope, collection alias, facets,
 fields, date model, and sorts form the contract shared by schema generation,
-mapping, validation, and UI bootstrap.
+mapping, validation, and UI bootstrap. Which corpora a site searches is a site
+setting where an administrator saved one, else the config; a site may also have
+a generated corpus of its own research items ([corpora per site](site-corpora.md)).
 
 ## Indexing and visibility
 

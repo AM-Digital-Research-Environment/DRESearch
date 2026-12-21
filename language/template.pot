@@ -4,26 +4,35 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: view/dre-search/admin/maintenance/index.phtml:292
+#: view/dre-search/admin/maintenance/index.phtml:347
 #, php-format
 msgid "%d more candidates await review; they are listed here as you decide on these."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:82
+#: view/dre-search/admin/maintenance/index.phtml:83
 #, php-format
 msgid "%d pending changes — more than can be hidden individually. Search resumes once the worker applies them."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:85
+#: view/dre-search/admin/maintenance/index.phtml:86
 #, php-format
 msgid "%d records hidden from public search until their changes are applied"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:77
+#: view/dre-search/admin/maintenance/index.phtml:166
+#, php-format
+msgid "(shown only with %s)"
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:155
+msgid "A corpus of its own: the research items assigned to this site, with the research-item facets. Reindex it after turning it on. The block “This site’s research items search” shows it on a page."
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:78
 msgid "A full rebuild is required before this corpus answers again."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:347
+#: view/dre-search/admin/maintenance/index.phtml:402
 #, php-format
 msgid "A rebuild that would keep less than %s%% of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended."
 msgstr ""
@@ -44,39 +53,39 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:343
+#: view/dre-search/admin/maintenance/index.phtml:398
 msgid "Allow a smaller corpus"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:171
+#: view/dre-search/admin/maintenance/index.phtml:226
 #, php-format
 msgid "Applying changes — last heartbeat %s UTC."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:280
+#: view/dre-search/admin/maintenance/index.phtml:335
 msgid "Approve"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:206
+#: src/Controller/Admin/MaintenanceController.php:213
 #, php-format
 msgid "Approved “%1$s”: it can now appear among the popular searches of %2$s."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:241
+#: view/dre-search/admin/maintenance/index.phtml:296
 #, php-format
 msgid "Approved, not shown: no longer run %d times, or it now finds nothing"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:242
+#: view/dre-search/admin/maintenance/index.phtml:297
 #, php-format
 msgid "Approved, not shown: outside the top %d"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:238
+#: view/dre-search/admin/maintenance/index.phtml:293
 msgid "Approved: shown once popular searches are turned on"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:237
+#: view/dre-search/admin/maintenance/index.phtml:292
 msgid "Approved: shown to visitors"
 msgstr ""
 
@@ -104,7 +113,7 @@ msgstr ""
 msgid "Author / Editor"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:230
+#: view/dre-search/admin/maintenance/index.phtml:285
 msgid "Awaiting review"
 msgstr ""
 
@@ -120,8 +129,12 @@ msgstr ""
 msgid "Browse the items instead."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:173
+#: view/dre-search/admin/maintenance/index.phtml:228
 msgid "Changes are waiting for a worker. One starts with the next edit or search; use \"Retry pending changes\" to start it now."
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:146
+msgid "Choose this site’s corpora"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (cite)
@@ -160,15 +173,15 @@ msgstr ""
 msgid "Cluster website"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:47
+#: view/dre-search/admin/maintenance/index.phtml:48
 msgid "Collection alias"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:397
+#: view/dre-search/admin/maintenance/index.phtml:452
 msgid "Configure the Typesense connection before reindexing."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:31
+#: view/dre-search/admin/maintenance/index.phtml:32
 msgid "Configured"
 msgstr ""
 
@@ -196,11 +209,19 @@ msgstr ""
 msgid "Copy link"
 msgstr ""
 
+#: view/dre-search/admin/maintenance/index.phtml:136
+msgid "Corpora"
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:128
+msgid "Corpora on this site"
+msgstr ""
+
 #: src/svelte/lib/i18n.ts (facet_search_failed)
 msgid "Could not load facet values. Edit your search to retry."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:190
+#: view/dre-search/admin/maintenance/index.phtml:245
 msgid "Count"
 msgstr ""
 
@@ -208,7 +229,7 @@ msgstr ""
 msgid "Country"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:391
+#: view/dre-search/admin/maintenance/index.phtml:446
 msgid "Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server."
 msgstr ""
 
@@ -228,15 +249,15 @@ msgstr ""
 msgid "DOI"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:22 view/dre-search/admin/maintenance/index.phtml:26
+#: view/dre-search/admin/maintenance/index.phtml:23 view/dre-search/admin/maintenance/index.phtml:27
 msgid "DRE Search"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:84
+#: src/Controller/Admin/MaintenanceController.php:90
 msgid "DRE Search is missing its vendor/ directory, so search is unavailable. Install the DRESearch.zip release asset or run \"composer install --no-dev\" in the module directory."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:79
+#: src/Controller/Admin/MaintenanceController.php:85
 #, php-format
 msgid "DRE Search requires PHP %1$s or newer and this server runs PHP %2$s, so search is unavailable."
 msgstr ""
@@ -249,15 +270,15 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:265 view/dre-search/admin/maintenance/index.phtml:302
+#: view/dre-search/admin/maintenance/index.phtml:320 view/dre-search/admin/maintenance/index.phtml:357
 msgid "Decision"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:289 view/dre-search/admin/maintenance/index.phtml:41 view/dre-search/admin/maintenance/index.phtml:357
+#: src/Controller/Admin/MaintenanceController.php:296 view/dre-search/admin/maintenance/index.phtml:42 view/dre-search/admin/maintenance/index.phtml:412
 msgid "Default site"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:185
+#: src/Site/BlockLayout/SearchBlock.php:199
 msgid "Default sort"
 msgstr ""
 
@@ -273,7 +294,7 @@ msgstr ""
 msgid "Digitisation method"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:49
+#: view/dre-search/admin/maintenance/index.phtml:50
 msgid "Documents indexed"
 msgstr ""
 
@@ -325,7 +346,7 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:151
+#: src/Site/BlockLayout/SearchBlock.php:165
 msgid "Filters to show"
 msgstr ""
 
@@ -381,25 +402,25 @@ msgstr ""
 msgid "Has research items"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:209
+#: src/Controller/Admin/MaintenanceController.php:216
 #, php-format
 msgid "Hid “%1$s” from the popular searches of %2$s."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:233
+#: view/dre-search/admin/maintenance/index.phtml:288
 msgid "Hidden"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:301
+#: view/dre-search/admin/maintenance/index.phtml:356
 msgid "Hidden on"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:296
+#: view/dre-search/admin/maintenance/index.phtml:351
 #, php-format
 msgid "Hidden queries (%d)"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:284
+#: view/dre-search/admin/maintenance/index.phtml:339
 msgid "Hide"
 msgstr ""
 
@@ -443,7 +464,7 @@ msgstr ""
 msgid "Identifiers in other registers"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:175
+#: view/dre-search/admin/maintenance/index.phtml:230
 msgid "Idle — no changes waiting."
 msgstr ""
 
@@ -455,11 +476,11 @@ msgstr ""
 msgid "In:"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:166
+#: view/dre-search/admin/maintenance/index.phtml:221
 msgid "Incremental worker"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:50
+#: view/dre-search/admin/maintenance/index.phtml:51
 msgid "Index state"
 msgstr ""
 
@@ -467,11 +488,11 @@ msgstr ""
 msgid "Institution"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:140
+#: src/Site/BlockLayout/SearchBlock.php:154
 msgid "Intro HTML (optional)"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:178 src/Controller/Admin/MaintenanceController.php:255
+#: src/Controller/Admin/MaintenanceController.php:185 src/Controller/Admin/MaintenanceController.php:262 src/Controller/Admin/MaintenanceController.php:387
 msgid "Invalid form submission. Please try again."
 msgstr ""
 
@@ -503,12 +524,12 @@ msgstr ""
 msgid "Languages search"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:159
+#: view/dre-search/admin/maintenance/index.phtml:214
 #, php-format
 msgid "Last attempt to create it (%1$s UTC): %2$s"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:51
+#: view/dre-search/admin/maintenance/index.phtml:52
 msgid "Last run"
 msgstr ""
 
@@ -536,11 +557,11 @@ msgstr ""
 msgid "Locations search"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:210
+#: src/Site/BlockLayout/SearchBlock.php:224
 msgid "Locked filter (optional)"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:26
+#: view/dre-search/admin/maintenance/index.phtml:27
 msgid "Maintenance"
 msgstr ""
 
@@ -580,11 +601,11 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:64
+#: view/dre-search/admin/maintenance/index.phtml:65
 msgid "No"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:204
+#: view/dre-search/admin/maintenance/index.phtml:259
 msgid "No analytics data is available yet."
 msgstr ""
 
@@ -600,15 +621,15 @@ msgstr ""
 msgid "No matching locations have coordinates."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:196
+#: src/Controller/Admin/MaintenanceController.php:203
 msgid "No moderation decision was submitted."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:224
+#: view/dre-search/admin/maintenance/index.phtml:279
 msgid "No popular-query analytics are available. Provision analytics below; candidates appear here as visitors search."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:223
+#: view/dre-search/admin/maintenance/index.phtml:278
 msgid "No query has become a candidate yet."
 msgstr ""
 
@@ -620,7 +641,7 @@ msgstr ""
 msgid "No results to export."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:35
+#: view/dre-search/admin/maintenance/index.phtml:36
 msgid "No — set the connection under Modules → DRE Search → Configure."
 msgstr ""
 
@@ -628,7 +649,7 @@ msgstr ""
 msgid "No. {n}"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:73
+#: view/dre-search/admin/maintenance/index.phtml:74
 msgid "Not built"
 msgstr ""
 
@@ -640,7 +661,7 @@ msgstr ""
 msgid "Oldest first"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:88
+#: view/dre-search/admin/maintenance/index.phtml:89
 #, php-format
 msgid "Oldest pending change: %s UTC"
 msgstr ""
@@ -697,7 +718,7 @@ msgstr ""
 msgid "Pictured"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:212
+#: src/Site/BlockLayout/SearchBlock.php:226
 msgid "Pins this block to a subset, Typesense filter_by syntax. Example: section_ss:=`Mobilities`"
 msgstr ""
 
@@ -709,7 +730,7 @@ msgstr ""
 msgid "Place of origin"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:141
+#: src/Site/BlockLayout/SearchBlock.php:155
 msgid "Plain HTML rendered above the search."
 msgstr ""
 
@@ -729,19 +750,19 @@ msgstr ""
 msgid "Podcasts search"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:182
+#: view/dre-search/admin/maintenance/index.phtml:237
 msgid "Popular and zero-result queries reveal missing terminology and cataloguing gaps. Analytics is optional and requires Typesense search analytics with persistent storage."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:207 src/svelte/lib/i18n.ts (popular_searches)
+#: view/dre-search/admin/maintenance/index.phtml:262 src/svelte/lib/i18n.ts (popular_searches)
 msgid "Popular searches"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:216
+#: view/dre-search/admin/maintenance/index.phtml:271
 msgid "Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:219
+#: view/dre-search/admin/maintenance/index.phtml:274
 msgid "Popular-search decisions cannot be read: run the DRE Search upgrade under Modules. Until then no popular search is shown."
 msgstr ""
 
@@ -769,27 +790,27 @@ msgstr ""
 msgid "Protocol"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:388
+#: view/dre-search/admin/maintenance/index.phtml:443
 msgid "Provision analytics"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:127
+#: view/dre-search/admin/maintenance/index.phtml:182
 msgid "Public search key"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:75
+#: view/dre-search/admin/maintenance/index.phtml:76
 msgid "Public search paused"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:132
+#: view/dre-search/admin/maintenance/index.phtml:187
 msgid "Public searches use a search-only key the module created with the API key."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:134
+#: view/dre-search/admin/maintenance/index.phtml:189
 msgid "Public searches use the API key: no search-only key could be found or created."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:130
+#: view/dre-search/admin/maintenance/index.phtml:185
 msgid "Public searches use the search-only key configured for the module."
 msgstr ""
 
@@ -805,7 +826,7 @@ msgstr ""
 msgid "Publisher"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:189 view/dre-search/admin/maintenance/index.phtml:262 view/dre-search/admin/maintenance/index.phtml:299
+#: view/dre-search/admin/maintenance/index.phtml:244 view/dre-search/admin/maintenance/index.phtml:317 view/dre-search/admin/maintenance/index.phtml:354
 msgid "Query"
 msgstr ""
 
@@ -813,15 +834,15 @@ msgstr ""
 msgid "RIS — Zotero, EndNote (.ris)"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:381
+#: view/dre-search/admin/maintenance/index.phtml:436
 msgid "Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:323
+#: view/dre-search/admin/maintenance/index.phtml:378
 msgid "Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:336
+#: view/dre-search/admin/maintenance/index.phtml:391
 msgid "Rebuilds every index across all sites in one background job, one corpus at a time."
 msgstr ""
 
@@ -833,30 +854,30 @@ msgstr ""
 msgid "Records of this project"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:321 view/dre-search/admin/maintenance/index.phtml:368
+#: view/dre-search/admin/maintenance/index.phtml:376 view/dre-search/admin/maintenance/index.phtml:423
 msgid "Reindex"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:362
+#: view/dre-search/admin/maintenance/index.phtml:417
 #, php-format
 msgid "Reindex %s corpora"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:333
+#: view/dre-search/admin/maintenance/index.phtml:388
 msgid "Reindex all corpora"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:278
+#: src/Controller/Admin/MaintenanceController.php:285
 #, php-format
 msgid "Reindex of all corpora queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:293
+#: src/Controller/Admin/MaintenanceController.php:300
 #, php-format
 msgid "Reindex of “%4$s” corpora queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:309
+#: src/Controller/Admin/MaintenanceController.php:316
 #, php-format
 msgid "Reindex of “%4$s” queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -925,20 +946,20 @@ msgstr ""
 msgid "Result types"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:200
+#: src/Site/BlockLayout/SearchBlock.php:214
 msgid "Results per page"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:268
+#: src/Controller/Admin/MaintenanceController.php:275
 #, php-format
 msgid "Retry of pending changes queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:331
+#: view/dre-search/admin/maintenance/index.phtml:386
 msgid "Retry pending changes"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:282 view/dre-search/admin/maintenance/index.phtml:310
+#: view/dre-search/admin/maintenance/index.phtml:337 view/dre-search/admin/maintenance/index.phtml:365
 msgid "Revoke"
 msgstr ""
 
@@ -946,12 +967,24 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:162
+#: view/dre-search/admin/maintenance/index.phtml:173
+msgid "Save corpora"
+msgstr ""
+
+#: src/Controller/Admin/MaintenanceController.php:416
+msgid "Saved the corpora this site searches."
+msgstr ""
+
+#: src/Controller/Admin/MaintenanceController.php:414
+msgid "Saved. Reindex this site’s research items to build its own corpus: public search leaves it out until then."
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:217
 #, php-format
 msgid "Scope it needs: documents:search on %s."
 msgstr ""
 
-#: src/View/Helper/SearchBar.php:73 view/common/navigation-link-form/dre-search-results.phtml:13 view/dre-search/admin/maintenance/index.phtml:46 view/dre-search/admin/maintenance/index.phtml:187
+#: src/View/Helper/SearchBar.php:71 view/common/navigation-link-form/dre-search-results.phtml:13 view/dre-search/admin/maintenance/index.phtml:47 view/dre-search/admin/maintenance/index.phtml:242
 msgid "Search"
 msgstr ""
 
@@ -968,11 +1001,11 @@ msgstr ""
 msgid "Search YouTube videos…"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:180 view/dre-search/admin/maintenance/index.phtml:385
+#: view/dre-search/admin/maintenance/index.phtml:235 view/dre-search/admin/maintenance/index.phtml:440
 msgid "Search analytics"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:274
+#: src/Controller/Admin/MaintenanceController.php:281
 #, php-format
 msgid "Search analytics provisioning queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
@@ -1065,7 +1098,7 @@ msgstr ""
 msgid "Search the ICDL bibliography…"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:135
+#: view/dre-search/admin/maintenance/index.phtml:190
 msgid "Search works, but with more privileges than it needs. Configure a search-only key under Modules → DRE Search → Configure, or let the API key create keys."
 msgstr ""
 
@@ -1077,7 +1110,7 @@ msgstr ""
 msgid "Search-only key"
 msgstr ""
 
-#: src/View/Helper/SearchBar.php:61
+#: src/View/Helper/SearchBar.php:58
 msgid "Search…"
 msgstr ""
 
@@ -1089,7 +1122,7 @@ msgstr ""
 msgid "Series"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:48
+#: view/dre-search/admin/maintenance/index.phtml:49
 msgid "Server reachable"
 msgstr ""
 
@@ -1097,11 +1130,11 @@ msgstr ""
 msgid "Share and export"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:188
+#: view/dre-search/admin/maintenance/index.phtml:243
 msgid "Signal"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:41 view/dre-search/admin/maintenance/index.phtml:357
+#: view/dre-search/admin/maintenance/index.phtml:42 view/dre-search/admin/maintenance/index.phtml:412
 #, php-format
 msgid "Site: %s"
 msgstr ""
@@ -1126,16 +1159,16 @@ msgstr ""
 msgid "Spokesperson"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:264
+#: view/dre-search/admin/maintenance/index.phtml:319
 msgid "Status"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:272
+#: src/Controller/Admin/MaintenanceController.php:279
 #, php-format
 msgid "Stopword and synonym sync queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:375
+#: view/dre-search/admin/maintenance/index.phtml:430
 msgid "Stopwords and synonyms"
 msgstr ""
 
@@ -1155,7 +1188,7 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:378
+#: view/dre-search/admin/maintenance/index.phtml:433
 msgid "Sync stopwords and synonyms"
 msgstr ""
 
@@ -1167,7 +1200,7 @@ msgstr ""
 msgid "Target audience"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:339
+#: src/Controller/Admin/MaintenanceController.php:443
 msgid "The background job could not be queued. Check the Omeka job runner (PHP CLI path) under Settings."
 msgstr ""
 
@@ -1175,7 +1208,7 @@ msgstr ""
 msgid "The complete text is not publicly accessible."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:220
+#: src/Controller/Admin/MaintenanceController.php:227
 msgid "The decision could not be saved. If the module was just updated, run its upgrade under Modules."
 msgstr ""
 
@@ -1183,7 +1216,7 @@ msgstr ""
 msgid "The export could not be completed."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:148
+#: view/dre-search/admin/maintenance/index.phtml:203
 msgid "The key may do more than search the module’s collections. Give public search a key with only the documents:search action, on the module’s collection aliases only."
 msgstr ""
 
@@ -1203,16 +1236,44 @@ msgstr ""
 msgid "The search service is not reachable right now."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:213
+#: view/dre-search/admin/maintenance/index.phtml:171
+msgid "The ticked corpora apply only when “Choose this site’s corpora” is selected."
+msgstr ""
+
+#: src/Controller/Admin/MaintenanceController.php:220
 #, php-format
 msgid "There was no decision on “%1$s” for %2$s to withdraw."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:216
+#: src/Controller/Admin/MaintenanceController.php:223
 msgid "This query can never be shown to visitors (too short or long, or shaped like personal data)."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:263 view/dre-search/admin/maintenance/index.phtml:300
+#: view/dre-search/admin/maintenance/index.phtml:176
+msgid "This site follows the module’s default."
+msgstr ""
+
+#: src/Site/BlockLayout/SearchBlock.php:138
+msgid "This site has no research-items corpus of its own yet, so the block shows nothing. Enable one under DRE Search in this site’s admin, then reindex it."
+msgstr ""
+
+#: src/Controller/Admin/MaintenanceController.php:395
+msgid "This site now searches the module’s default corpora."
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:176
+msgid "This site searches the corpora chosen for it."
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:153
+msgid "This site’s research items"
+msgstr ""
+
+#: src/Settings/BlockProfiles.php:98
+msgid "This site’s research items search"
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:318 view/dre-search/admin/maintenance/index.phtml:355
 msgid "Times run"
 msgstr ""
 
@@ -1224,7 +1285,7 @@ msgstr ""
 msgid "Title (A–Z)"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:130
+#: src/Site/BlockLayout/SearchBlock.php:144
 msgid "Title (optional)"
 msgstr ""
 
@@ -1268,11 +1329,11 @@ msgstr ""
 msgid "Typesense API key"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:145
+#: view/dre-search/admin/maintenance/index.phtml:200
 msgid "Typesense could not be asked about the key:"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:147
+#: view/dre-search/admin/maintenance/index.phtml:202
 msgid "Typesense has no single key matching the configured one."
 msgstr ""
 
@@ -1280,20 +1341,20 @@ msgstr ""
 msgid "Typesense host"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:260
+#: src/Controller/Admin/MaintenanceController.php:267
 msgid "Typesense is not configured. Set the connection under Modules → DRE Search → Configure."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:140
+#: view/dre-search/admin/maintenance/index.phtml:195
 #, php-format
 msgid "Typesense lets it: %s, on %s."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:146
+#: view/dre-search/admin/maintenance/index.phtml:201
 msgid "Typesense no longer has the key the module created; a new one is created with the next search."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:92
+#: view/dre-search/admin/maintenance/index.phtml:93
 #, php-format
 msgid "Typesense rejected %d record(s); they are out of search until fixed and saved again:"
 msgstr ""
@@ -1302,15 +1363,15 @@ msgstr ""
 msgid "Typesense search-only key (optional)"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:28
+#: view/dre-search/admin/maintenance/index.phtml:29
 msgid "Typesense status"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:183 src/Controller/Admin/MaintenanceController.php:303
+#: src/Controller/Admin/MaintenanceController.php:190 src/Controller/Admin/MaintenanceController.php:310
 msgid "Unknown search profile."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:284
+#: src/Controller/Admin/MaintenanceController.php:291
 msgid "Unknown search site."
 msgstr ""
 
@@ -1320,6 +1381,10 @@ msgstr ""
 
 #: src/svelte/lib/i18n.ts (map_gesture_windows)
 msgid "Use Ctrl + scroll to zoom the map"
+msgstr ""
+
+#: view/dre-search/admin/maintenance/index.phtml:140
+msgid "Use the module’s default"
 msgstr ""
 
 #: src/svelte/lib/i18n.ts (map_gesture_mobile)
@@ -1334,7 +1399,7 @@ msgstr ""
 msgid "Used server-side only. Leave blank to keep the saved secret. A saved key takes precedence over the TYPESENSE_API_KEY environment variable; clear it to use the environment."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:60
+#: view/dre-search/admin/maintenance/index.phtml:61
 msgid "Value index (rebuilt whole)"
 msgstr ""
 
@@ -1342,7 +1407,7 @@ msgstr ""
 msgid "View as"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:210
+#: view/dre-search/admin/maintenance/index.phtml:265
 #, php-format
 msgid "Visitors see a query in the empty search box only once an editor approves it here. A candidate was run at least %1$d times and found something, but anyone can repeat a search until it counts: read each one before approving it. Up to %2$d approved queries are shown per corpus, most-run first."
 msgstr ""
@@ -1351,16 +1416,20 @@ msgstr ""
 msgid "Watch"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:152
+#: view/dre-search/admin/maintenance/index.phtml:130
+msgid "Which corpora this site’s search page, header search bar and merged results cover. A site without a selection follows the module’s default: the corpora its configuration names for the site, else AMIRA’s."
+msgstr ""
+
+#: src/Site/BlockLayout/SearchBlock.php:166
 msgid "Which facets appear in the sidebar."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:211
+#: src/Controller/Admin/MaintenanceController.php:218
 #, php-format
 msgid "Withdrew the decision on “%1$s” for %2$s: it is back in review and not shown."
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:169
+#: view/dre-search/admin/maintenance/index.phtml:224
 msgid "Worker state is unavailable."
 msgstr ""
 
@@ -1368,15 +1437,15 @@ msgstr ""
 msgid "Year"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:33 view/dre-search/admin/maintenance/index.phtml:64
+#: view/dre-search/admin/maintenance/index.phtml:34 view/dre-search/admin/maintenance/index.phtml:65
 msgid "Yes"
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:172
+#: src/Controller/Admin/MaintenanceController.php:179 src/Controller/Admin/MaintenanceController.php:381
 msgid "You do not have permission to manage search for this site."
 msgstr ""
 
-#: src/Controller/Admin/MaintenanceController.php:248
+#: src/Controller/Admin/MaintenanceController.php:255
 msgid "You do not have permission to reindex search for this site."
 msgstr ""
 
@@ -1396,11 +1465,11 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:362
+#: view/dre-search/admin/maintenance/index.phtml:417
 msgid "default site"
 msgstr ""
 
-#: view/dre-search/admin/maintenance/index.phtml:112
+#: view/dre-search/admin/maintenance/index.phtml:113
 msgid "documents imported"
 msgstr ""
 
@@ -1417,7 +1486,7 @@ msgstr ""
 msgid "not set"
 msgstr ""
 
-#: src/Site/BlockLayout/SearchBlock.php:162
+#: src/Site/BlockLayout/SearchBlock.php:176
 msgid "range slider"
 msgstr ""
 

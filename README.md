@@ -52,6 +52,11 @@ filtered on it). A site whose corpora name it searches only those, on its
 blocks, header bar and results page; AMIRA's never list them
 ([profile configuration](docs/profile-configuration.md#corpora-of-one-site)).
 
+Any other site, such as a project showcase, gets a search without a release:
+under **Sites → _{site}_ → DRE Search** an administrator chooses the corpora it
+searches and may give it a corpus of its own, the research items assigned to
+the site, then reindexes ([corpora per site](docs/site-corpora.md)).
+
 All are **search profiles**: independent Typesense collections + facet/index
 mappings, all config-driven. Adding a further corpus of an existing kind is a
 profile plus a block layout row (`Settings\BlockProfiles::LAYOUTS`); a new kind
@@ -433,6 +438,8 @@ by key, from Omeka's `config/local.config.php`
   behind each corpus
 - [Operations and rebuild recovery](docs/operations.md)
 - [Profile configuration](docs/profile-configuration.md)
+- [Corpora per site](docs/site-corpora.md): a site's chosen corpora and its own
+  research items
 - [Public API](docs/public-api.md)
 - [Upgrading to 1.17](docs/upgrade-1.17.md)
 - [Contributing](CONTRIBUTING.md): checks, budgets, versions and releases

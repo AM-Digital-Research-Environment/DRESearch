@@ -826,13 +826,17 @@ final class SearchProxy
         }
         $ownProfiles = $this->registry->forSite($site);
         $own = array_map(static fn(SearchProfile $p): string => $p->name(), $ownProfiles);
-        // A claiming site without a site_union_profiles override merges all of
-        // its own non-value corpora instead of intersecting the default site's
+        // A claiming site without a site_union_profiles override merges its
+        // own non-value corpora instead of intersecting the default site's
         // union_profiles (which would otherwise be empty and throw HTTP 400).
+        // A corpus of the default pool that a site selected merges only where
+        // union_profiles merges it on AMIRA: the term corpora keep their tabs.
         if ($site !== null && $this->registry->claimsSite($site)) {
+            $shared = array_map('strval', $this->unionProfiles);
             return array_values(array_map(
                 static fn(SearchProfile $p): string => $p->name(),
-                array_filter($ownProfiles, static fn(SearchProfile $p): bool => !$p->isValueCorpus()),
+                array_filter($ownProfiles, static fn(SearchProfile $p): bool => !$p->isValueCorpus()
+                    && ($p->sites() !== [] || $shared === [] || in_array($p->name(), $shared, true))),
             ));
         }
         $names = $this->unionProfiles !== [] ? $this->unionProfiles : $own;

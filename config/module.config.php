@@ -89,6 +89,10 @@ return [
             'dreSearchIcdlGdoEvents'    => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchIcdlPeople'       => Service\BlockLayout\SearchBlockFactory::class,
             'dreSearchIcdlSubjects'     => Service\BlockLayout\SearchBlockFactory::class,
+            // A site's own research items: the corpus of the site whose page
+            // the block is on (ProfileRegistry::siteCorpus()), so one layout
+            // serves every sub-site that enables one.
+            'dreSearchSiteItems'        => Service\BlockLayout\SearchBlockFactory::class,
         ],
     ],
 
@@ -332,6 +336,13 @@ return [
                                                     'defaults' => ['action' => 'siteModerate'],
                                                 ],
                                             ],
+                                            'corpora' => [
+                                                'type'    => \Laminas\Router\Http\Literal::class,
+                                                'options' => [
+                                                    'route'    => '/corpora',
+                                                    'defaults' => ['action' => 'siteCorpora'],
+                                                ],
+                                            ],
                                         ],
                                     ],
                                 ],
@@ -400,6 +411,7 @@ return [
                 'pages'         => [
                     ['route' => 'admin/site/slug/dre-search/reindex', 'visible' => false],
                     ['route' => 'admin/site/slug/dre-search/moderate', 'visible' => false],
+                    ['route' => 'admin/site/slug/dre-search/corpora', 'visible' => false],
                 ],
             ],
         ],
@@ -489,6 +501,18 @@ return [
             'site_union_profiles' => [
                 'icdl' => ['icdl_bibliography', 'icdl_gdo_events'],
             ],
+        ],
+
+        // A site's own corpus, enabled per site under Sites → {site} → DRE
+        // Search ("This site's research items"): the `base` profile's mapping,
+        // facets and source scope narrowed to the site's items (item_site),
+        // generated as `site_items_<site id>` on `collection` with {site}
+        // replaced by the site id. Set to null to offer no site corpora.
+        // docs/site-corpora.md.
+        'site_corpus' => [
+            'base'       => 'research_items',
+            'label'      => 'Research items', // @translate
+            'collection' => 'dre_site_{site}_items_current',
         ],
 
         // ── Search profiles (corpora) ───────────────────────────────────────

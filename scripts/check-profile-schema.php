@@ -12,6 +12,7 @@ foreach (['DateDefinition', 'FieldDefinition', 'SortDefinition', 'SourceScope'] 
 }
 require_once $root . '/src/Settings/SearchProfile.php';
 require_once $root . '/src/Settings/ProfileRegistry.php';
+require_once $root . '/src/Settings/SiteSelection.php';
 // Profile validation reads the valid kinds from the mapper registry.
 require_once $root . '/src/Indexer/MapperRegistry.php';
 require_once $root . '/src/Indexer/SchemaProvider.php';
@@ -34,9 +35,15 @@ if ($matchLabels === '') {
 $errors = [];
 
 // Checks that span profiles, as the running module applies them: two
-// profiles on one collection alias would index into each other.
+// profiles on one collection alias would index into each other. A site with
+// a corpus of its own checks the generated profile (`site_corpus`) as well.
 try {
-    \DRESearch\Settings\ProfileRegistry::fromArray($profiles);
+    $siteCorpus = $config['dre_search']['site_corpus'] ?? null;
+    \DRESearch\Settings\ProfileRegistry::fromArray(
+        $profiles,
+        [new \DRESearch\Settings\SiteSelection(1, 'schema-guard', [], true)],
+        is_array($siteCorpus) ? $siteCorpus : null,
+    );
 } catch (Throwable $exception) {
     $errors[] = 'profiles: ' . $exception->getMessage();
 }

@@ -21,6 +21,8 @@ use DRESearch\Search\TypesenseClientProvider;
 use DRESearch\Search\TypesenseSearchKeyProvider;
 use DRESearch\Settings\ProfileRegistry;
 use DRESearch\Settings\SearchProfile;
+use DRESearch\Settings\SiteSelection;
+use DRESearch\Settings\SiteSelectionStore;
 use Laminas\Mvc\Controller\AbstractActionController;
 use Laminas\View\Model\ViewModel;
 use Omeka\Api\Representation\SiteRepresentation;
@@ -53,6 +55,10 @@ class MaintenanceController extends AbstractActionController
         private readonly ?TypesenseSearchKeyProvider $searchKeys = null,
         /** The share of the live documents a rebuild must keep (operations.min_retained_ratio). */
         private readonly float $minRetainedRatio = 0.5,
+        /** Where each site's chosen corpora are saved (docs/site-corpora.md). */
+        private readonly ?SiteSelectionStore $selections = null,
+        /** Whether sites may have a corpus of their own (`site_corpus` is configured). */
+        private readonly bool $siteCorpusOffered = false,
     ) {
     }
 
@@ -139,6 +145,7 @@ class MaintenanceController extends AbstractActionController
             'popular'    => $this->collectPopular($analytics['enabled'], $profiles),
             'search_key' => $site === null ? $this->searchKeyStatus() : null,
             'min_retained_ratio' => $this->minRetainedRatio,
+            'corpora'    => $site !== null ? $this->corporaChoice($site) : null,
             'form'       => $this->getForm(MaintenanceForm::class),
         ]);
         $view->setTemplate('dre-search/admin/maintenance/index');
@@ -311,6 +318,103 @@ class MaintenanceController extends AbstractActionController
             );
         }
 
+        return $back();
+    }
+
+    /**
+     * What the "Corpora on this site" form shows: whether the site follows the
+     * module's default or its own selection, and each configured corpus,
+     * ticked when the site searches it now, so switching to a selection
+     * starts from what visitors see.
+     *
+     * @return array{custom:bool, own_offered:bool, own:bool, editable:bool,
+     *     profiles:list<array{name:string, label:string, checked:bool, source:?string}>}
+     */
+    private function corporaChoice(SiteRepresentation $site): array
+    {
+        $slug = (string) $site->slug();
+        $selection = $this->registry->selection($slug);
+        $current = array_flip(array_map(static fn(SearchProfile $p): string => $p->name(), $this->registry->forSite($slug)));
+        $profiles = [];
+        foreach ($this->registry->configured() as $profile) {
+            $profiles[] = [
+                'name'    => $profile->name(),
+                'label'   => $profile->label(),
+                'checked' => isset($current[$profile->name()]),
+                // A value corpus is listed only beside the corpus it reads.
+                'source'  => $profile->valuesOf()['profile'] ?? null,
+            ];
+        }
+        return [
+            'custom'      => $selection !== null,
+            'own_offered' => $this->siteCorpusOffered,
+            'own'         => $selection !== null && $selection->ownCorpus,
+            'editable'    => $this->selections !== null && $site->userIsAllowed('update'),
+            'profiles'    => $profiles,
+        ];
+    }
+
+    /**
+     * Save which corpora the site searches (Sites → {site} → DRE Search →
+     * Corpora on this site), or hand it back to the module's default.
+     *
+     * Turning the site's own corpus on marks it dirty: public search leaves
+     * it out until a rebuild, because no write queued work for it while it
+     * was off and an old generation may still hold a record made private
+     * since (or none exists yet).
+     */
+    public function siteCorporaAction(): \Laminas\Http\Response
+    {
+        $site = $this->currentSite();
+        if (!$site instanceof SiteRepresentation) {
+            return $this->redirect()->toRoute('admin/dre-search');
+        }
+        $back = fn(): \Laminas\Http\Response => $this->redirect()->toRoute(
+            'admin/site/slug/dre-search',
+            ['site-slug' => $site->slug()],
+            ['fragment' => 'dre-search-corpora'],
+        );
+        if (!$this->getRequest()->isPost()) {
+            return $back();
+        }
+        if (!$site->userIsAllowed('update') || $this->selections === null) {
+            $this->messenger()->addError('You do not have permission to manage search for this site.'); // @translate
+            return $back();
+        }
+        $form = $this->getForm(MaintenanceForm::class);
+        $form->setData($this->params()->fromPost());
+        if (!$form->isValid()) {
+            $this->messenger()->addError('Invalid form submission. Please try again.'); // @translate
+            return $back();
+        }
+
+        $siteId = (int) $site->id();
+        $previous = $this->registry->selection((string) $site->slug());
+        if ($this->params()->fromPost('corpora_mode') !== 'custom') {
+            $this->selections->clear($siteId);
+            $this->messenger()->addSuccess('This site now searches the module’s default corpora.'); // @translate
+            return $back();
+        }
+
+        $known = array_flip(array_map(static fn(SearchProfile $p): string => $p->name(), $this->registry->configured()));
+        $chosen = [];
+        foreach ((array) $this->params()->fromPost('corpora', []) as $name) {
+            if (is_string($name) && isset($known[$name])) {
+                $chosen[$name] = true;
+            }
+        }
+        $own = $this->siteCorpusOffered && (bool) $this->params()->fromPost('own_corpus', false);
+        $this->selections->save(new SiteSelection($siteId, (string) $site->slug(), array_keys($chosen), $own));
+
+        if ($own && ($previous === null || !$previous->ownCorpus)) {
+            $this->stateStore->markDirty(
+                [SiteSelection::corpusName($siteId)],
+                'The site’s own corpus was turned on: reindex it before it answers.',
+            );
+            $this->messenger()->addSuccess('Saved. Reindex this site’s research items to build its own corpus: public search leaves it out until then.'); // @translate
+        } else {
+            $this->messenger()->addSuccess('Saved the corpora this site searches.'); // @translate
+        }
         return $back();
     }
 

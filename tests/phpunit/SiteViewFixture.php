@@ -46,7 +46,9 @@ trait SiteViewFixture
             public function __invoke(string $route, array $params = [], array $options = []): string
             {
                 $path = match ($route) {
-                    'site/resource' => '/omeka/s/' . $params['site-slug'] . '/' . $params['controller'] . '/' . $params['action'],
+                    // Without an action, as SurfaceBootstrap::itemUrlBase() asks.
+                    'site/resource' => '/omeka/s/' . $params['site-slug'] . '/' . $params['controller']
+                        . (isset($params['action']) ? '/' . $params['action'] : ''),
                     'site/dre-search' => '/omeka/s/' . $params['site-slug'] . '/dre-search',
                     default => '/omeka/' . $route,
                 };

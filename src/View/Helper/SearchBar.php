@@ -28,11 +28,8 @@ use DRESearch\View\SurfaceBootstrap;
  */
 class SearchBar extends AbstractDreSearchHelper
 {
-    /** @param list<string> $claimedSites sites whose search covers their own corpora only */
-    public function __construct(
-        private readonly bool $available,
-        private readonly array $claimedSites = [],
-    ) {
+    public function __construct(private readonly bool $available)
+    {
     }
 
     /**
@@ -60,10 +57,11 @@ class SearchBar extends AbstractDreSearchHelper
             'results_url'   => $resultsUrl,
             'placeholder'   => (string) $view->translate('Search…'), // @translate
             'collapsible'   => $collapsible,
-            'endpoints'     => $surface->endpoints(
-                ['suggest_all'],
-                in_array($slug, $this->claimedSites, true) ? $slug : null,
-            ),
+            // The slug travels on every site: the server answers it with the
+            // site's own corpora, or the default pool for a site that has
+            // none (ProfileRegistry::forSite()). Which sites have their own is
+            // a site setting, read only where a search runs.
+            'endpoints'     => $surface->endpoints(['suggest_all'], $slug),
         ];
 
         $escId      = $view->escapeHtmlAttr($id);

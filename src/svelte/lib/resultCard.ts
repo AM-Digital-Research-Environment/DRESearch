@@ -32,7 +32,9 @@ export function recordUrl(itemUrlBase: string, id: string): string {
  * Where a value card leads: the site's search page on the source corpus,
  * filtered on the value (`?profile=…&f.{field}=…`, lib/urlState.ts), or null
  * for a document that names no source. The search page is a sibling of the
- * item pages: `/s/{site}/item` → `/s/{site}/dre-search`.
+ * item pages under the site's base, wherever the router puts it:
+ * `/s/{site}/item` → `/s/{site}/dre-search`, and on a site's own host
+ * `https://{host}/item` → `https://{host}/dre-search`.
  */
 export function valueSearchUrl(itemUrlBase: string, doc: Doc): string | null {
   const profile = doc.filter_profile_s;

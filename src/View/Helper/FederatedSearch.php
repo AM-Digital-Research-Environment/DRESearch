@@ -45,10 +45,10 @@ class FederatedSearch extends AbstractDreSearchHelper
         $this->injectBundle(BundleAssets::FEDERATED);
 
         $surface = SurfaceBootstrap::forView($view);
-        // A site that claims corpora of its own (ICDL) searches only those;
-        // every other site searches the corpora no site claims.
+        // A site with corpora of its own (ICDL, a sub-site's selection)
+        // searches only those; every other site searches the corpora no site
+        // claims. The calls carry the slug either way.
         $siteProfiles = $this->registry->forSite($slug);
-        $site = $this->registry->claimsSite($slug) ? $slug : null;
         $withYears = array_values(array_map(
             static fn(SearchProfile $profile): string => $profile->name(),
             array_filter($siteProfiles, static fn(SearchProfile $profile): bool => $profile->hasYearFacet()),
@@ -60,8 +60,11 @@ class FederatedSearch extends AbstractDreSearchHelper
             $corpus = $surface->corpus($profile, new SearchBlockSettings([], $profile), null, $years[$profile->name()] ?? null);
             $profiles[] = $surface->federatedTab($profile, $corpus);
         }
+        // A site with corpora of its own opens on its first (its own corpus,
+        // when it has one), as SearchProxy::searchAll() does for a call that
+        // names none; AMIRA's pages open on the default corpus.
         $default = $this->registry->default();
-        if ($default === null || !in_array($default, $siteProfiles, true)) {
+        if ($this->registry->claimsSite($slug) || $default === null || !in_array($default, $siteProfiles, true)) {
             $default = $siteProfiles[0] ?? null;
         }
 
@@ -72,7 +75,7 @@ class FederatedSearch extends AbstractDreSearchHelper
             'initial_query'   => $initialQuery,
             'default_profile' => $default !== null ? $default->name() : '',
             'profiles'        => $profiles,
-            'endpoints'       => $surface->endpoints(['facet', 'search', 'export', 'search_all', 'union', 'map', 'suggest', 'suggest_all'], $site),
+            'endpoints'       => $surface->endpoints(['facet', 'search', 'export', 'search_all', 'union', 'map', 'suggest', 'suggest_all'], $slug),
         ];
 
         $json = $view->dreBootstrapJson($bootstrap);

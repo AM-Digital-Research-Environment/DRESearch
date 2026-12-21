@@ -10,6 +10,7 @@ use DRESearch\Search\TypesenseClientProvider;
 use DRESearch\Service\BlockLayout\SearchBlockFactory;
 use DRESearch\Settings\BlockProfiles;
 use DRESearch\Settings\ProfileRegistry;
+use DRESearch\Settings\SiteSelection;
 use DRESearch\Site\BlockLayout\SearchBlock;
 use DRESearch\View\Helper\DreBootstrapJson;
 use Laminas\ServiceManager\ServiceManager;
@@ -72,6 +73,7 @@ final class SearchBlockTest extends TestCase
             'dreSearchIcdlGdoEvents' => 'icdl_gdo_events',
             'dreSearchIcdlPeople' => 'icdl_people',
             'dreSearchIcdlSubjects' => 'icdl_subjects',
+            'dreSearchSiteItems' => BlockProfiles::SITE_CORPUS,
         ], array_map(static fn(array $layout): string => $layout['profile'], BlockProfiles::LAYOUTS));
     }
 
@@ -86,17 +88,20 @@ final class SearchBlockTest extends TestCase
     #[DataProvider('layouts')]
     public function testEveryRegisteredLayoutMapsToAProfileAndRenders(string $name): void
     {
-        $registry = $this->registry();
-        $profileName = BlockProfiles::profileFor($name);
+        // The site-corpus layout searches the corpus of its page's site: here
+        // site 4, which enabled one.
+        $siteId = BlockProfiles::isSiteCorpusLayout($name) ? 4 : 1;
+        $registry = $siteId === 4 ? $this->registry([new SiteSelection(4, 'wm2w', [], true)]) : $this->registry();
+        $profileName = BlockProfiles::profileFor($name, $siteId);
         self::assertNotNull($profileName);
         $profile = $registry->get($profileName);
         self::assertNotNull($profile, "{$name} searches a shipped profile.");
 
-        $layout = $this->factory($registry)($name);
+        $layout = $this->factory($registry, $siteId)($name);
         self::assertSame(BlockProfiles::labelFor($name), $layout->getLabel());
 
         $siteSlug = $profile->sites()[0] ?? 'amira';
-        $html = (string) $layout->render($this->view($siteSlug), $this->block(42, ['title' => 'Find'], $siteSlug));
+        $html = (string) $layout->render($this->view($siteSlug), $this->block(42, ['title' => 'Find'], $siteSlug, $siteId));
         self::assertStringContainsString('data-dre-search-root', $html);
         self::assertStringContainsString('data-dre-block-id="42"', $html);
         preg_match('#<script type="application/json" id="dre-search-state-42">(.*?)</script>#s', $html, $match);
@@ -129,6 +134,54 @@ final class SearchBlockTest extends TestCase
         $html = (string) $layout->render($this->view(null), $this->block(42, []));
         self::assertStringContainsString('Search requires JavaScript to be enabled.', $html);
         self::assertStringNotContainsString('item/browse', $html, 'Off a site there is no browse to point to.');
+    }
+
+    /**
+     * The site-corpus layout searches the corpus of the site its page is on,
+     * renders nothing where that site has none, and lends its scope to that
+     * corpus only: never to another site's.
+     */
+    public function testASiteCorpusBlockSearchesOnlyItsOwnSitesCorpus(): void
+    {
+        $registry = $this->registry([new SiteSelection(4, 'wm2w', [], true), new SiteSelection(2, 'liberia', ['research_items'], false)]);
+        $layout = $this->factory($registry, 4)('dreSearchSiteItems');
+
+        $html = (string) $layout->render($this->view('wm2w'), $this->block(42, [], 'wm2w', 4));
+        self::assertStringContainsString('"profile":"site_items_4"', $html);
+        self::assertSame('', (string) $layout->render($this->view('liberia'), $this->block(42, [], 'liberia', 2)), 'Liberia has no corpus of its own.');
+        self::assertSame('', (string) $layout->render($this->view('amira'), $this->block(42, [], 'amira', 1)));
+
+        $db = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
+        $db->executeStatement('CREATE TABLE site_page (id INTEGER PRIMARY KEY, site_id INTEGER)');
+        $db->executeStatement("INSERT INTO site_page VALUES (10, 4)");
+        $db->executeStatement("INSERT INTO site_page_block VALUES (7, 10, 'dreSearchSiteItems', '{\"locked_filter\":\"type_s:=`Text`\"}')");
+        $resolver = new BlockScopeResolver($db);
+        self::assertSame('type_s:=`Text`', $resolver->resolve(7, 'site_items_4'));
+        foreach (['site_items_2', 'research_items'] as $profile) {
+            try {
+                $resolver->resolve(7, $profile);
+                self::fail("Site 4's block lent its scope to {$profile}.");
+            } catch (\DRESearch\Search\Exception\RequestValidationException $e) {
+                self::assertSame('invalid_block_scope', $e->publicCode());
+            }
+        }
+    }
+
+    /**
+     * A block of a claimed corpus renders on the sites its config names and on
+     * those that selected it; a block of the default pool, everywhere.
+     */
+    public function testABlockOfAClaimedCorpusRendersWhereItsCorpusIsSearched(): void
+    {
+        $registry = $this->registry([new SiteSelection(2, 'liberia', ['icdl_bibliography'], false)]);
+        $layout = $this->factory($registry)('dreSearchIcdlBibliography');
+        self::assertStringContainsString('data-dre-search-root', (string) $layout->render($this->view('icdl'), $this->block(42, [], 'icdl', 3)));
+        self::assertStringContainsString('data-dre-search-root', (string) $layout->render($this->view('liberia'), $this->block(42, [], 'liberia', 2)));
+        self::assertSame('', (string) $layout->render($this->view('amira'), $this->block(42, [], 'amira', 1)));
+
+        $items = $this->factory($registry)('dreSearch');
+        self::assertStringContainsString('data-dre-search-root', (string) $items->render($this->view('icdl'), $this->block(42, [], 'icdl', 3)));
     }
 
     /** A saved block lends its locked filter only to the profile its layout searches. */
@@ -183,12 +236,15 @@ final class SearchBlockTest extends TestCase
         $this->factory($this->registry())('dreSearchNothing');
     }
 
-    /** The shipped profiles. */
-    private function registry(): ProfileRegistry
+    /**
+     * The shipped profiles, and the sites' saved selections.
+     *
+     * @param list<SiteSelection> $selections
+     */
+    private function registry(array $selections = []): ProfileRegistry
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
-        $profiles = $config['dre_search']['profiles'];
-        return ProfileRegistry::fromArray($profiles);
+        return ProfileRegistry::fromArray($config['dre_search']['profiles'], $selections, $config['dre_search']['site_corpus']);
     }
 
     /**
@@ -197,21 +253,23 @@ final class SearchBlockTest extends TestCase
      *
      * @return \Closure(string):SearchBlock
      */
-    private function factory(ProfileRegistry $registry): \Closure
+    private function factory(ProfileRegistry $registry, int $siteId = 1): \Closure
     {
-        return function (string $name) use ($registry): SearchBlock {
-            return (new SearchBlockFactory())($this->services($registry, $name), $name);
+        return function (string $name) use ($registry, $siteId): SearchBlock {
+            return (new SearchBlockFactory())($this->services($registry, $name, $siteId), $name);
         };
     }
 
-    /** The module services a block needs, over a database holding block 42 saved as `$layout`. */
-    private function services(ProfileRegistry $registry, string $layout): ServiceManager
+    /** The module services a block needs, over a database holding block 42 saved as `$layout` on a page of site `$siteId`. */
+    private function services(ProfileRegistry $registry, string $layout, int $siteId = 1): ServiceManager
     {
         $logger = new \Laminas\Log\Logger();
         $logger->addWriter(new \Laminas\Log\Writer\Noop());
         $db = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $db->executeStatement('CREATE TABLE site_page_block (id INTEGER PRIMARY KEY, page_id INTEGER, layout TEXT, data TEXT)');
-        $db->executeStatement("INSERT INTO site_page_block (id, layout, data) VALUES (42, ?, '{}')", [$layout]);
+        $db->executeStatement('CREATE TABLE site_page (id INTEGER PRIMARY KEY, site_id INTEGER)');
+        $db->executeStatement('INSERT INTO site_page (id, site_id) VALUES (1, ?)', [$siteId]);
+        $db->executeStatement("INSERT INTO site_page_block (id, page_id, layout, data) VALUES (42, 1, ?, '{}')", [$layout]);
         $services = new ServiceManager();
         $services->setService(ProfileRegistry::class, $registry);
         $services->setService(SearchProxy::class, new SearchProxy(
@@ -224,14 +282,15 @@ final class SearchBlockTest extends TestCase
     }
 
     /** @param array<string,mixed> $data */
-    private function block(int $id, array $data, string $siteSlug = 'amira'): SitePageBlockRepresentation
+    private function block(int $id, array $data, string $siteSlug = 'amira', int $siteId = 1): SitePageBlockRepresentation
     {
-        return new class ($id, $data, $siteSlug) extends SitePageBlockRepresentation {
+        return new class ($id, $data, $siteSlug, $siteId) extends SitePageBlockRepresentation {
             /** @param array<string,mixed> $blockData */
             public function __construct(
                 private readonly int $blockId,
                 private readonly array $blockData,
                 private readonly string $siteSlug,
+                private readonly int $siteId,
             ) {
             }
 
@@ -248,17 +307,22 @@ final class SearchBlockTest extends TestCase
             public function page()
             {
                 $slug = $this->siteSlug;
-                return new class ($slug) extends \Omeka\Api\Representation\SitePageRepresentation {
-                    public function __construct(private readonly string $slug)
+                $siteId = $this->siteId;
+                return new class ($slug, $siteId) extends \Omeka\Api\Representation\SitePageRepresentation {
+                    public function __construct(private readonly string $slug, private readonly int $siteId)
                     {
                     }
 
                     public function site()
                     {
-                        $slug = $this->slug;
-                        return new class ($slug) extends \Omeka\Api\Representation\SiteRepresentation {
-                            public function __construct(private readonly string $slug)
+                        return new class ($this->slug, $this->siteId) extends \Omeka\Api\Representation\SiteRepresentation {
+                            public function __construct(private readonly string $slug, private readonly int $siteId)
                             {
+                            }
+
+                            public function id(): int
+                            {
+                                return $this->siteId;
                             }
 
                             public function slug(): string

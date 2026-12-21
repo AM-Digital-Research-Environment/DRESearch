@@ -5,6 +5,21 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** no rebuild and no database change: every site keeps the corpora it searches until an administrator saves a selection for it. A site's own corpus is built by reindexing it after turning it on. An operator-configured search-only key (`TYPESENSE_SEARCH_API_KEY` or the config form) is not re-scoped: extend it to each `dre_site_<site id>_items_current` alias you enable. A minted key follows by itself.
+
+### Added
+
+- **Corpora per site, from the admin.** Sites → _{site}_ → DRE Search has a **Corpora on this site** form: keep the module's default, or choose the corpora the site's results page, header bar and merged stream cover. The choice is a site setting (`dre_search_corpora`), keyed by site id, so a new sub-site needs no config entry and no release; the config's `sites` stays the default for every site nobody configured. A value corpus is listed only beside its source corpus. See [docs/site-corpora.md](docs/site-corpora.md).
+- **A site's own research items.** Ticking _This site’s research items_ generates the corpus `site_items_<site id>` (alias `dre_site_<site id>_items_current`): the research-item mapping, facets and template, narrowed to the items assigned to the site (`item_site.site_id`). It is paused until its first rebuild, and again whenever it is turned back on, since no write queued work for it while it was off. It never inherits the base corpus's restricted full text. `dre_search.site_corpus` sets the base, label and alias pattern (`null` turns it off).
+- **Block “This site’s research items search”** (`dreSearchSiteItems`): searches the corpus of the site its page belongs to, so one block serves every sub-site; it renders nothing on a site without one, and its saved scope resolves only for that site's corpus.
+
+### Changed
+
+- **Item links come from Omeka's router** (`site/resource`), not `/s/{slug}/item` built by hand, so result cards, suggestions and exports follow DRE Site URLs (a site on its own host links to that host). Typesense documents already stored ids, never page URLs: nothing to reindex.
+- **The header bar and the results page send their site's slug from every site** (`?site=…`). A site with no corpora of its own still answers with AMIRA's; the header bar no longer reads the profile config to decide.
+- **A claiming site's merged stream** leaves out the AMIRA corpora that `federated.union_profiles` does not merge on AMIRA either (the authority-term corpora keep their tabs), when a site's selection includes them.
+- **Blocks of a site-specific corpus** (the ICDL ones) also render on the sites whose selection includes that corpus.
+
 ## [1.49.0] - 2026-12-18
 
 **Upgrade:** rebuild the ICDL corpora (`bin/dre-search reindex --site=icdl`, or **Reindex icdl corpora** in Admin → DRE Search): `icdl_bibliography`'s schema gains `same_as_ss`, and the bibliography's Wikidata reconciliation rewrote its records. No database change.

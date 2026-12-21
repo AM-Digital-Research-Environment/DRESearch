@@ -48,16 +48,20 @@ final class SurfaceBootstrap
     private readonly \Closure $translate;
     /** @var \Closure(string):string */
     private readonly \Closure $basePath;
+    /** @var \Closure(string,array<string,string>):string */
+    private readonly \Closure $url;
 
     /**
      * @param callable(string):string $translate
      * @param callable(string):string $basePath
+     * @param callable(string,array<string,string>):string $url Omeka's router (the `url` view helper)
      * @param bool $popular whether surfaces offer the popular searches (popular_searches.enabled)
      */
-    public function __construct(callable $translate, callable $basePath, private readonly bool $popular = false)
+    public function __construct(callable $translate, callable $basePath, callable $url, private readonly bool $popular = false)
     {
         $this->translate = \Closure::fromCallable($translate);
         $this->basePath = \Closure::fromCallable($basePath);
+        $this->url = \Closure::fromCallable($url);
     }
 
     public static function forView(PhpRenderer $view, bool $popular = false): self
@@ -65,6 +69,7 @@ final class SurfaceBootstrap
         return new self(
             static fn(string $s): string => (string) $view->translate($s),
             static fn(string $path): string => (string) $view->basePath($path),
+            static fn(string $route, array $params): string => (string) $view->url($route, $params),
             $popular,
         );
     }
@@ -182,8 +187,14 @@ final class SurfaceBootstrap
         return $urls;
     }
 
+    /**
+     * Where a site's item pages live, from the router: `/s/{slug}/item` in
+     * core, and whatever DRE Site URLs gives the site (an absolute URL on a
+     * host of its own). The client joins `/{id}` onto it, and swaps the final
+     * `/item` for `/dre-search` to reach the site's search page.
+     */
     public function itemUrlBase(string $siteSlug): string
     {
-        return ($this->basePath)('/s/' . $siteSlug . '/item');
+        return ($this->url)('site/resource', ['site-slug' => $siteSlug, 'controller' => 'item']);
     }
 }

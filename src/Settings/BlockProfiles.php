@@ -90,12 +90,36 @@ final class BlockProfiles
             'profile' => 'icdl_subjects',
             'label' => 'ICDL subject terms search', // @translate
         ],
+        // The research items of the site the page belongs to: its generated
+        // corpus (docs/site-corpora.md), so one layout serves every sub-site.
+        // Renders nothing on a site without one.
+        'dreSearchSiteItems' => [
+            'profile' => self::SITE_CORPUS,
+            'label' => 'This site’s research items search', // @translate
+        ],
     ];
 
-    /** The profile a stored block layout searches, or null for a layout that is not ours. */
-    public static function profileFor(string $layout): ?string
+    /** The profile of a layout that searches the corpus of its page's site. */
+    public const SITE_CORPUS = '@site';
+
+    /**
+     * The profile a stored block layout searches, or null for a layout that is
+     * not ours. The site-corpus layout searches the corpus of the block's
+     * site, so it needs the site id; without one it answers null.
+     */
+    public static function profileFor(string $layout, ?int $siteId = null): ?string
     {
-        return self::LAYOUTS[$layout]['profile'] ?? null;
+        $profile = self::LAYOUTS[$layout]['profile'] ?? null;
+        if ($profile === self::SITE_CORPUS) {
+            return $siteId !== null && $siteId > 0 ? SiteSelection::corpusName($siteId) : null;
+        }
+        return $profile;
+    }
+
+    /** Whether a layout searches the corpus of its page's site rather than one named profile. */
+    public static function isSiteCorpusLayout(string $layout): bool
+    {
+        return (self::LAYOUTS[$layout]['profile'] ?? null) === self::SITE_CORPUS;
     }
 
     /** The block picker's (untranslated) label for a layout, or null for one that is not ours. */

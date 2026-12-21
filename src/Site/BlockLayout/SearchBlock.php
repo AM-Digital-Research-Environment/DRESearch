@@ -75,7 +75,9 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         ?\Closure $queryString = null,
     ) {
         $this->queryString = $queryString ?? static fn(): string => (string) ($_SERVER['QUERY_STRING'] ?? '');
-        $profile = BlockProfiles::profileFor($layout);
+        // The site-corpus layout keeps its marker (BlockProfiles::SITE_CORPUS)
+        // until a site resolves it ({@see profile()}).
+        $profile = BlockProfiles::isSiteCorpusLayout($layout) ? BlockProfiles::SITE_CORPUS : BlockProfiles::profileFor($layout);
         $label = BlockProfiles::labelFor($layout);
         if ($profile === null || $label === null) {
             throw new \InvalidArgumentException(sprintf('Unknown DRE Search block layout "%s".', $layout));
@@ -90,9 +92,16 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         return $this->label;
     }
 
-    /** The profile this block searches, or null when the configuration no longer has it. */
-    private function profile(): ?SearchProfile
+    /**
+     * The profile this block searches, or null when the configuration no
+     * longer has it. The site-corpus layout searches the corpus of the site
+     * its page belongs to, and has none on a site that did not enable one.
+     */
+    private function profile(?int $siteId): ?SearchProfile
     {
+        if ($this->profileName === BlockProfiles::SITE_CORPUS) {
+            return $siteId !== null ? $this->registry->siteCorpus($siteId) : null;
+        }
         return $this->registry->get($this->profileName);
     }
 
@@ -102,7 +111,7 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         ?SitePageRepresentation $page = null,
         ?SitePageBlockRepresentation $block = null
     ) {
-        $profile = $this->profile();
+        $profile = $this->profile((int) $site->id());
         $allFacets = $profile ? $profile->all() : [];
         $hasYearFacet = $profile && $profile->hasYearFacet();
 
@@ -124,6 +133,11 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         $sortOptions = $profile ? SortOptions::forProfile($profile, $t) : [];
 
         ob_start();
+        if ($profile === null && $this->profileName === BlockProfiles::SITE_CORPUS) {
+            ?>
+        <p class="explanation"><?= $esc($t('This site has no research-items corpus of its own yet, so the block shows nothing. Enable one under DRE Search in this site’s admin, then reindex it.')) ?></p>
+            <?php
+        }
         ?>
         <div class="field">
             <div class="field-meta">
@@ -247,7 +261,8 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
                 $errorStore->addError('o:block[o:data][locked_filter]', $problem);
             }
         }
-        $settings = new SearchBlockSettings($data, $this->profile());
+        $siteId = $block->getPage()?->getSite()?->getId();
+        $settings = new SearchBlockSettings($data, $this->profile($siteId !== null ? (int) $siteId : null));
         $data['locked_filter'] = $filter;
         $data['results_per_page'] = $settings->perPage();
         $data['default_sort'] = $settings->defaultSort();
@@ -277,12 +292,15 @@ final class SearchBlock extends AbstractBlockLayout implements TemplateableBlock
         $templateViewScript = 'common/block-layout/dre-search-block'
     ) {
         $templateViewScript = (string) ($templateViewScript ?? 'common/block-layout/dre-search-block');
-        $profile = $this->profile();
+        $site = $block->page()->site();
+        $profile = $this->profile((int) $site->id());
         if ($profile === null) {
             return '';
         }
-        $siteSlug = $block->page()->site()->slug();
-        if ($profile->sites() !== [] && !in_array($siteSlug, $profile->sites(), true)) {
+        // A corpus of particular sites renders on those only
+        // (ProfileRegistry::allowedOnSite()).
+        $siteSlug = $site->slug();
+        if (!$this->registry->allowedOnSite($profile, $siteSlug)) {
             return '';
         }
         $data = $block->data();

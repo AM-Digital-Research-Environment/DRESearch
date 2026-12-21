@@ -24,6 +24,20 @@ final class SurfaceBootstrapTest extends TestCase
 {
     use SiteViewFixture;
 
+    /**
+     * Omeka's `site/resource` route as core builds it: the default `browse`
+     * action is left out.
+     *
+     * @return \Closure(string,array<string,string>):string
+     */
+    private static function router(string $base): \Closure
+    {
+        return static function (string $route, array $params) use ($base): string {
+            self::assertSame('site/resource', $route);
+            return $base . '/s/' . $params['site-slug'] . '/' . $params['controller'];
+        };
+    }
+
     protected function tearDown(): void
     {
         BundleManifest::reset();
@@ -35,7 +49,7 @@ final class SurfaceBootstrapTest extends TestCase
         $profile = $this->registry()->get('research_projects');
         self::assertNotNull($profile);
         $settings = new SearchBlockSettings(['facets' => ['section_ss'], 'results_per_page' => 7, 'default_sort' => 'bogus'], $profile);
-        $surface = new SurfaceBootstrap(static fn(string $s): string => '[' . $s . ']', static fn(string $p): string => '/omeka' . $p, true);
+        $surface = new SurfaceBootstrap(static fn(string $s): string => '[' . $s . ']', static fn(string $p): string => '/omeka' . $p, self::router('/omeka'), true);
 
         $bootstrap = $surface->embedded(
             $surface->corpus($profile, $settings, null, ['min' => 2019, 'max' => 2026]),
@@ -72,7 +86,7 @@ final class SurfaceBootstrapTest extends TestCase
     {
         $profile = $this->registry()->get('research_projects');
         self::assertNotNull($profile);
-        $surface = new SurfaceBootstrap(static fn(string $s): string => $s, static fn(string $p): string => $p);
+        $surface = new SurfaceBootstrap(static fn(string $s): string => $s, static fn(string $p): string => $p, self::router(''));
         $corpus = $surface->corpus($profile, new SearchBlockSettings(['show_year' => '0'], $profile), null, ['min' => 1, 'max' => 2]);
         self::assertFalse($corpus['show_year']);
         self::assertNull($corpus['year_bounds']);
@@ -130,7 +144,7 @@ final class SurfaceBootstrapTest extends TestCase
     {
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $profile = \DRESearch\Settings\SearchProfile::fromArray('field_sites', $config['dre_search']['profiles']['research_locations']);
-        $surface = new SurfaceBootstrap(static fn(string $s): string => $s, static fn(string $p): string => $p);
+        $surface = new SurfaceBootstrap(static fn(string $s): string => $s, static fn(string $p): string => $p, self::router(''));
         $corpus = $surface->corpus($profile, new SearchBlockSettings([], $profile));
 
         self::assertSame('field_sites', $corpus['profile']);
@@ -173,8 +187,9 @@ final class SurfaceBootstrapTest extends TestCase
         $bootstrap = json_decode($match[1] ?? '', true);
         self::assertIsArray($bootstrap);
         self::assertTrue($bootstrap['available']);
-        self::assertSame(['suggest_all' => '/omeka/dre-search/api/suggest-all'], $bootstrap['endpoints']);
-        self::assertSame('/omeka/s/amira/item', $bootstrap['item_url_base']);
+        // Every site sends its slug: the server decides which corpora it has.
+        self::assertSame(['suggest_all' => '/omeka/dre-search/api/suggest-all?site=amira'], $bootstrap['endpoints']);
+        self::assertSame('/omeka/s/amira/item', $bootstrap['item_url_base'], 'Item links come from the router.');
         self::assertFalse($services->has(SearchProxy::class));
     }
 
@@ -213,18 +228,31 @@ final class SurfaceBootstrapTest extends TestCase
         self::assertSame('/omeka/dre-search/api/suggest-all?site=icdl', $icdl['endpoints']['suggest_all']);
         self::assertSame('/omeka/dre-search/api/search', $icdl['endpoints']['search'], 'A single-corpus call names its corpus.');
 
+        // A sub-site with its own corpus opens on it, whatever else it searches.
+        $selected = ProfileRegistry::fromArray(
+            $profiles,
+            [new \DRESearch\Settings\SiteSelection(4, 'wm2w', ['research_items'], true)],
+            $config['dre_search']['site_corpus'],
+        );
+        $helper = new FederatedSearch($proxy, $selected);
+        $helper->setView($this->view('wm2w'));
+        preg_match('#<script type="application/json" id="dre-federated-state-main">(.*?)</script>#s', $helper(''), $match);
+        $wm2w = json_decode($match[1] ?? '', true);
+        self::assertIsArray($wm2w);
+        self::assertSame(['site_items_4', 'research_items'], array_column($wm2w['profiles'], 'name'));
+        self::assertSame('site_items_4', $wm2w['default_profile']);
+        self::assertSame('/omeka/s/wm2w/item', $wm2w['item_url_base']);
+
         $amira = $bootstrap('amira');
         self::assertSame('research_items', $amira['default_profile']);
         self::assertSame([], array_values(array_filter(array_column($amira['profiles'], 'name'), static fn(string $n): bool => str_starts_with($n, 'icdl_'))));
-        self::assertSame('/omeka/dre-search/api/search-all', $amira['endpoints']['search_all']);
+        self::assertSame('/omeka/dre-search/api/search-all?site=amira', $amira['endpoints']['search_all']);
     }
 
     public function testTheHeaderBarOnAClaimingSiteSuggestsFromItsCorpora(): void
     {
-        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $services = new ServiceManager();
         $services->setService(TypesenseClientProvider::class, new TypesenseClientProvider('typesense', 8108, 'http', 'k'));
-        $services->setService('Config', $config);
         $bar = (new SearchBarFactory())($services, 'dreSearchBar');
         $bar->setView($this->view('icdl'));
 
