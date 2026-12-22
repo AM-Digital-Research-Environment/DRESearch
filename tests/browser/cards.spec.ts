@@ -23,6 +23,9 @@ for (const width of [320, 375, 768, 1280]) {
       const edge = document.documentElement.clientWidth;
       return [...document.querySelectorAll('article *')]
         .filter((el) => {
+          // A closed Cite menu still has a box, wherever its button put it; it
+          // is brought into view when it opens (tested below).
+          if (!el.checkVisibility()) return false;
           const box = el.getBoundingClientRect();
           return box.width > 0 && (box.right > edge + 1 || box.left < -1);
         })
