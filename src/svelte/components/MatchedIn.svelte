@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Doc } from '../lib/types';
-  import { t, matchFieldLabel } from '../lib/i18n';
+  import { t, matchFieldLabel, withColon } from '../lib/i18n';
   import { RESTRICTED_TEXT_FIELD } from '../lib/highlight';
   import Highlight from './Highlight.svelte';
 
@@ -46,7 +46,7 @@
     {#each items as it, i (it.field)}{#if i > 0}<span class="dre-match__sep"> · </span>{/if}<span
         class="dre-match__field"
       >
-        {it.label}:
+        {withColon(it.label)}
       </span>
       <Highlight value={it.snippet} />{/each}
   </p>

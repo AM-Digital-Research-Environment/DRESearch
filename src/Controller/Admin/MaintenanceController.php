@@ -409,7 +409,7 @@ class MaintenanceController extends AbstractActionController
         if ($own && ($previous === null || !$previous->ownCorpus)) {
             $this->stateStore->markDirty(
                 [SiteSelection::corpusName($siteId)],
-                'The site’s own corpus was turned on: reindex it before it answers.',
+                'The site’s own corpus was turned on: reindex it before it answers.', // @translate
             );
             $this->messenger()->addSuccess('Saved. Reindex this site’s research items to build its own corpus: public search leaves it out until then.'); // @translate
         } else {
@@ -573,7 +573,11 @@ class MaintenanceController extends AbstractActionController
         $searches = [];
         $labels = [];
         foreach ($profiles as $profile) {
-            foreach (['popular' => 'Popular', 'nohits' => 'No results'] as $suffix => $kind) {
+            $kinds = [
+                'popular' => 'Popular', // @translate
+                'nohits' => 'No results', // @translate
+            ];
+            foreach ($kinds as $suffix => $kind) {
                 $labels[] = ['profile' => $profile->label(), 'kind' => $kind];
                 $searches[] = [
                     'collection' => AnalyticsSync::collectionName($profile->name(), $suffix),

@@ -112,8 +112,12 @@
     .dre-summary__tools {
       grid-column: 1 / -1;
     }
+    /* Wraps only where a long sort label (French at 320px) leaves the view
+       switch no room; the English pair always shares the row. */
     .dre-summary__tools {
+      flex-wrap: wrap;
       justify-content: space-between;
+      min-width: 0;
     }
   }
 </style>

@@ -7,7 +7,7 @@ namespace Laminas\Mvc\Controller;
  * @method \Laminas\Form\Form getForm(string $name, array<string,mixed> $options = [])
  * @method \Omeka\Mvc\Controller\Plugin\Messenger messenger()
  * @method \Omeka\Job\Dispatcher jobDispatcher()
- * @method string translate(string $message)
+ * @method string translate(string $message, string $textDomain = 'default', string|null $locale = null)
  * @method \Laminas\Mvc\Controller\Plugin\Params params()
  * @method \Laminas\Mvc\Controller\Plugin\Redirect redirect()
  * @method \Laminas\Mvc\Controller\Plugin\Url url()

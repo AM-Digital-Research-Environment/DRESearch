@@ -23,13 +23,23 @@ $moderateUrl = $currentSite !== null
 $this->headTitle($this->translate('DRE Search'));
 $form->setAttribute('action', $reindexUrl);
 $form->prepare();
+// French sets a space before a colon, so the colon belongs to the translation.
+$colon = fn (string $label): string => sprintf($this->translate('%s:'), $label);
+$stateLabels = [
+    'building' => $this->translate('building'),
+    'verifying' => $this->translate('verifying'),
+    'live' => $this->translate('live'),
+    'stale' => $this->translate('stale'),
+    'failed' => $this->translate('failed'),
+    'cancelled' => $this->translate('cancelled'),
+];
 ?>
 <?= $this->pageTitle($this->translate('DRE Search'), 1, $currentSite !== null ? $currentSite->title() : $this->translate('Maintenance')) ?>
 
 <h2><?= $this->escapeHtml($this->translate('Typesense status')) ?></h2>
 
 <p>
-    <strong><?= $this->escapeHtml($this->translate('Configured')) ?>:</strong>
+    <strong><?= $this->escapeHtml($colon($this->translate('Configured'))) ?></strong>
     <?php if ($configured): ?>
         <?= $this->escapeHtml($this->translate('Yes')) ?>
     <?php else: ?>
@@ -71,13 +81,13 @@ $form->prepare();
             </td>
             <td>
                 <?php $state = $p['state']; ?>
-                <strong><?= $this->escapeHtml(isset($state['status']) ? $this->translate((string) $state['status']) : $this->translate('Not built')) ?></strong>
+                <strong><?= $this->escapeHtml(isset($state['status']) ? ($stateLabels[(string) $state['status']] ?? (string) $state['status']) : $this->translate('Not built')) ?></strong>
                 <?php if ($p['public'] === 'paused'): ?>
                     <div class="error"><strong><?= $this->escapeHtml($this->translate('Public search paused')) ?></strong></div>
                     <?php if (!empty($state['dirty'])): ?>
                         <div><?= $this->escapeHtml($this->translate('A full rebuild is required before this corpus answers again.')) ?></div>
                         <?php if (!empty($state['dirty_reason'])): ?>
-                            <div><small><?= $this->escapeHtml((string) $state['dirty_reason']) ?></small></div>
+                            <div><small><?= $this->escapeHtml($this->translate((string) $state['dirty_reason'])) ?></small></div>
                         <?php endif; ?>
                     <?php else: ?>
                         <div><?= $this->escapeHtml(sprintf($this->translate('%d pending changes — more than can be hidden individually. Search resumes once the worker applies them.'), $p['pending'])) ?></div>
@@ -296,12 +306,12 @@ $keyProblems = [
             ? sprintf($this->translate('Approved, not shown: no longer run %d times, or it now finds nothing'), $popular['min_count'])
             : sprintf($this->translate('Approved, not shown: outside the top %d'), $popular['limit']);
     };
-    $button = function (string $decision, string $label, string $query): string {
+    $button = function (string $decision, string $label, string $query) use ($colon): string {
         return sprintf(
             '<button type="submit" class="button" name="%s" value="%s" aria-label="%s">%s</button>',
             $this->escapeHtmlAttr($decision),
             $this->escapeHtmlAttr($query),
-            $this->escapeHtmlAttr(sprintf('%s: %s', $label, $query)),
+            $this->escapeHtmlAttr($colon($label) . ' ' . $query),
             $this->escapeHtml($label),
         );
     };
@@ -420,7 +430,7 @@ $keyProblems = [
         <div class="dre-search-reindex-buttons">
             <?php foreach ($group['profiles'] as $p): ?>
                 <button type="submit" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>">
-                    <?= $this->escapeHtml($this->translate('Reindex')) ?>: <?= $this->escapeHtml($this->translate($p['label'])) ?>
+                    <?= $this->escapeHtml($colon($this->translate('Reindex'))) ?> <?= $this->escapeHtml($this->translate($p['label'])) ?>
                 </button>
             <?php endforeach; ?>
         </div>

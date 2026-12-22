@@ -14,14 +14,16 @@ declare(strict_types=1);
  *   - PHP and view scripts: literal arguments of translate()/$t()/$translate(),
  *     and string literals followed by a `// @translate` marker;
  *   - config/module.config.php: every corpus label, facet/display/date label
- *     and placeholder, which the module translates dynamically;
+ *     and placeholder, which the module translates dynamically, and whatever
+ *     else carries the marker (the count sorts' labels, for one);
  *   - src/svelte/lib/i18n.ts: the client's English UI strings. The server
  *     translates them per page (View\ClientStrings) so the Svelte client speaks
  *     the site's language; data/client-strings.json is the key → English table
  *     it reads at runtime.
  *
- * Translators copy language/template.pot to language/<locale>.po and compile
- * it to <locale>.mo (e.g. with msgfmt or Poedit).
+ * Translators copy language/template.pot to language/<locale>.po; `npm run
+ * i18n` then compiles it to <locale>.mo (scripts/build-mo.mjs) and
+ * `npm run lint:i18n` checks it (scripts/check-translations.mjs).
  */
 
 $root = dirname(__DIR__);
@@ -31,8 +33,8 @@ $check = in_array('--check', $argv, true);
 $messages = [];
 $add = static function (string $msgid, string $ref) use (&$messages): void {
     $msgid = trim($msgid);
-    if ($msgid === '' || preg_match('/^[a-z0-9_.:\/-]+$/', $msgid)) {
-        return; // empty, or an identifier rather than prose
+    if ($msgid === '') {
+        return;
     }
     $messages[$msgid][] = $ref;
 };
@@ -44,11 +46,13 @@ $unquote = static function (string $quoted): string {
         ? str_replace(["\\'", '\\\\'], ["'", '\\'], $body)
         : stripcslashes($body);
 };
-$literal = "('(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\$]|\\\\.)*\")";
+// Possessive: an apostrophe in a comment can open a "string" of thousands of
+// characters, and backtracking into it overflows the stack of PCRE's JIT.
+$literal = "('(?:[^'\\\\]++|\\\\.)*+'|\"(?:[^\"\\\\$]++|\\\\.)*+\")";
 
 // 1. PHP / view scripts.
 $files = array_merge(
-    [$root . '/Module.php'],
+    [$root . '/Module.php', $root . '/config/module.config.php'],
     glob($root . '/view/*/*/*/*.phtml') ?: [],
     glob($root . '/view/*/*/*.phtml') ?: [],
     glob($root . '/view/*/*.phtml') ?: [],
@@ -65,14 +69,16 @@ foreach (array_unique($files) as $path) {
     $rel = ltrim(str_replace([$root, '\\'], ['', '/'], $path), '/');
     $patterns = [
         '/(?:->translate|\$t|\$translate)\(\s*' . $literal . '/',
-        '/' . $literal . '\s*\)?\s*[,;)]*\s*\/\/\s*@translate/',
+        '/' . $literal . '\s*[\]),;]*\s*\/\/\s*@translate/',
     ];
     foreach ($patterns as $pattern) {
-        if (preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE)) {
-            foreach ($matches[1] as [$quoted, $offset]) {
-                $line = substr_count(substr($source, 0, $offset), "\n") + 1;
-                $add($unquote($quoted), $rel . ':' . $line);
-            }
+        if (preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE) === false) {
+            fwrite(STDERR, "Cannot scan {$rel}: " . preg_last_error_msg() . "\n");
+            exit(1);
+        }
+        foreach ($matches[1] as [$quoted, $offset]) {
+            $line = substr_count(substr($source, 0, $offset), "\n") + 1;
+            $add($unquote($quoted), $rel . ':' . $line);
         }
     }
 }

@@ -157,11 +157,28 @@ Typesense is unreachable then, the key stays in Typesense.
 
 ## Translations
 
-`language/template.pot` holds every interface string, the server's and the
-search client's. Copy it to `language/<locale>.po`, translate, and compile it to
-`language/<locale>.mo` (msgfmt or Poedit); Omeka then serves both the PHP
-strings and, through `window.dreSearchTranslations`, the client's. After
-changing strings, run `npm run i18n` (lint fails while the template is stale).
+`language/template.pot` holds every interface string: the server's, the corpus,
+facet and sort labels of `config/module.config.php`, and the search client's.
+`language/fr.po` is the French, and `language/fr.mo` its compiled form, the only
+one Omeka loads; both are committed and the release zip must carry the `.mo`.
+Omeka serves the PHP strings from it and, through
+`window.dreSearchTranslations`, the client's. Record metadata and facet values
+are the records' own and are never translated.
+
+After changing a string, or `fr.po`, run `npm run i18n`: it writes the template,
+the client's table and every `.mo` (no msgfmt needed). `npm run lint:i18n` fails
+on a stale template or `.mo`, a missing translation, a lost or invented
+placeholder (`%s` or `{n}`) and French spacing or apostrophes. The wording
+follows DRE-theme's `docs/GLOSSARY-FR.md`. For another language, copy the
+template to `language/<locale>.po` and translate it. Its `Plural-Forms` must
+be the one in Omeka core's catalogue for that locale, or be left out: all
+modules share one text domain, and Laminas refuses to merge two plural rules.
+
+A label shown from the API (the corpus names in the header bar's suggestions and
+on merged results) is translated into the language of the site that asks, read
+from that site's `locale` setting: the API's routes belong to no site.
+
+The stopword set stays English (`data/stopwords.json` says why).
 
 ## Upgrading to 1.22.x
 

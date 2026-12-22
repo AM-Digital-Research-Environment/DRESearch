@@ -22,6 +22,16 @@ tabs, the merged stream, the per-site reindex) asks
    install where nobody has saved a selection.
 3. **Else the default pool**: the profiles that name no site (AMIRA's).
 
+A **translation** of a site, a site of its own that the Internationalisation
+module groups with it (`internationalisation_site_groups`), searches what its
+original searches. When rules 1 and 2 have nothing for the site itself,
+`ProfileRegistry::corporaSite()` looks for the first site of its group that has
+a selection or is named by a profile, and answers with that site's corpora. A
+selection saved for the translation itself wins. Membership of the group is all
+that counts, never a slug, and without the module there are no groups and
+nothing changes. AMIRA has neither a selection nor a claim, so its translation
+gets the default pool by rule 3.
+
 A site with a saved selection, or named by a profile, is a *claiming* site; the
 cross-corpus endpoints then carry its slug (`?site=…`), and a request for a
 corpus outside its set is refused (`profile_not_in_site`). The client sends the
@@ -94,6 +104,17 @@ corpora already search.
 - **Bulk site membership.** Omeka's site **Resources** tab assigns items with
   SQL (`UpdateSiteItems`), firing no item event: reindex the site's corpus
   after changing a site's resources there.
+- **Translate the site.** The records are the original's, so its translation
+  follows the original's selection and its corpus, with nothing to index. Two
+  cases differ:
+  - *Duplicating* a site copies its settings, `dre_search_corpora` included. If
+    *This site’s research items* was ticked, the copy has a corpus of its own
+    that was never built: reindex it with
+    `bin/dre-search reindex site_items_<new id>`, or choose **Use the module’s default** on the copy's
+    DRE Search screen to follow the original instead.
+  - The `dreSearchSiteItems` block searches the corpus of the site its page is
+    on and does not follow the group. On a translation it renders nothing until
+    that site has a corpus of its own.
 - **Disable or delete the site.** The profile leaves the registry; no surface
   can name it, and the next minted search-only key no longer covers it. Its
   collections stay in Typesense, as on uninstall.

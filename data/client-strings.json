@@ -87,6 +87,7 @@
     "host_label": "Host",
     "identifiers_label": "Identifiers in other registers",
     "in_prefix": "In:",
+    "label_colon": "{label}:",
     "language_label": "Language",
     "listen_label": "Listen",
     "loading": "Loading…",

@@ -15,6 +15,7 @@ asset/dist/*.js -whitespace
 *.webp binary
 *.woff binary
 *.woff2 binary
+*.mo binary
 
 # --- Release hygiene ---------------------------------------------------------
 # `export-ignore` keeps development-only files out of anything produced by

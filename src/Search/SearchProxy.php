@@ -821,8 +821,10 @@ final class SearchProxy
      */
     private function unionNames(?string $site): array
     {
-        if ($site !== null && isset($this->siteUnionProfiles[$site])) {
-            return array_values(array_map('strval', $this->siteUnionProfiles[$site]));
+        // A translation merges what the site it follows merges.
+        $override = $this->siteUnionProfiles[$this->registry->corporaSite($site) ?? ''] ?? null;
+        if ($override !== null) {
+            return array_values(array_map('strval', $override));
         }
         $ownProfiles = $this->registry->forSite($site);
         $own = array_map(static fn(SearchProfile $p): string => $p->name(), $ownProfiles);

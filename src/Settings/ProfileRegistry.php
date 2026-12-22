@@ -53,9 +53,14 @@ final class ProfileRegistry
      * @param array<string,SearchProfile> $profiles
      * @param list<string> $claimedSites site slugs named by profiles, including dormant ones
      * @param list<SiteSelection> $selections the sites' saved selections
+     * @param array<string,list<string>> $languageGroups the sites translated into each other ({@see LanguageGroups})
      */
-    public function __construct(array $profiles, array $claimedSites = [], array $selections = [])
-    {
+    public function __construct(
+        array $profiles,
+        array $claimedSites = [],
+        array $selections = [],
+        private readonly array $languageGroups = [],
+    ) {
         $this->profiles = $profiles;
         $claimed = [];
         foreach ($claimedSites as $site) {
@@ -85,9 +90,14 @@ final class ProfileRegistry
      * @param array<string,mixed> $profilesConfig `dre_search.profiles`
      * @param list<SiteSelection> $selections the sites' saved selections ({@see SiteSelectionStore})
      * @param array<string,mixed>|null $siteCorpus `dre_search.site_corpus`; null turns sites' own corpora off
+     * @param array<string,list<string>> $languageGroups the sites translated into each other ({@see LanguageGroups})
      */
-    public static function fromArray(array $profilesConfig, array $selections = [], ?array $siteCorpus = null): self
-    {
+    public static function fromArray(
+        array $profilesConfig,
+        array $selections = [],
+        ?array $siteCorpus = null,
+        array $languageGroups = [],
+    ): self {
         $configs = [];
         foreach ($profilesConfig as $name => $config) {
             if (!is_array($config)) {
@@ -152,7 +162,7 @@ final class ProfileRegistry
                 ));
             }
         }
-        return new self($profiles, $claimedSites, $selections);
+        return new self($profiles, $claimedSites, $selections, $languageGroups);
     }
 
     /**
@@ -289,6 +299,26 @@ final class ProfileRegistry
     }
 
     /**
+     * The site whose corpora a site searches: itself, unless nobody gave it
+     * any (no saved selection, no profile that names it) and it is a
+     * translation of a site that has some. AMIRA in French then follows the
+     * selection saved for AMIRA, and a translated ICDL searches ICDL's corpora
+     * rather than AMIRA's. A selection saved for the translation itself wins.
+     */
+    public function corporaSite(?string $slug): ?string
+    {
+        if ($slug === null || isset($this->claimedSites[$slug])) {
+            return $slug;
+        }
+        foreach ($this->languageGroups[$slug] ?? [] as $other) {
+            if (isset($this->claimedSites[$other])) {
+                return $other;
+            }
+        }
+        return $slug;
+    }
+
+    /**
      * The corpora a site's federated surfaces show (the header bar, the results
      * page's tabs, the merged stream):
      *
@@ -296,6 +326,8 @@ final class ProfileRegistry
      *   2. else, when some configured profile names the site in `sites`, those
      *      (none, while its corpora are dormant);
      *   3. else those that name no site.
+     *
+     * A translation nobody gave corpora follows its original ({@see corporaSite()}).
      *
      * AMIRA's corpora name none; the ICDL corpora name `icdl`, so neither site
      * ever searches the other's. A selected value corpus is listed only with
@@ -305,6 +337,7 @@ final class ProfileRegistry
      */
     public function forSite(?string $slug): array
     {
+        $slug = $this->corporaSite($slug);
         $selection = $this->selection($slug);
         if ($selection !== null) {
             $chosen = array_flip($selection->profiles);
@@ -350,9 +383,14 @@ final class ProfileRegistry
         return in_array($profile, $this->forSite($slug), true);
     }
 
-    /** Whether the site has corpora of its own: a saved selection, or a configured profile, dormant or not, that names it. */
+    /**
+     * Whether the site has corpora of its own: a saved selection, or a
+     * configured profile, dormant or not, that names it or the site it
+     * translates ({@see corporaSite()}).
+     */
     public function claimsSite(?string $slug): bool
     {
+        $slug = $this->corporaSite($slug);
         return $slug !== null && isset($this->claimedSites[$slug]);
     }
 

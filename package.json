@@ -20,10 +20,10 @@
     "lint:version": "node scripts/check-version-consistency.mjs",
     "bump": "node scripts/bump-version.mjs",
     "lint:schema": "php scripts/check-profile-schema.php",
-    "lint:i18n": "php scripts/build-translations.php --check",
+    "lint:i18n": "php scripts/build-translations.php --check && node scripts/check-translations.mjs",
     "lint:docblocks": "node scripts/check-docblocks.mjs",
     "lint:styles": "stylelint \"src/svelte/**/*.{css,svelte}\" \"asset/css/*.css\"",
-    "i18n": "php scripts/build-translations.php",
+    "i18n": "php scripts/build-translations.php && node scripts/build-mo.mjs",
     "lint": "npm run lint:tokens && npm run lint:version && npm run lint:schema && npm run lint:i18n && npm run lint:docblocks && npm run lint:styles && eslint src/svelte tests scripts playwright.config.ts && prettier --check \"src/svelte/**/*.{ts,svelte,css}\" \"asset/css/*.css\" \"tests/frontend/**/*.ts\" \"tests/browser/**/*.ts\" \"*.{ts,json,md}\"",
     "lint:fix": "eslint src/svelte tests scripts playwright.config.ts --fix && prettier --write \"src/svelte/**/*.{ts,svelte,css}\" \"asset/css/*.css\" \"tests/frontend/**/*.ts\" \"tests/browser/**/*.ts\" \"*.{ts,json,md}\"",
     "format": "prettier --write \"src/svelte/**/*.{ts,svelte,css}\" \"asset/css/*.css\" \"tests/frontend/**/*.ts\" \"tests/browser/**/*.ts\" \"*.{ts,json,md}\""

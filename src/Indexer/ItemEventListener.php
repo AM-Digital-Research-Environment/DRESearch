@@ -386,7 +386,7 @@ final class ItemEventListener
         try {
             return array_values($this->connection->executeQuery($sql, $params)->fetchFirstColumn());
         } catch (\Throwable) {
-            $this->indexer->markDirty('An Omeka event dependency lookup failed; run a full rebuild.');
+            $this->indexer->markDirty('An Omeka event dependency lookup failed; run a full rebuild.'); // @translate
             return [];
         }
     }
@@ -397,7 +397,7 @@ final class ItemEventListener
         try {
             return $this->connection->executeQuery($sql, $params)->fetchOne();
         } catch (\Throwable) {
-            $this->indexer->markDirty('An Omeka event dependency lookup failed; run a full rebuild.');
+            $this->indexer->markDirty('An Omeka event dependency lookup failed; run a full rebuild.'); // @translate
             return false;
         }
     }

@@ -114,8 +114,11 @@ borrow from each other, but the boundaries below are this module's own.
   without them; the shared outline button is `styles/buttons.css`. Host-theme
   cascade is still invisible in source: measure CSS on the rendered page before
   and after a fix.
-- Strings: after changing a user-visible string run `npm run i18n` and commit
-  `language/template.pot` and `data/client-strings.json`.
+- Strings: after changing a user-visible string run `npm run i18n`, translate it
+  in `language/fr.po` (DRE-theme's `docs/GLOSSARY-FR.md` has the wording), run it
+  again and commit `language/` and `data/client-strings.json`. A label that
+  reaches `translate()` through a variable needs a `// @translate` marker where
+  it is written.
 - Every `QueryBuilder` mode (counts, export, map, facet recounts, union) is
   built from one matching core, `matching()`, plus only what it renders: a
   parameter that changes what matches goes in the core, never in one mode.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { FilterChipModel } from '../lib/filterChips';
-  import { t } from '../lib/i18n';
+  import { t, withColon } from '../lib/i18n';
   interface Props {
     chip: FilterChipModel;
     onRemove: (chip: FilterChipModel) => void;
@@ -17,7 +17,7 @@
   aria-label={t('remove_filter', { label: chip.label, value: chip.display })}
   onclick={() => onRemove(chip)}
 >
-  <span class="dre-filter-chip__label">{chip.label}:</span>
+  <span class="dre-filter-chip__label">{withColon(chip.label)}</span>
   <strong>{chip.display}</strong>
   <span class="dre-filter-chip__remove" aria-hidden="true">×</span>
 </button>
@@ -35,6 +35,7 @@
     color: var(--ink, #3c342d);
     font: inherit;
     font-size: var(--text-xs, 0.8125rem);
+    text-align: start;
     cursor: pointer;
   }
   .dre-filter-chip:focus-visible {

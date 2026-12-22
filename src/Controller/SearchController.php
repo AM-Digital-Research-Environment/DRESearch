@@ -8,6 +8,7 @@ use DRESearch\Search\Exception\RequestValidationException;
 use DRESearch\Search\RateLimiter;
 use DRESearch\Search\SearchProxy;
 use DRESearch\Search\SearchRequest;
+use DRESearch\Search\SiteLocales;
 use Laminas\Http\Response;
 use Laminas\Log\LoggerInterface;
 use Laminas\Mvc\Controller\AbstractActionController;
@@ -34,6 +35,7 @@ class SearchController extends AbstractActionController
         private readonly RateLimiter $rateLimiter,
         private readonly LoggerInterface $logger,
         private readonly array $limits = self::DEFAULT_LIMITS,
+        private readonly ?SiteLocales $locales = null,
     ) {
     }
 
@@ -110,7 +112,7 @@ class SearchController extends AbstractActionController
             );
             return $this->proxy->suggestAll(
                 $q,
-                fn(string $s): string => (string) $this->translate($s),
+                $this->siteTranslator(),
                 $requestId,
                 $this->siteParam(),
             );
@@ -141,7 +143,7 @@ class SearchController extends AbstractActionController
             return $this->proxy->union(
                 $this->readJsonBody(),
                 $requestId,
-                fn(string $s): string => (string) $this->translate($s),
+                $this->siteTranslator(),
                 $this->siteParam(),
             );
         });
@@ -206,6 +208,26 @@ class SearchController extends AbstractActionController
     {
         $site = $this->params()->fromQuery('site');
         return is_string($site) && preg_match('/^[A-Za-z0-9_-]{1,190}$/', $site) === 1 ? $site : null;
+    }
+
+    /**
+     * Translates into the language of the site the call names. These routes
+     * belong to no site, so Omeka has not applied its locale ({@see SiteLocales});
+     * looked up only when a response has a label to translate.
+     *
+     * @return \Closure(string):string
+     */
+    private function siteTranslator(): \Closure
+    {
+        $locale = null;
+        $known = false;
+        return function (string $s) use (&$locale, &$known): string {
+            if (!$known) {
+                $known = true;
+                $locale = $this->locales?->of($this->siteParam());
+            }
+            return (string) $this->translate($s, 'default', $locale);
+        };
     }
 
     /** @param callable(string):array<string,mixed> $operation */

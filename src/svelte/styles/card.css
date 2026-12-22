@@ -227,6 +227,9 @@
 .dre-shell__label::after {
   content: ': ';
 }
+.dre-shell__label:lang(fr)::after {
+  content: '\a0: ';
+}
 /* The abstract, clamped. */
 .dre-shell__snippet {
   margin: var(--space-xs, 0.25rem) 0 0;

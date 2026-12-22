@@ -453,7 +453,7 @@ npm run build      # compile src/svelte → asset/dist (a build product, not tra
 npm run check      # svelte-check (types)
 npm run lint       # tokens, versions, profile schema, translations, eslint, prettier
 npm test           # Vitest
-npm run i18n       # regenerate language/template.pot after changing strings
+npm run i18n       # regenerate template.pot and fr.mo after changing strings or fr.po
 
 composer install
 composer lint      # PHP_CodeSniffer (PSR-12)
