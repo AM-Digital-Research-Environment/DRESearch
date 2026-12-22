@@ -58,7 +58,7 @@ final class HealthReport
         if ($searchOnlyKey instanceof \Closure) {
             $searchOnlyKey = $reachable ? $searchOnlyKey() : null;
         }
-        [$pending, $oldest] = $this->pending();
+        [$pending, $oldest] = $this->pending($profiles);
         $corpora = [];
         foreach ($profiles as $name) {
             $count = $pending[$name] ?? 0;
@@ -81,8 +81,15 @@ final class HealthReport
         ];
     }
 
-    /** @return array{0:array<string,int>,1:?string} queued changes per profile, and the oldest queue time */
-    private function pending(): array
+    /**
+     * Queued changes per profile, and the oldest queue time. Rows of a profile
+     * that is no longer configured (a site's corpus turned off) are left out:
+     * no worker drains them, so they would report a stuck queue for good.
+     *
+     * @param list<string> $profiles
+     * @return array{0:array<string,int>,1:?string}
+     */
+    private function pending(array $profiles): array
     {
         $pending = [];
         $oldest = null;
@@ -93,6 +100,9 @@ final class HealthReport
                         'SELECT profile, COUNT(*) AS n, MIN(queued_at) AS oldest FROM dre_search_change GROUP BY profile',
                     )->fetchAllAssociative() as $row
                 ) {
+                    if (!in_array((string) $row['profile'], $profiles, true)) {
+                        continue;
+                    }
                     $pending[(string) $row['profile']] = (int) $row['n'];
                     $oldest = $oldest === null ? (string) $row['oldest'] : min($oldest, (string) $row['oldest']);
                 }

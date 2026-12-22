@@ -112,6 +112,132 @@ export const HITS: Hit[] = [
   },
 ];
 
+const LONG_TITLE =
+  'Learning from the margins: Qur’anic schooling, vernacular print and the making of Muslim publics in West Africa, 1890–1960';
+const LONG_WORD =
+  'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft';
+const crowd = (n: number): string[] =>
+  Array.from({ length: n }, (_, i) => `Surname-Doublebarrelled ${i + 1}, Forename`);
+
+/**
+ * One record per card kind with everything that has overflowed a phone:
+ * long titles, a word nothing can break, crowded bylines, every count and
+ * link, and a match in a field the card shows in muted text.
+ */
+const WORST: Hit[] = [
+  {
+    _kind: 'item',
+    type_s: 'Manuscript',
+    creator_ss: crowd(40),
+    project_s: LONG_TITLE,
+    origin_ss: ['Bobo-Dioulasso', LONG_WORD],
+    provenance_ss: ['Institut Fondamental d’Afrique Noire Cheikh Anta Diop'],
+    language_ss: ['Arabic', 'French', 'Hausa'],
+    year: 1932,
+  },
+  {
+    _kind: 'project',
+    pi_ss: crowd(6),
+    section_ss: ['Affiliations', 'Arts and Aesthetics'],
+    institution_ss: [LONG_TITLE],
+    phase_ss: ['Phase 1', 'Phase 2'],
+    year_start: 2019,
+    year_end: 2025,
+    item_count: 12345,
+  },
+  {
+    _kind: 'publication',
+    type_s: 'Journal Article',
+    author_ss: crowd(120),
+    editor_ss: crowd(12),
+    container_ss: ['Journal of African Cultural Studies and Neighbouring Disciplines'],
+    volume_s: '27',
+    issue_s: '3',
+    pages_s: '141–165',
+    year: 2014,
+    doi_s: 'https://doi.org/10.1163/15700666-12340000-a-very-long-suffix-of-the-publisher',
+    has_fulltext: 'Yes',
+    fulltext_url_s: 'https://epub.example.org/1',
+    keyword_ss: ['Islam', LONG_WORD, 'print culture'],
+    _highlights: {
+      container_ss: ['Journal of \u{E000}African\u{E001} Cultural Studies'],
+      keyword_ss: ['\u{E000}print\u{E001} culture'],
+    },
+  },
+  {
+    _kind: 'podcast',
+    series_s: 'Cluster Conversations',
+    series_id: '5',
+    episode: 34,
+    host_ss: crowd(3),
+    guest_ss: crowd(5),
+    engineer_ss: crowd(2),
+    language_ss: ['English'],
+    url_s: 'https://example.org/listen',
+    date_s: '2026-01-28',
+    has_transcript: true,
+  },
+  {
+    _kind: 'video',
+    playlist_s: ['Cinema Africa 2024/25', LONG_TITLE],
+    playlist_ids: ['1', '2'],
+    speaker_ss: crowd(4),
+    url_s: 'https://example.org/watch',
+    date_s: '2026-01-28',
+    has_transcript: true,
+  },
+  {
+    _kind: 'chronicle',
+    type_s: 'Essay',
+    alternative_s: LONG_TITLE,
+    number: 12,
+    author_ss: crowd(2),
+    translator_ss: crowd(2),
+    place_ss: ['Lagos', LONG_WORD],
+    date_s: '2025-11-02',
+  },
+  {
+    _kind: 'person',
+    affiliation_ss: [LONG_TITLE],
+    roles_ss: ['Author', 'Principal investigator', 'Contributor'],
+    item_count: 1234,
+    publication_count: 56,
+    same_as_ss: ['https://orcid.org/0000-0003-0959-2092', 'https://www.wikidata.org/entity/Q1'],
+  },
+  {
+    _kind: 'section',
+    phase_s: 'Phase 1',
+    pi_ss: crowd(8),
+    member_count: 123,
+    project_count: 45,
+  },
+  {
+    _kind: 'organisation',
+    type_s: 'Institution',
+    roles_ss: ['Funder', 'Host institution'],
+    people_count: 210,
+    project_count: 33,
+    item_count: 4567,
+  },
+  { _kind: 'term', type_s: 'Country', item_count: 1234, publication_count: 56, chronicle_count: 7 },
+  {
+    _kind: 'value',
+    record_count: 12,
+    filter_profile_s: 'research_items',
+    filter_field_s: 'type_s',
+  },
+].map((doc, i) => ({
+  id: String(900 + i),
+  title: `${LONG_TITLE} ${LONG_WORD}`,
+  _profile: 'research_items',
+  _profile_label: 'Research items',
+  abstract: `${LONG_TITLE}. ${LONG_WORD}.`,
+  ...doc,
+}));
+
+/** The card kinds {@link WORST} covers; the test holds them against CARD_KINDS. */
+export const WORST_KINDS = WORST.map((doc) => String(doc._kind));
+
 const FACETS = [
   {
     field: 'type_s',
@@ -305,7 +431,10 @@ function federatedPage(lang = 'en'): string {
   };
   const bootstrap = lang === 'fr' ? withFrenchLabels(page) : page;
   return `<section class="dre-federated-page">
-  <div class="dre-federated" data-dre-federated-root data-dre-fed-id="main"></div>
+  <div class="dre-federated" data-dre-federated-root data-dre-fed-id="main">
+    <div class="dre-federated__skeleton" aria-hidden="true"><div class="dre-federated__skeleton-row"></div></div>
+  </div>
+  <noscript><p>Search requires JavaScript to be enabled.</p></noscript>
   <script type="application/json" id="dre-federated-state-main">${JSON.stringify(bootstrap)}</script>
 </section>`;
 }
@@ -370,7 +499,8 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
  * Serve the fixture origin on `page` and return the API stub. `surface` picks
  * the page: a titled block, an untitled block, a block with the year slider,
  * or the federated results page, in English or (`federated-fr`) in French with
- * AMIRA's longest labels.
+ * AMIRA's longest labels. `worst-cards` is the federated page whose merged list
+ * holds one overfull record per card kind.
  */
 export async function serve(
   page: Page,
@@ -380,6 +510,7 @@ export async function serve(
     | 'year-block'
     | 'federated'
     | 'federated-fr'
+    | 'worst-cards'
     | 'project-records'
     | 'header' = 'block',
 ): Promise<ApiStub> {
@@ -391,10 +522,10 @@ export async function serve(
 
     if (path === '/' || path === '/search') {
       const html =
-        surface === 'federated' || surface === 'federated-fr'
-          ? surface === 'federated'
-            ? shell(federatedPage(), 'Search')
-            : shell(federatedPage('fr'), french('Search'), '', 'fr')
+        surface === 'federated' || surface === 'federated-fr' || surface === 'worst-cards'
+          ? surface === 'federated-fr'
+            ? shell(federatedPage('fr'), french('Search'), '', 'fr')
+            : shell(federatedPage(), 'Search')
           : surface === 'project-records'
             ? shell(projectRecordsPage(), 'Muslim Youth in Kenya')
             : shell(
@@ -496,6 +627,7 @@ export async function serve(
         });
       }
       case '/dre-search/api/union':
+        if (surface === 'worst-cards') return json(route, searchResponse(WORST));
         return json(
           route,
           searchResponse([

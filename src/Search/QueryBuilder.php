@@ -306,6 +306,8 @@ final class QueryBuilder
             // Autocomplete is the most prefix-sensitive path there is — it fires
             // on the first keystroke, exactly where the default cap truncates.
             'max_candidates' => self::MAX_CANDIDATES,
+            // As in matching(): never hold a PHP worker for a suggestion.
+            'search_cutoff_ms' => self::SEARCH_CUTOFF_MS,
             'filter_by'      => $this->buildFilter([]),
             'sort_by'        => '_text_match:desc',
             'page'           => 1,

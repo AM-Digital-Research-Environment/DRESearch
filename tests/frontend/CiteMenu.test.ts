@@ -30,4 +30,23 @@ describe('per-record citations', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
     expect(writeText.mock.calls[1]?.[0]).toMatch(/\r\nER {2}- \r\n$/);
   });
+
+  it('says so when the browser refuses the clipboard', async () => {
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    const execCommand = vi.fn().mockReturnValue(false);
+    Object.assign(document, { execCommand });
+    render(CiteMenu, {
+      doc: { id: '7', title: 'Swahili poetry' },
+      kind: 'publication',
+      itemUrlBase: 'https://example.org/s/amira/item',
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Copy BibTeX' }));
+    expect(await screen.findByRole('button', { name: 'Could not copy' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Could not copy');
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(document.querySelector('body > textarea')).toBeNull();
+  });
 });

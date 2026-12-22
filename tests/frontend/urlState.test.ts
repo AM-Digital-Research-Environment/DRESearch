@@ -30,6 +30,21 @@ describe('URL search state', () => {
     expect(readUrlState('https://example.test/?page=999999').page).toBe(250);
   });
 
+  // The server refuses a whole search over one bad filter or an overlong query.
+  it('drops what the server would refuse from a link', () => {
+    const long = 'x'.repeat(600);
+    const url = new URL('https://example.test/');
+    url.searchParams.set('q', long);
+    url.searchParams.append('f.type_s', 'Book');
+    for (const bad of ['Book*', '"Book"', 'Bo`ok', 'Book\\', 'y'.repeat(257)])
+      url.searchParams.append('f.type_s', bad);
+    url.searchParams.append('f.retired_ss', 'Old link');
+    const state = readUrlState(url.href, { filterable: ['type_s', 'year'] });
+    expect(state.q).toHaveLength(500);
+    expect(state.filters).toEqual({ type_s: ['Book'] });
+    expect(readUrlState(url.href).filters.retired_ss).toEqual(['Old link']);
+  });
+
   it('rewrites only the owning block namespace', () => {
     const query = writeUrlState(
       { ...pristine, q: 'archive', filters: { subject_ss: ['Islam'] } },

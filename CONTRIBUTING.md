@@ -111,8 +111,8 @@ publishing it.
 ## Integration tests
 
 PHP analysis and the Omeka integration suite load core dependencies before the
-module autoloader. Set `OMEKA_VENDOR` to the released Omeka S 4.2.1
-`vendor/autoload.php`; the default is `/var/www/html/vendor/autoload.php`.
+module autoloader. Set `OMEKA_VENDOR` to a released Omeka S tree's
+`vendor/autoload.php` (CI runs the suite on 4.2.1 and on 4.3.0); the default is `/var/www/html/vendor/autoload.php`.
 Do not add Laminas or PSR packages to this module to make standalone tools work.
 Monolog stays on its supported 2.x line because core can already have PSR Log 1
 loaded; the module autoloader appends to core's loader. CI runs
@@ -141,7 +141,7 @@ Each case builds its database from Omeka's own install
 schema (`application/data/install/schema.sql` in the tree `OMEKA_VENDOR` points
 into), foreign keys and cascades included, and cleans up its own random
 Typesense collections. CI runs this against MySQL 8.4, Typesense
-30.2 and the released Omeka runtime on PHP 8.4–8.5. Missing service environment
+30.2 and the released Omeka runtimes 4.2.1 and 4.3.0 on PHP 8.4–8.5. Missing service environment
 variables skip the integration cases; they must be present for a release check.
 
 Coverage includes real entity event payloads, old/new dependencies, public value,

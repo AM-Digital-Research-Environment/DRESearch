@@ -4,7 +4,8 @@
   import { t } from '../lib/i18n';
   import '../styles/buttons.css';
   import { download, serialize, type ExportFormat, type ExportMeta } from '../lib/export';
-  import { announce, COPY_FEEDBACK_MS, surfaceAnnouncer } from '../lib/announce';
+  import { surfaceAnnouncer } from '../lib/announce';
+  import { createCopyFeedback } from '../lib/clipboard.svelte';
   import { detailsPopover } from '../lib/popover';
 
   /**
@@ -20,14 +21,12 @@
 
   const { doc, kind, itemUrlBase }: Props = $props();
 
-  // The copied button reads "Copied" for two seconds and the theme's shared
-  // status region (else the results' status node) says so; `status` is the
-  // last resort, for a menu rendered outside any search surface.
+  // A pressed button reads the outcome for two seconds and the theme's shared
+  // status region (else the results' status node) says it; feedback.status is
+  // the last resort, for a menu rendered outside any search surface.
   const surface = surfaceAnnouncer();
-  let copiedFormat = $state<ExportFormat | null>(null);
-  let status = $state('');
-  let timer: number | undefined;
-  $effect(() => () => window.clearTimeout(timer));
+  const feedback = createCopyFeedback<ExportFormat>(surface);
+  $effect(() => feedback.destroy);
 
   const meta: ExportMeta = {
     query: '',
@@ -43,27 +42,6 @@
     return serialize(format, [doc], meta, kind, itemUrlBase);
   }
 
-  async function copy(format: ExportFormat): Promise<void> {
-    const text = citation(format);
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      document.body.append(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    copiedFormat = format;
-    if (!announce(t('copied'), surface)) status = t('copied');
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      copiedFormat = null;
-      status = '';
-    }, COPY_FEEDBACK_MS);
-  }
-
   function save(): void {
     download(
       `dre-${doc.id}.ris`,
@@ -76,16 +54,24 @@
 <details class="dre-cite" use:detailsPopover>
   <summary>{t('cite')}</summary>
   <div class="dre-cite__actions" role="group" aria-label={t('cite')}>
-    <button type="button" class="dre-button-secondary" onclick={() => copy('bibtex')}>
-      {copiedFormat === 'bibtex' ? t('copied') : t('copy_bibtex')}
+    <button
+      type="button"
+      class="dre-button-secondary"
+      onclick={() => feedback.copy('bibtex', citation('bibtex'))}
+    >
+      {feedback.label('bibtex', t('copy_bibtex'))}
     </button>
-    <button type="button" class="dre-button-secondary" onclick={() => copy('ris')}>
-      {copiedFormat === 'ris' ? t('copied') : t('copy_ris')}
+    <button
+      type="button"
+      class="dre-button-secondary"
+      onclick={() => feedback.copy('ris', citation('ris'))}
+    >
+      {feedback.label('ris', t('copy_ris'))}
     </button>
     <button type="button" class="dre-button-secondary" onclick={save}>{t('download_ris')}</button>
   </div>
   <!-- Spoken only: the button label already shows "Copied". -->
-  {#if !surface}<p class="dre-sr-only" role="status">{status}</p>{/if}
+  {#if !surface}<p class="dre-sr-only" role="status">{feedback.status}</p>{/if}
 </details>
 
 <style>
@@ -150,6 +136,8 @@
     background: var(--surface, #fdfcf9);
     border: 1px solid var(--border, #dbd7d1);
     border-radius: var(--radius-md, 0.5rem);
+    /* Slid back inside a phone's screen when it opens (lib/popover.ts). */
+    max-width: calc(100vw - var(--space-md, 1rem));
     /* The theme's elevation, with no px fallback (the token linter's geometry
        rule); without the theme, the border still frames the panel. */
     box-shadow: var(--shadow-md);

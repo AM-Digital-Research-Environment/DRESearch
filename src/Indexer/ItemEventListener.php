@@ -51,6 +51,10 @@ final class ItemEventListener
     private array $pendingTemplateItems = [];
     /** @var array<int,?string> template id => what the indexer reads from it, before an update */
     private array $templateFingerprints = [];
+    /** @var array<int,?string> item set or media id => what a document may embed from it, before an update */
+    private array $linkedFingerprints = [];
+    /** @var list<int> items linking to a media about to be deleted */
+    private array $pendingMediaDependencies = [];
 
     public function __construct(
         private readonly IncrementalIndexer $indexer,
@@ -153,7 +157,10 @@ final class ItemEventListener
 
     public function onMediaDeletePre(Event $event): void
     {
-        foreach ($this->requestIds($event) as $id) {
+        $ids = $this->requestIds($event);
+        // A deleted media takes the values linking to it along.
+        array_push($this->pendingMediaDependencies, ...$this->indexer->dependenciesOf($ids));
+        foreach ($ids as $id) {
             $parent = $this->fetchOne(
                 'SELECT item_id FROM media WHERE id = :id',
                 ['id' => $id],
@@ -167,17 +174,67 @@ final class ItemEventListener
     public function onMediaDelete(Event $event): void
     {
         $parents = ScopeMatcher::normalize($this->pendingMediaParents);
+        $linking = $this->pendingMediaDependencies;
         $this->pendingMediaParents = [];
+        $this->pendingMediaDependencies = [];
         if ($parents !== []) {
-            $this->indexer->syncItems(array_merge($parents, $this->indexer->dependenciesOf($parents)));
+            $this->indexer->syncItems(array_merge($parents, $linking, $this->indexer->dependenciesOf($parents)));
         }
     }
 
     /**
+     * An item-set update changes no document of its members (scope and
+     * authority lookups use membership, which is edited on the item side), but
+     * an item may LINK to the set as it does to an item, and embed its title:
+     * renamed or made private, the set left its old title in those documents.
+     * Only a change they can carry queues them, compared before and after.
+     */
+    public function onItemSetUpdatePre(Event $event): void
+    {
+        foreach ($this->requestIds($event) as $id) {
+            $this->linkedFingerprints[$id] = $this->linkedFingerprint($id);
+        }
+    }
+
+    public function onItemSetUpdate(Event $event): void
+    {
+        $changed = [];
+        foreach ($this->linkedFingerprints as $id => $before) {
+            $after = $this->linkedFingerprint($id);
+            // An unreadable fingerprint (null) counts as a change.
+            if ($before === null || $before !== $after) {
+                $changed[] = $id;
+            }
+        }
+        $this->linkedFingerprints = [];
+        $linking = $this->indexer->dependenciesOf($changed);
+        if ($linking !== []) {
+            $this->indexer->syncItems($linking, 'item set change');
+        }
+    }
+
+    /** What a document linking to this resource may embed: its visibility, title and values. */
+    private function linkedFingerprint(int $id): ?string
+    {
+        try {
+            $resource = $this->connection->executeQuery(
+                'SELECT is_public, title, resource_template_id FROM resource WHERE id = :id',
+                ['id' => $id],
+            )->fetchNumeric();
+            $values = $this->connection->executeQuery(
+                'SELECT property_id, value, value_resource_id, is_public FROM value WHERE resource_id = :id ORDER BY id',
+                ['id' => $id],
+            )->fetchAllNumeric();
+        } catch (\Throwable) {
+            return null;
+        }
+        return json_encode([$resource, $values], JSON_INVALID_UTF8_SUBSTITUTE) ?: null;
+    }
+
+    /**
      * Deleting an item set removes its members from every set-scoped profile
-     * and changes the authority lookups of the items that link to them. An
-     * item-set UPDATE cannot change any document (scope and authority lookups
-     * use membership, which is edited on the item side) and is not observed.
+     * and changes the authority lookups of the items that link to them, and
+     * takes the values linking to the set itself along.
      */
     public function onItemSetDeletePre(Event $event): void
     {
@@ -188,6 +245,7 @@ final class ItemEventListener
             );
             array_push($this->pendingSetMembers, ...array_map('intval', $members));
         }
+        array_push($this->pendingDeleteDependencies, ...$this->indexer->dependenciesOf($this->requestIds($event)));
         $members = ScopeMatcher::normalize($this->pendingSetMembers);
         if ($members !== []) {
             $this->formerScope = ScopeMatcher::merge($this->formerScope, $this->indexer->membership($members));
@@ -206,7 +264,7 @@ final class ItemEventListener
         $this->pendingSetMembers = [];
         $this->pendingDeleteDependencies = [];
         $this->formerScope = [];
-        if ($members !== []) {
+        if ($members !== [] || $dependencies !== []) {
             $this->indexer->syncItems(array_merge($members, $dependencies), 'item set deletion', $former);
         }
     }

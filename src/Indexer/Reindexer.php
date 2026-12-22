@@ -199,7 +199,9 @@ final class Reindexer
             }
 
             $this->throwIfCancelled();
-            if ($queue !== null) {
+            // A value corpus has no record to replay: the drain after promotion
+            // reads its values again if any change is still queued.
+            if ($queue !== null && $valueDocs === null) {
                 $this->replayQueue($queue, $applier, $collection);
             }
             $this->throwIfCancelled();
@@ -381,7 +383,7 @@ final class Reindexer
     }
 
     /**
-     * A value corpus has no queue to replay and no record-per-document count:
+     * A value corpus replays no queue and has no record-per-document count:
      * the staging collection must hold exactly the values just counted.
      *
      * @throws SourceCountMismatchException

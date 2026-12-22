@@ -222,9 +222,12 @@ property gives (a literal, or a linked record's title).
 
 A value corpus takes its source's `template_id`, `item_set_id` and
 `extra_sources` unless it sets its own, and goes dormant with it. It is built
-whole at every rebuild (`Indexer\ValueCorpusSource`); saving a record queues no
-work for it, so its counts follow the records at the next rebuild of the value
-corpus.
+whole at every rebuild (`Indexer\ValueCorpusSource`), and again whenever its
+source corpus is rebuilt. Between rebuilds, saving a source record queues work
+for it too: the worker computes the values afresh and writes only the difference,
+deleting first the names no public record carries any more. A name cannot be
+hidden record by record, so public search pauses the value corpus for the few
+seconds its queue is not empty (`ReadinessGate`).
 
 ### A site's own corpus
 

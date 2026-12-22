@@ -41,10 +41,9 @@ widgets decision in DRE-theme#37.
 
 ## Ideas
 
-| Item                                                                                                                                                    | Decision needed                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| **Pinned results** via Typesense curation sets (as in IwacSearch), with a worklist of searches that found nothing on the maintenance page.              | Who curates, and for which searches.        |
-| **Multi-site:** index each item's `site_ids`, filter by the current site, and build item links with Omeka's URL helper instead of string concatenation. | Whether partner installs run several sites. |
+| Item                                                                                                                                       | Decision needed                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| **Pinned results** via Typesense curation sets (as in IwacSearch), with a worklist of searches that found nothing on the maintenance page. | Who curates, and for which searches. |
 
 ## Policies
 
@@ -53,7 +52,7 @@ widgets decision in DRE-theme#37.
   PHP 8.2 so that an under-version server degrades instead of failing, so
   syntax newer than 8.2 (typed class constants, for instance) waits for a
   later release.
-- **Platform.** Omeka S `^4.2.1`, Typesense 30.x. Never declare `laminas/*` or
+- **Platform.** Omeka S `^4.2.1` (CI runs 4.2.1 and 4.3.0), Typesense 30.x. Never declare `laminas/*` or
   `psr/*` packages in composer.json.
 
 ## Decided against

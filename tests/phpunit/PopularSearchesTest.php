@@ -145,7 +145,7 @@ final class PopularSearchesTest extends TestCase
             'http',
             (string) getenv('TYPESENSE_API_KEY'),
         );
-        $client = $provider->getClient();
+        $client = $provider->getIndexClient();
         self::assertNotNull($client);
         $collections = [];
         foreach (['popular', 'nohits'] as $suffix) {

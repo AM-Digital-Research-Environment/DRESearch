@@ -4,6 +4,7 @@
  * @var \Omeka\Api\Representation\SiteRepresentation|null $site
  * @var list<array{key:string, slug:?string, label:string, profiles:list<array{name:string, label:string, collection:string, sites:list<string>, is_value:bool, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}>}> $site_groups
  * @var bool $configured
+ * @var array{reachable:bool, error:?string} $server
  * @var list<array{name:string, label:string, collection:string, sites:list<string>, is_value:bool, reachable:bool, documents:?int, error:?string, state:array<string,mixed>, pending:int, oldest_pending:?string, public:string, rejected:list<int>}> $profiles
  * @var \DRESearch\Form\MaintenanceForm $form
  * @var float $min_retained_ratio share of the live documents a rebuild must keep
@@ -21,7 +22,9 @@ $moderateUrl = $currentSite !== null
     ? $this->url('admin/site/slug/dre-search/moderate', ['site-slug' => $currentSite->slug()])
     : $this->url('admin/dre-search/moderate');
 $this->headTitle($this->translate('DRE Search'));
-$form->setAttribute('action', $reindexUrl);
+// The corpora table's buttons submit this form from outside it.
+$form->setAttribute('action', $reindexUrl)->setAttribute('id', 'dre-search-maintenance');
+$this->headLink()->appendStylesheet($this->assetUrl('css/dre-search-admin.css', 'DRESearch'));
 $form->prepare();
 // French sets a space before a colon, so the colon belongs to the translation.
 $colon = fn (string $label): string => sprintf($this->translate('%s:'), $label);
@@ -47,40 +50,84 @@ $stateLabels = [
     <?php endif; ?>
 </p>
 
-<?php foreach ($site_groups as $group): ?>
-<?php if (count($site_groups) > 1): ?>
-    <h3><?= $this->escapeHtml($group['slug'] === null ? $this->translate('Default site') : sprintf($this->translate('Site: %s'), $group['slug'])) ?> (<?= (int) count($group['profiles']) ?>)</h3>
+<?php if ($configured): ?>
+<p>
+    <strong><?= $this->escapeHtml($colon($this->translate('Server reachable'))) ?></strong>
+    <?= $this->escapeHtml($server['reachable'] ? $this->translate('Yes') : $this->translate('No')) ?>
+</p>
+<?php if ($server['error'] !== null): ?>
+    <p class="error"><?= $this->escapeHtml($server['error']) ?></p>
 <?php endif; ?>
-<table class="tablesaw" data-tablesaw-mode="stack">
+<?php endif; ?>
+
+<h2><?= $this->escapeHtml($this->translate('Search corpora')) ?></h2>
+<p>
+    <?= $this->escapeHtml($this->translate('Reindexing rebuilds a corpus from the current Omeka content. It runs as a background job: visitors keep searching the old index until the new one is complete.')) ?>
+</p>
+<?php if ($configured): ?>
+    <?= $this->form()->openTag($form) ?>
+    <?= $this->formHidden($form->get('csrf')) ?>
+    <?php if ($currentSite === null): ?>
+    <p>
+        <button type="submit" class="button" name="drain_queue" value="1"><?= $this->escapeHtml($this->translate('Retry pending changes')) ?></button>
+        <button type="submit" class="button" name="reindex_all" value="1"><?= $this->escapeHtml($this->translate('Reindex all corpora')) ?></button>
+        <small class="dre-admin__hint">
+            <?= $this->escapeHtml($this->translate('Rebuilds every index across all sites in one background job, one corpus at a time.')) ?>
+        </small>
+    </p>
+    <?php endif; ?>
+    <p>
+        <label>
+            <input type="checkbox" name="allow_shrink" value="1">
+            <?= $this->escapeHtml($this->translate('Allow a smaller corpus')) ?>
+        </label>
+        <small class="dre-admin__hint">
+            <?= $this->escapeHtml(sprintf(
+                $this->translate('A rebuild that would keep less than %s%% of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended.'),
+                (string) round(100 * (float) ($min_retained_ratio ?? 0.5)),
+            )) ?>
+        </small>
+    </p>
+    <?= $this->form()->closeTag() ?>
+<?php else: ?>
+    <p class="error"><?= $this->escapeHtml($this->translate('Configure the Typesense connection before reindexing.')) ?></p>
+<?php endif; ?>
+
+<?php foreach ($site_groups as $group): ?>
+<?php
+$groupName = $group['slug'] === null ? $this->translate('Default site') : sprintf($this->translate('Site: %s'), $group['slug']);
+?>
+<?php if ($currentSite === null): ?>
+    <h3><?= $this->escapeHtml($groupName) ?> (<?= (int) count($group['profiles']) ?>)</h3>
+<?php endif; ?>
+<?php if ($configured): ?>
+<p>
+    <button type="submit" form="dre-search-maintenance" class="button" name="reindex_site" value="<?= $this->escapeHtmlAttr($group['key']) ?>">
+        <?= $this->escapeHtml(sprintf($this->translate('Reindex %s corpora'), $group['slug'] ?? $this->translate('default site'))) ?>
+    </button>
+</p>
+<?php endif; ?>
+<table class="tablesaw dre-admin__corpora" data-tablesaw-mode="stack">
     <thead>
         <tr>
-            <th><?= $this->escapeHtml($this->translate('Search')) ?></th>
-            <th><?= $this->escapeHtml($this->translate('Collection alias')) ?></th>
-            <th><?= $this->escapeHtml($this->translate('Server reachable')) ?></th>
-            <th><?= $this->escapeHtml($this->translate('Documents indexed')) ?></th>
-            <th><?= $this->escapeHtml($this->translate('Index state')) ?></th>
-            <th><?= $this->escapeHtml($this->translate('Last run')) ?></th>
+            <th scope="col"><?= $this->escapeHtml($this->translate('Search')) ?></th>
+            <th scope="col"><?= $this->escapeHtml($this->translate('Index state')) ?></th>
+            <th scope="col"><?= $this->escapeHtml($this->translate('Documents indexed')) ?></th>
+            <th scope="col"><?= $this->escapeHtml($this->translate('Last run')) ?></th>
+            <?php if ($configured): ?><th scope="col"><?= $this->escapeHtml($this->translate('Action')) ?></th><?php endif; ?>
         </tr>
     </thead>
     <tbody>
         <?php foreach ($group['profiles'] as $p): ?>
+        <?php $state = $p['state']; ?>
         <tr>
             <th scope="row">
                 <?= $this->escapeHtml($this->translate($p['label'])) ?>
                 <?php if (!empty($p['is_value'])): ?>
-                    <div><small><?= $this->escapeHtml($this->translate('Value index (rebuilt whole)')) ?></small></div>
+                    <div><small><?= $this->escapeHtml($this->translate('Names read from another corpus')) ?></small></div>
                 <?php endif; ?>
             </th>
-            <td><code><?= $this->escapeHtml($p['collection']) ?></code></td>
-            <td><?= $p['reachable'] ? $this->translate('Yes') : $this->translate('No') ?></td>
             <td>
-                <?= $p['documents'] === null ? '—' : $this->escapeHtml((string) $p['documents']) ?>
-                <?php if (!empty($p['error'])): ?>
-                    <div class="error"><?= $this->escapeHtml($p['error']) ?></div>
-                <?php endif; ?>
-            </td>
-            <td>
-                <?php $state = $p['state']; ?>
                 <strong><?= $this->escapeHtml(isset($state['status']) ? ($stateLabels[(string) $state['status']] ?? (string) $state['status']) : $this->translate('Not built')) ?></strong>
                 <?php if ($p['public'] === 'paused'): ?>
                     <div class="error"><strong><?= $this->escapeHtml($this->translate('Public search paused')) ?></strong></div>
@@ -89,11 +136,13 @@ $stateLabels = [
                         <?php if (!empty($state['dirty_reason'])): ?>
                             <div><small><?= $this->escapeHtml($this->translate((string) $state['dirty_reason'])) ?></small></div>
                         <?php endif; ?>
+                    <?php elseif (!empty($p['is_value'])): ?>
+                        <div><?= $this->escapeHtml(sprintf($this->translate('%d pending changes. A name cannot be hidden record by record: search resumes once the worker applies them.'), $p['pending'])) ?></div>
                     <?php else: ?>
                         <div><?= $this->escapeHtml(sprintf($this->translate('%d pending changes — more than can be hidden individually. Search resumes once the worker applies them.'), $p['pending'])) ?></div>
                     <?php endif; ?>
                 <?php elseif ($p['public'] === 'hiding'): ?>
-                    <div class="warning"><?= $this->escapeHtml(sprintf($this->translate('%d records hidden from public search until their changes are applied'), $p['pending'])) ?></div>
+                    <div class="dre-admin__notice"><?= $this->escapeHtml(sprintf($this->translate('%d records hidden from public search until their changes are applied'), $p['pending'])) ?></div>
                 <?php endif; ?>
                 <?php if (!empty($p['oldest_pending'])): ?>
                     <div><small><?= $this->escapeHtml(sprintf($this->translate('Oldest pending change: %s UTC'), $p['oldest_pending'])) ?></small></div>
@@ -106,16 +155,21 @@ $stateLabels = [
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
-                <?php if (!empty($state['live_collection'])): ?>
-                    <div><code><?= $this->escapeHtml((string) $state['live_collection']) ?></code></div>
-                <?php endif; ?>
+                <details class="dre-admin__details">
+                    <summary><small><?= $this->escapeHtml($this->translate('Collections')) ?></small></summary>
+                    <div><?= $this->escapeHtml($colon($this->translate('Collection alias'))) ?> <code><?= $this->escapeHtml($p['collection']) ?></code></div>
+                    <?php if (!empty($state['live_collection'])): ?>
+                        <div><?= $this->escapeHtml($colon($this->translate('Live collection'))) ?> <code><?= $this->escapeHtml((string) $state['live_collection']) ?></code></div>
+                    <?php endif; ?>
+                </details>
             </td>
+            <td class="dre-admin__number"><?= $p['documents'] === null ? '—' : $this->escapeHtml((string) $p['documents']) ?></td>
             <td>
                 <?php if (!empty($state['finished_at'])): ?>
-                    <div><?= $this->escapeHtml((string) $state['finished_at']) ?> UTC</div>
-                <?php endif; ?>
-                <?php if (isset($state['last_duration_ms'])): ?>
-                    <div><?= $this->escapeHtml(number_format(((int) $state['last_duration_ms']) / 1000, 1)) ?> s</div>
+                    <div>
+                        <?= $this->escapeHtml((string) $state['finished_at']) ?> UTC<?php if (isset($state['last_duration_ms'])): ?>
+                        (<?= $this->escapeHtml(number_format(((int) $state['last_duration_ms']) / 1000, 1)) ?> s)<?php endif; ?>
+                    </div>
                 <?php endif; ?>
                 <?php if (isset($state['documents_imported'])): ?>
                     <div>
@@ -127,6 +181,14 @@ $stateLabels = [
                     <div class="error"><?= $this->escapeHtml((string) $state['last_error_code']) ?></div>
                 <?php endif; ?>
             </td>
+            <?php if ($configured): ?>
+            <td>
+                <?php $reindexLabel = $colon($this->translate('Reindex')) . ' ' . $this->translate($p['label']) . ($currentSite === null ? ' (' . $groupName . ')' : ''); ?>
+                <button type="submit" form="dre-search-maintenance" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>" aria-label="<?= $this->escapeHtmlAttr($reindexLabel) ?>">
+                    <?= $this->escapeHtml($this->translate('Reindex')) ?>
+                </button>
+            </td>
+            <?php endif; ?>
         </tr>
         <?php endforeach; ?>
     </tbody>
@@ -165,7 +227,7 @@ $stateLabels = [
             <br><small><?= $this->escapeHtml($this->translate('A corpus of its own: the research items assigned to this site, with the research-item facets. Reindex it after turning it on. The block “This site’s research items search” shows it on a page.')) ?></small>
         </p>
         <?php endif; ?>
-        <ul style="list-style:none; padding-inline-start:0;">
+        <ul class="dre-admin__choices">
             <?php foreach ($corpora['profiles'] as $c): ?>
             <li>
                 <label>
@@ -278,7 +340,7 @@ $keyProblems = [
     )) ?>
 </p>
 <?php if (!$popular['enabled']): ?>
-    <p class="warning"><?= $this->escapeHtml($this->translate('Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on.')) ?></p>
+    <p class="dre-admin__notice"><?= $this->escapeHtml($this->translate('Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on.')) ?></p>
 <?php endif; ?>
 <?php if (!$popular['store']): ?>
     <p class="error"><?= $this->escapeHtml($this->translate('Popular-search decisions cannot be read: run the DRE Search upgrade under Modules. Until then no popular search is shown.')) ?></p>
@@ -383,81 +445,25 @@ $keyProblems = [
     <?php endforeach; ?>
 <?php endif; ?>
 
-<h2><?= $this->escapeHtml($this->translate('Reindex')) ?></h2>
-<p>
-    <?= $this->escapeHtml($this->translate('Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes.')) ?>
-</p>
-
-<?php if ($configured): ?>
-    <?= $this->form()->openTag($form) ?>
-    <?= $this->formHidden($form->get('csrf')) ?>
-    <?php if ($currentSite === null): ?>
-    <p class="dre-search-reindex-all">
-        <button type="submit" class="button" name="drain_queue" value="1"><?= $this->escapeHtml($this->translate('Retry pending changes')) ?></button>
-        <button type="submit" class="button" name="reindex_all" value="1">
-            <?= $this->escapeHtml($this->translate('Reindex all corpora')) ?>
-        </button>
-        <span class="dre-search-reindex-all__hint" style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->escapeHtml($this->translate('Rebuilds every index across all sites in one background job, one corpus at a time.')) ?>
-        </span>
-    </p>
-    <?php endif; ?>
-    <p>
-        <label>
-            <input type="checkbox" name="allow_shrink" value="1">
-            <?= $this->escapeHtml($this->translate('Allow a smaller corpus')) ?>
-        </label>
-        <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
-            <?= $this->escapeHtml(sprintf(
-                $this->translate('A rebuild that would keep less than %s%% of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended.'),
-                (string) round(100 * (float) ($min_retained_ratio ?? 0.5)),
-            )) ?>
-        </span>
-    </p>
-
-    <?php foreach ($site_groups as $group): ?>
-        <?php
-        $groupHeading = $currentSite !== null
-            ? $currentSite->title()
-            : ($group['slug'] === null ? $this->translate('Default site') : sprintf($this->translate('Site: %s'), $group['slug']));
-        ?>
-        <h3><?= $this->escapeHtml($groupHeading) ?></h3>
-        <p>
-            <button type="submit" class="button" name="reindex_site" value="<?= $this->escapeHtmlAttr($group['key']) ?>">
-                <?= $this->escapeHtml(sprintf($this->translate('Reindex %s corpora'), $group['slug'] === null && $currentSite === null ? $this->translate('default site') : ($group['slug'] ?? $currentSite->slug()))) ?>
-            </button>
-        </p>
-        <div class="dre-search-reindex-buttons">
-            <?php foreach ($group['profiles'] as $p): ?>
-                <button type="submit" class="button" name="profile" value="<?= $this->escapeHtmlAttr($p['name']) ?>">
-                    <?= $this->escapeHtml($colon($this->translate('Reindex'))) ?> <?= $this->escapeHtml($this->translate($p['label'])) ?>
-                </button>
-            <?php endforeach; ?>
-        </div>
-    <?php endforeach; ?>
-
-    <?php if ($currentSite === null): ?>
+<?php if ($configured && $currentSite === null): ?>
+<h2><?= $this->escapeHtml($this->translate('Typesense maintenance')) ?></h2>
     <h3><?= $this->escapeHtml($this->translate('Stopwords and synonyms')) ?></h3>
     <p>
-        <button type="submit" class="button" name="sync_stopwords" value="1">
+        <button type="submit" form="dre-search-maintenance" class="button" name="sync_stopwords" value="1">
             <?= $this->escapeHtml($this->translate('Sync stopwords and synonyms')) ?>
         </button>
-        <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
+        <small class="dre-admin__hint">
             <?= $this->escapeHtml($this->translate('Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too.')) ?>
-        </span>
+        </small>
     </p>
 
     <h3><?= $this->escapeHtml($this->translate('Search analytics')) ?></h3>
     <p>
-        <button type="submit" class="button" name="provision_analytics" value="1">
+        <button type="submit" form="dre-search-maintenance" class="button" name="provision_analytics" value="1">
             <?= $this->escapeHtml($this->translate('Provision analytics')) ?>
         </button>
-        <span style="margin-inline-start:.5rem; color:#6c6357; font-size:.9em;">
+        <small class="dre-admin__hint">
             <?= $this->escapeHtml($this->translate('Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server.')) ?>
-        </span>
+        </small>
     </p>
-    <?php endif; ?>
-    <?= $this->form()->closeTag() ?>
-<?php else: ?>
-    <p class="error"><?= $this->escapeHtml($this->translate('Configure the Typesense connection before reindexing.')) ?></p>
 <?php endif; ?>

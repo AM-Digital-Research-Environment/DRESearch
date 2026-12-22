@@ -143,8 +143,15 @@ describe('createTypeahead', () => {
     box.keydown(key('Enter'));
     expect(onEnter).toHaveBeenLastCalledWith(0);
 
-    box.keydown(key('Escape'));
+    // Chrome empties a search field on Escape: the key closes the list first,
+    // and only the next press is the browser's.
+    const escape = key('Escape');
+    box.keydown(escape);
+    expect(escape.defaultPrevented).toBe(true);
     expect(box.open).toBe(false);
+    const again = key('Escape');
+    box.keydown(again);
+    expect(again.defaultPrevented).toBe(false);
     expect(box.activeIndex).toBe(-1);
     box.keydown(key('Enter'));
     expect(onEnter).toHaveBeenLastCalledWith(-1);

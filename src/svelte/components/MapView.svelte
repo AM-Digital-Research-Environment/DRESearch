@@ -159,8 +159,19 @@
           });
         };
 
+        // The basemap's style could not be fetched: MapLibre reports it as an
+        // event and never fires "load", so the map said "Loading…" for good. A
+        // tile or a source that fails (it names its source) leaves a map to
+        // show, as does anything after "load".
+        map.on('error', (raw: unknown) => {
+          const event = raw as { sourceId?: string; error?: unknown };
+          if (cancelled || ready || event.sourceId !== undefined) return;
+          console.error('[dre-search] the map could not be loaded', event.error);
+          failed = true;
+        });
         map.on('load', () => {
           if (!map) return;
+          failed = false;
           addDataLayers();
           map.on('click', 'dre-clusters', (raw: unknown) => {
             const event = raw as {

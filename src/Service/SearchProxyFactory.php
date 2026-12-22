@@ -19,6 +19,7 @@ final class SearchProxyFactory implements FactoryInterface
     {
         $config = $container->get('Config')['dre_search'] ?? [];
         $connection = $container->get('Omeka\Connection');
+        $registry = $container->get(ProfileRegistry::class);
         $gate = new ReadinessGate(
             $connection,
             max(0, (int) ($config['operations']['pending_exclusion_limit'] ?? 250)),
@@ -26,10 +27,11 @@ final class SearchProxyFactory implements FactoryInterface
             static function () use ($container): void {
                 $container->get(IncrementalIndexer::class)->wake();
             },
+            wholeCorpora: $registry->valueCorpora(),
         );
         return new SearchProxy(
             $container->get(TypesenseClientProvider::class),
-            $container->get(ProfileRegistry::class),
+            $registry,
             $container->get(BlockScopeResolver::class),
             $container->get('Omeka\Logger'),
             array_values(array_map('strval', (array) ($config['federated']['union_profiles'] ?? []))),

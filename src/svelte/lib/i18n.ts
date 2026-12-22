@@ -36,6 +36,7 @@ const ENGLISH_STRINGS: Record<string, string> = {
   loading: 'Loading…',
   try_again: 'Try again',
   copied: 'Copied',
+  copy_failed: 'Could not copy',
   search_results: 'Search results',
   skip_to_results: 'Skip to results',
   open_record: 'Open {name}',
@@ -76,6 +77,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
   export_count_label: 'Exported results',
   // A podcast's guests, as a note in RIS and BibTeX (neither has a field).
   export_guests_label: 'Guests',
+  // A second address of the same record, as a note in BibTeX.
+  export_available_label: 'Available at',
 
   no_results_title: 'No records match that search.',
   try_removing_filter: 'Try removing a filter or broadening your search.',
@@ -112,6 +115,7 @@ const ENGLISH_STRINGS: Record<string, string> = {
   result_types: 'Result types',
   all_results: 'All',
   all_no_facets: 'Open a corpus tab to filter these merged results.',
+  results_partial: 'Some result types are being updated and are missing from this list.',
 
   untitled: 'Untitled',
   suggestions: 'Suggestions',
@@ -177,6 +181,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
 
   // Publication card.
   in_prefix: 'In:',
+  show_all_names: 'Show all {n}',
+  show_fewer: 'Show fewer',
   ed_short: 'ed.',
   eds_short: 'eds.',
   vol_short: 'vol.',

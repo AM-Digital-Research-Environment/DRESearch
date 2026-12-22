@@ -139,6 +139,11 @@ class MaintenanceController extends AbstractActionController
             'site'       => $site,
             'site_groups' => $siteGroups,
             'configured' => $this->provider->isConfigured(),
+            'server'     => [
+                'reachable' => $this->probeHealth(),
+                // One server, one error: the same for every corpus.
+                'error'     => $statuses[0]['error'] ?? null,
+            ],
             'profiles'   => $statuses,
             'worker'     => $site === null ? $this->workerStatus() : null,
             'analytics'  => $analytics,
@@ -404,13 +409,24 @@ class MaintenanceController extends AbstractActionController
             }
         }
         $own = $this->siteCorpusOffered && (bool) $this->params()->fromPost('own_corpus', false);
-        $this->selections->save(new SiteSelection($siteId, (string) $site->slug(), array_keys($chosen), $own));
+        $turnedOn = $own && ($previous === null || !$previous->ownCorpus);
+        try {
+            // Paused first, selected second: selected first, a failure between
+            // the two put an old generation of the corpus in front of visitors.
+            if ($turnedOn) {
+                $this->stateStore->markDirty(
+                    [SiteSelection::corpusName($siteId)],
+                    'The site’s own corpus was turned on: reindex it before it answers.', // @translate
+                );
+            }
+            $this->selections->save(new SiteSelection($siteId, (string) $site->slug(), array_keys($chosen), $own));
+        } catch (\Throwable $error) {
+            $this->logger()->err('DRESearch: could not save a site’s corpora: ' . $error->getMessage());
+            $this->messenger()->addError('The corpora could not be saved. If the module was just updated, run its upgrade under Modules.'); // @translate
+            return $back();
+        }
 
-        if ($own && ($previous === null || !$previous->ownCorpus)) {
-            $this->stateStore->markDirty(
-                [SiteSelection::corpusName($siteId)],
-                'The site’s own corpus was turned on: reindex it before it answers.', // @translate
-            );
+        if ($turnedOn) {
             $this->messenger()->addSuccess('Saved. Reindex this site’s research items to build its own corpus: public search leaves it out until then.'); // @translate
         } else {
             $this->messenger()->addSuccess('Saved the corpora this site searches.'); // @translate
@@ -503,7 +519,11 @@ class MaintenanceController extends AbstractActionController
                 'oldest_pending' => $oldest[$profile->name()] ?? null,
                 // Mirrors Search\ReadinessGate: dirty or too much pending work
                 // pauses the corpus; a little pending work only hides records.
-                'public'     => $dirty || $count > $this->exclusionLimit ? 'paused' : ($count > 0 ? 'hiding' : 'live'),
+                // A value corpus holds names, not records: nothing in it can
+                // be hidden for a queued record, so any pending work pauses it.
+                'public'     => $dirty || $count > ($profile->isValueCorpus() ? 0 : $this->exclusionLimit)
+                    ? 'paused'
+                    : ($count > 0 ? 'hiding' : 'live'),
                 'rejected'   => array_values(array_filter(array_map('intval', explode(',', (string) ($state['rejected_ids'] ?? ''))))),
             ];
 

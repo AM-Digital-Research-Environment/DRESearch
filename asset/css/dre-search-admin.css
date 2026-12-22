@@ -1,0 +1,46 @@
+/*
+ * Admin → DRE Search (view/dre-search/admin/maintenance/index.phtml). The admin
+ * interface has no design tokens, so everything here inherits its colours:
+ * Omeka's own .warning is a pale orange that reads at 2:1 on white.
+ */
+
+table.dre-admin__corpora tbody :is(th, td) {
+  vertical-align: top;
+}
+
+.dre-admin__corpora .dre-admin__number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dre-admin__notice {
+  margin-block: 0.25rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid currentcolor;
+}
+
+/* Omeka's reset takes the disclosure triangle away. */
+.dre-admin__details summary {
+  display: list-item;
+  list-style: disclosure-closed inside;
+  cursor: pointer;
+}
+
+.dre-admin__details[open] summary {
+  list-style-type: disclosure-open;
+}
+
+.dre-admin__details code {
+  overflow-wrap: anywhere;
+}
+
+.dre-admin__hint {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-size: 0.9em;
+}
+
+.dre-admin__choices {
+  list-style: none;
+  padding-inline-start: 0;
+}

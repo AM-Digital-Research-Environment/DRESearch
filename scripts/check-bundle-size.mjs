@@ -49,9 +49,9 @@ const BUDGETS = {
   entry: 4_400, //          3,969
   'entry imports': 30_300, // 27,549 (Svelte 5.59.2)
   'entry css': 1_500, //    1,370 (Project records h2, print and forced-colours rules)
-  App: 37_800, //          33,108 (+1.2 KB in 1.39: the OpenAlex mark, a traced shape)
-  'App css': 8_300, //      7,529
-  FederatedApp: 4_800, //   4,236 (4,701 with the translatable colon of French labels)
+  App: 38_500, //          33,108 (+1.2 KB in 1.39: the OpenAlex mark; 37,022 with collapsed bylines)
+  'App css': 8_700, //      7,529 (8,334 with the wrapping cards and 16px touch fields)
+  FederatedApp: 5_100, //   4,236 (4,909 with per-tab answers and the partial-list notice)
   'FederatedApp css': 1_400, // 1,276
 };
 

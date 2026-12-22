@@ -128,6 +128,10 @@ final class ChangeApplier
         ?Closure $beat = null,
         ?Closure $between = null,
     ): array {
+        if ($this->profile->isValueCorpus()) {
+            $this->reconcileValues($queue, $collection, $cancel, $beat);
+            return [];
+        }
         $rejected = [];
         $rows = $queue->page($this->profile->name());
         while ($rows !== []) {
@@ -165,5 +169,77 @@ final class ChangeApplier
             ), ['profile' => $this->profile->name(), 'collection' => $collection, 'ids' => array_slice($rejected, 0, 500)]);
         }
         return $rejected;
+    }
+
+    /**
+     * The incremental side of a value corpus. Its documents are the distinct
+     * names (or subjects) across its source corpus's records, so a queued
+     * record does not say which documents it changes: one that no longer names
+     * anybody left no trace of whom it named. The values are read again from
+     * SQL, the same read a rebuild makes, and only the difference is written:
+     * values no public record carries any more are deleted first, then new ones
+     * and changed counts are written. A single pass answers every queued
+     * record, however many there are.
+     *
+     * Until it has run, {@see \DRESearch\Search\ReadinessGate} keeps the whole
+     * corpus out of public search: a name that has just been made private
+     * cannot be excluded by a record id.
+     *
+     * @param Closure():bool|null $cancel checked between pages of the read
+     * @param Closure():void|null $beat called between pages and batches (lease heartbeat)
+     */
+    private function reconcileValues(ChangeQueue $queue, string $collection, ?Closure $cancel, ?Closure $beat): void
+    {
+        // Read before the values: a change queued meanwhile has a revision of
+        // its own and stays queued for the next pass.
+        $rows = [];
+        $after = 0;
+        while ($page = $queue->page($this->profile->name(), $after)) {
+            array_push($rows, ...$page);
+            $after = max(array_map('intval', array_column($page, 'item_id')));
+        }
+        if ($rows === [] || ($cancel !== null && $cancel())) {
+            return;
+        }
+        $stopped = false;
+        $wanted = [];
+        $documents = (new ValueCorpusSource($this->connection, $this->profile, $this->properties))->documents(
+            static function () use ($cancel, $beat, &$stopped): void {
+                $stopped = $stopped || ($cancel !== null && $cancel());
+                if ($beat !== null) {
+                    $beat();
+                }
+            },
+        );
+        if ($stopped) {
+            return;
+        }
+        foreach ($documents as $doc) {
+            $wanted[(string) $doc['id']] = $doc;
+        }
+        $live = $this->ops->fieldById($collection, 'record_count');
+        $gone = array_map('strval', array_keys(array_diff_key($live, $wanted)));
+        if ($gone !== []) {
+            $this->ops->deleteDigests($collection, $gone);
+        }
+        $changed = array_values(array_filter(
+            $wanted,
+            static fn(array $doc): bool => (int) ($live[$doc['id']] ?? 0) !== (int) $doc['record_count'],
+        ));
+        foreach (array_chunk($changed, self::BATCH) as $batch) {
+            $this->ops->import($collection, $batch);
+            if ($beat !== null) {
+                $beat();
+            }
+        }
+        ($this->invalidate)();
+        $queue->acknowledge($this->profile->name(), $rows);
+        $this->logger->info(sprintf(
+            'DRESearch: "%s" follows %d changed record(s): %d values written, %d removed',
+            $this->profile->name(),
+            count($rows),
+            count($changed),
+            count($gone),
+        ), ['profile' => $this->profile->name(), 'collection' => $collection]);
     }
 }

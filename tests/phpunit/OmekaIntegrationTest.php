@@ -72,7 +72,7 @@ final class OmekaIntegrationTest extends TestCase
             'http',
             (string) getenv('TYPESENSE_API_KEY'),
         );
-        $client = $this->provider->getClient();
+        $client = $this->provider->getIndexClient();
         self::assertNotNull($client);
         $this->client = $client;
         $this->state = new RebuildStateStore($this->db);
@@ -1023,6 +1023,73 @@ final class OmekaIntegrationTest extends TestCase
 
         $save('UPDATE resource_template SET title_property_id = 1 WHERE id = 30');
         self::assertSame([1], $this->queued(), 'A new title property re-titles the template\'s items.');
+    }
+
+    /**
+     * An item can link to an item set and embed its title. Renaming the set, or
+     * making it private, reaches the item; saving the set unchanged does not,
+     * nor does it ever queue the set's members.
+     */
+    public function testAnItemSetSaveQueuesTheItemsLinkingToItOnlyWhenItChanged(): void
+    {
+        $listener = new ItemEventListener($this->incremental(), $this->db);
+        $this->item(40, 'Member of the linked set');
+        $this->member(40, 29918);
+        $this->member(40, 50);
+        $this->value(60, 1, 2, 50);
+        $request = new Request('update', 'item_sets');
+        $request->setId(50);
+        $save = function (?string $sql) use ($listener, $request): void {
+            $listener->onItemSetUpdatePre(new Event('api.update.pre', null, ['request' => $request]));
+            if ($sql !== null) {
+                $this->db->executeStatement($sql);
+            }
+            $listener->onItemSetUpdate(new Event('api.update.post', null, ['request' => $request]));
+        };
+
+        $save(null);
+        self::assertSame([], $this->queued());
+        $save('UPDATE resource SET is_public = 0 WHERE id = 50');
+        self::assertSame([1], $this->queued());
+        $this->db->executeStatement('DELETE FROM dre_search_change');
+
+        $listener->onItemSetDeletePre(new Event('api.delete.pre', null, ['request' => $request]));
+        $this->db->executeStatement('DELETE FROM value WHERE id = 60');
+        $listener->onItemSetDelete(new Event('api.delete.post', null, ['request' => $request]));
+        self::assertSame([1, 40], $this->queued(), 'Deleted, it takes the link along: the former linker is refreshed too.');
+    }
+
+    /** A section's phase is implied by who leads it, so a leader reaches the section's projects. */
+    public function testALeadersSaveReachesTheProjectsOfTheirSection(): void
+    {
+        $config = require dirname(__DIR__, 2) . '/config/module.config.php';
+        $this->registry = new ProfileRegistry([
+            'research_projects' => SearchProfile::fromArray('research_projects', $config['dre_search']['profiles']['research_projects']),
+        ]);
+        $this->property(70, 'dcterms:isPartOf');
+        $this->property(71, 'marcrel:spk');
+        $this->item(80, 'Project');
+        $this->item(81, 'Section');
+        $this->item(82, 'Spokesperson');
+        $this->item(83, 'Somebody the section only mentions');
+        $this->value(90, 80, 70, 81);
+        $this->value(91, 81, 71, 82);
+        $this->value(92, 81, 2, 83);
+
+        self::assertEqualsCanonicalizing([80, 81], $this->incremental()->dependenciesOf([82]));
+        self::assertSame([81], $this->incremental()->dependenciesOf([83]));
+    }
+
+    public function testTheThumbnailIsThePrimaryMediaElseTheFirst(): void
+    {
+        $this->media(60, 1, 'first');
+        $this->media(61, 1, 'chosen');
+        $source = new OmekaSourceRepository($this->db, $this->profile);
+        self::assertSame([1 => '/files/medium/first.jpg'], $source->mediaThumbnails([1]));
+        $this->db->executeStatement('UPDATE item SET primary_media_id = 61 WHERE id = 1');
+        self::assertSame([1 => '/files/medium/chosen.jpg'], $source->mediaThumbnails([1]));
+        $this->db->executeStatement('UPDATE resource SET is_public = 0 WHERE id = 61');
+        self::assertSame([1 => '/files/medium/first.jpg'], $source->mediaThumbnails([1]), 'A private choice is never shown.');
     }
 
     private function incremental(): IncrementalIndexer

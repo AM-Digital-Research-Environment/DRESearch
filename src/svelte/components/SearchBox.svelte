@@ -4,7 +4,8 @@
   import { t } from '../lib/i18n';
   import { suggestionUrl } from '../lib/resultCard';
   import { forgetSearch, recentSearches } from '../lib/searchHistory';
-  import { installSlashFocus } from '../lib/keyboard';
+  import { installSearchShortcut } from '../lib/keyboard';
+  import { MAX_QUERY_LENGTH } from '../lib/text';
   import { createTypeahead, type Typeahead } from '../lib/typeahead.svelte';
 
   /**
@@ -189,7 +190,7 @@
   });
 
   $effect(() => {
-    const removeShortcut = installSlashFocus(() => inputEl);
+    const removeShortcut = installSearchShortcut(() => inputEl);
     return () => {
       removeShortcut();
       box.destroy();
@@ -207,6 +208,8 @@
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
+      maxlength={MAX_QUERY_LENGTH}
+      aria-keyshortcuts="Alt+/"
       inputmode="search"
       role="combobox"
       aria-label={placeholder || t('search_placeholder')}
@@ -430,7 +433,12 @@
   .dre-search-box__suggestion:hover {
     background: var(--surface-sunken, #f3f0eb);
   }
-  /* The highlighted option is a fill alone, which forced colours drop. */
+  /* The option the arrow keys are on. The fill alone was 1.1:1 against the
+     list, so nobody could see it; the pointer keeps the quiet fill. */
+  .dre-search-box__suggestion--active {
+    outline: 2px solid var(--primary, #007a50);
+    outline-offset: -2px;
+  }
   @media (forced-colors: active) {
     .dre-search-box__suggestion--active {
       outline: 2px solid Highlight;

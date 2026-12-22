@@ -512,6 +512,8 @@ return [
         'site_corpus' => [
             'base'       => 'research_items',
             'label'      => 'Research items', // @translate
+            // Where the site lists the base corpus as well.
+            'label_beside_base' => 'This site’s research items', // @translate
             'collection' => 'dre_site_{site}_items_current',
         ],
 

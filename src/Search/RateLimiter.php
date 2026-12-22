@@ -87,10 +87,11 @@ final class RateLimiter
     /** The client identity to bucket on, from the request's server parameters. */
     public function identity(string $remoteAddr, string $forwardedFor = ''): string
     {
-        $client = trim($remoteAddr);
+        $client = self::unmapped(trim($remoteAddr));
         if ($client !== '' && $forwardedFor !== '' && $this->trusted($client)) {
             $hops = array_reverse(array_filter(array_map('trim', explode(',', $forwardedFor))));
             foreach ($hops as $hop) {
+                $hop = self::unmapped($hop);
                 if (filter_var($hop, FILTER_VALIDATE_IP) === false) {
                     break; // malformed: stop at the last address a trusted hop vouched for
                 }
@@ -101,6 +102,20 @@ final class RateLimiter
             }
         }
         return self::bucket($client);
+    }
+
+    /**
+     * An IPv4 client as a dual-stack server names it (::ffff:203.0.113.9) →
+     * 203.0.113.9. Left mapped, every IPv4 visitor shared one /64 bucket, and
+     * a trusted proxy written as 10.0.0.0/8 was not recognised.
+     */
+    private static function unmapped(string $address): string
+    {
+        $packed = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? inet_pton($address) : false;
+        if ($packed === false || !str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+            return $address;
+        }
+        return inet_ntop(substr($packed, 12)) ?: $address;
     }
 
     /** IPv6 → its /64 prefix; IPv4 and anything unparseable unchanged. */

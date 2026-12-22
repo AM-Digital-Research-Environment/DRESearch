@@ -31,6 +31,13 @@ final class SearchProxy
 {
     /** Seconds to stop calling an unreachable Typesense after a connection failure. */
     private const BREAKER_SECONDS = 30;
+    /**
+     * Requests that waited out the read timeout within {@see BREAKER_SECONDS}
+     * before Typesense counts as down. One is a slow query, which must not turn
+     * search off for every visitor; several are a server that accepts
+     * connections and answers none.
+     */
+    private const TIMEOUTS_TO_OPEN = 3;
 
     /**
      * Lifetime of a cached server-rendered first page ({@see firstPage()}).
@@ -64,7 +71,7 @@ final class SearchProxy
     ) {
         $this->cache = $connection !== null ? new SearchCache($connection) : null;
         $this->moderation = $connection !== null ? new PopularModeration($connection) : null;
-        $this->gate = $gate ?? new ReadinessGate($connection);
+        $this->gate = $gate ?? new ReadinessGate($connection, wholeCorpora: $registry->valueCorpora());
         $this->popular = [
             'enabled' => (bool) ($popularSearches['enabled'] ?? false),
             'min_count' => max(1, (int) ($popularSearches['min_count'] ?? 5)),
@@ -125,7 +132,9 @@ final class SearchProxy
             return $cached;
         }
         $page = $this->searchPrepared($profile, $req, $serverFilter, $requestId);
-        if (($page['available'] ?? false) === true) {
+        // Nor a page Typesense stopped short of (`search_cutoff_ms`): one busy
+        // moment would otherwise be every visitor's first page for two minutes.
+        if (($page['available'] ?? false) === true && !isset($page['cut_off'])) {
             $this->cachePut($key, $page, self::FIRST_PAGE_SECONDS);
         }
         return $page;
@@ -364,7 +373,7 @@ final class SearchProxy
         // A corpus with queued work beyond the exclusion limit drops out of the
         // dropdown; the others keep answering. Only the site's own corpora
         // answer ({@see ProfileRegistry::forSite()}).
-        $profiles = $this->readyProfiles($this->registry->forSite($site));
+        $profiles = $this->registry->withoutContained($this->readyProfiles($this->registry->forSite($site)));
         if ($client === null || $profiles === [] || $q === '') {
             return ['available' => $client !== null && $profiles !== [], 'groups' => []];
         }
@@ -384,6 +393,8 @@ final class SearchProxy
 
         // multi_search preserves request order; a per-search failure (e.g. a
         // not-yet-indexed collection) yields an entry with no 'hits' → skipped.
+        // A site's own corpus is a part of its base corpus: with both listed,
+        // the same records would fill two groups.
         $results = $response['results'] ?? [];
         $found = [];
         foreach (array_keys($profiles) as $i) {
@@ -481,7 +492,10 @@ final class SearchProxy
      * free-text + optional year window, NOT per-corpus facet filters, so each tab
      * shows how many records match the query regardless of the active corpus's
      * sidebar selections. Counts are non-fatal — on failure the tabs just lack a
-     * number; the active search still runs and drives `available`.
+     * number and the active search still runs. The other way round, a paused
+     * active corpus answers with the counts it was asked for and an
+     * unavailable `active`: the other tabs are searchable, so the call is not
+     * an outage. `available` is false only when it carries neither.
      *
      * @param array<string,mixed> $req shared: q, year_from, year_to; focused: page, sort, filters, facets, per_page
      * @return array{available:bool, counts:array<string,int>, active:array<string,mixed>}
@@ -533,14 +547,17 @@ final class SearchProxy
                 }
                 try {
                     $response = SearchExecutor::multi($client, ['searches' => $searches]);
+                    $whole = true;
                     foreach ($profiles as $i => $countProfile) {
                         if (isset($response['results'][$i]['found'])) {
                             $counts[$countProfile->name()] = (int) $response['results'][$i]['found'];
                         }
+                        $whole = $whole && ($response['results'][$i]['search_cutoff'] ?? false) !== true;
                     }
                     // A tab that errored would show no count for the next
-                    // half-minute: cache only a full answer.
-                    if (count($counts) === count($profiles)) {
+                    // half-minute, and one cut off a count that is too low:
+                    // cache only a full answer.
+                    if ($whole && count($counts) === count($profiles)) {
                         $this->cachePut($cacheKey, $counts, 30);
                     }
                 } catch (\Throwable $e) {
@@ -552,7 +569,7 @@ final class SearchProxy
 
         $active = $this->searchPrepared($profile, $req, $serverFilter, $requestId);
         return [
-            'available' => (bool) ($active['available'] ?? false),
+            'available' => (bool) ($active['available'] ?? false) || $counts !== [],
             'counts'    => $counts,
             'active'    => $active,
         ];
@@ -578,8 +595,8 @@ final class SearchProxy
         $translate ??= static fn(string $s): string => $s;
 
         $configured = [];
-        foreach ($this->unionNames($site) as $name) {
-            $profile = $this->registry->get((string) $name);
+        foreach ($this->registry->unionNames($site, $this->unionProfiles, $this->siteUnionProfiles) as $name) {
+            $profile = $this->registry->get($name);
             if ($profile !== null) {
                 $configured[] = $profile;
             }
@@ -592,6 +609,10 @@ final class SearchProxy
         if ($profiles === []) {
             return $this->unavailable($requestId);
         }
+
+        $partial = count($profiles) < count($configured);
+        // Every record once: a site's own corpus is a part of its base corpus.
+        $profiles = $this->registry->withoutContained($profiles);
 
         $searches = [];
         foreach ($profiles as $profile) {
@@ -610,7 +631,7 @@ final class SearchProxy
         }
 
         $normalized = ResponseNormalizer::search($result, $profiles[0]);
-        $normalized['partial'] = count($profiles) < count($configured);
+        $normalized['partial'] = $partial;
         // Each merged hit names its corpus (`_profile`, stored on the document);
         // the client badges it with the translated label.
         foreach ($normalized['hits'] as $i => $doc) {
@@ -812,37 +833,16 @@ final class SearchProxy
     }
 
     /**
-     * The corpora merged for a site: its own `site_union_profiles` entry when it
-     * has one, else the shared `union_profiles` (or every corpus) limited to the
-     * site's corpora, so a site that claims its own corpora (ICDL) never merges
-     * AMIRA's and AMIRA never merges the ICDL ones.
+     * The corpus a surface should open on: `$preferred`, unless it is paused
+     * and another of `$profiles` can answer.
      *
-     * @return list<string>
+     * @param list<SearchProfile> $profiles
      */
-    private function unionNames(?string $site): array
+    public function openingProfile(?SearchProfile $preferred, array $profiles): ?SearchProfile
     {
-        // A translation merges what the site it follows merges.
-        $override = $this->siteUnionProfiles[$this->registry->corporaSite($site) ?? ''] ?? null;
-        if ($override !== null) {
-            return array_values(array_map('strval', $override));
-        }
-        $ownProfiles = $this->registry->forSite($site);
-        $own = array_map(static fn(SearchProfile $p): string => $p->name(), $ownProfiles);
-        // A claiming site without a site_union_profiles override merges its
-        // own non-value corpora instead of intersecting the default site's
-        // union_profiles (which would otherwise be empty and throw HTTP 400).
-        // A corpus of the default pool that a site selected merges only where
-        // union_profiles merges it on AMIRA: the term corpora keep their tabs.
-        if ($site !== null && $this->registry->claimsSite($site)) {
-            $shared = array_map('strval', $this->unionProfiles);
-            return array_values(array_map(
-                static fn(SearchProfile $p): string => $p->name(),
-                array_filter($ownProfiles, static fn(SearchProfile $p): bool => !$p->isValueCorpus()
-                    && ($p->sites() !== [] || $shared === [] || in_array($p->name(), $shared, true))),
-            ));
-        }
-        $names = $this->unionProfiles !== [] ? $this->unionProfiles : $own;
-        return array_values(array_filter($names, static fn($name): bool => in_array((string) $name, $own, true)));
+        $this->gate->reset();
+        $ready = $this->readyProfiles($profiles);
+        return $ready === [] || in_array($preferred, $ready, true) ? $preferred : $ready[0];
     }
 
     /**
@@ -929,7 +929,17 @@ final class SearchProxy
         return $client;
     }
 
-    /** @param bool $admin the failed request ran with the admin key */
+    /**
+     * The circuit breaker. A connection failure opens it for everyone for
+     * {@see BREAKER_SECONDS}. A read timeout closes the client for the rest of
+     * this request only, so one page never waits out the timeout twice, and
+     * opens the breaker once {@see TIMEOUTS_TO_OPEN} requests have met one.
+     * Guzzle's NetworkTimeoutException is a NetworkExceptionInterface like a
+     * refused connection, so it is looked for first; its connect timeout is a
+     * ConnectException and stays a connection failure.
+     *
+     * @param bool $admin the failed request ran with the admin key
+     */
     private function noteFailure(\Throwable $error, bool $admin = false): void
     {
         for ($e = $error; $e !== null; $e = $e->getPrevious()) {
@@ -940,13 +950,29 @@ final class SearchProxy
                 $this->provider->searchKeyRejected();
                 return;
             }
-            if ($e instanceof \GuzzleHttp\Exception\ConnectException || $e instanceof \Psr\Http\Client\NetworkExceptionInterface) {
+            if ($e instanceof \GuzzleHttp\Exception\NetworkTimeoutException || $e instanceof \GuzzleHttp\Exception\ResponseTimeoutException) {
                 $this->backendDown = true;
-                if (function_exists('apcu_store')) {
-                    apcu_store($this->breakerKey(), 1, self::BREAKER_SECONDS);
+                if (function_exists('apcu_inc')) {
+                    $key = $this->breakerKey() . '_timeouts';
+                    apcu_add($key, 0, self::BREAKER_SECONDS);
+                    if ((int) apcu_inc($key) >= self::TIMEOUTS_TO_OPEN) {
+                        $this->openBreaker();
+                    }
                 }
                 return;
             }
+            if ($e instanceof \GuzzleHttp\Exception\ConnectException || $e instanceof \Psr\Http\Client\NetworkExceptionInterface) {
+                $this->backendDown = true;
+                $this->openBreaker();
+                return;
+            }
+        }
+    }
+
+    private function openBreaker(): void
+    {
+        if (function_exists('apcu_store')) {
+            apcu_store($this->breakerKey(), 1, self::BREAKER_SECONDS);
         }
     }
 

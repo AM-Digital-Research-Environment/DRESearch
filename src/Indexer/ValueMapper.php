@@ -7,9 +7,9 @@ namespace DRESearch\Indexer;
 /**
  * The `value` kind's place in the mapper registry, which is what makes a kind
  * valid in profile config. A value corpus has no record per document to map:
- * its documents are built whole by {@see ValueCorpusSource}, and the
- * Reindexer takes that path for the kind. Saves never reach it either
- * (ScopeMatcher queues no work for a value corpus), so this is never called.
+ * its documents are built whole by {@see ValueCorpusSource}, and both the
+ * Reindexer and the ChangeApplier take that path for the kind, so this is
+ * never called.
  */
 final class ValueMapper implements MapperInterface
 {

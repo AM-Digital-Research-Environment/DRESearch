@@ -80,7 +80,9 @@ Records whose changes are still queued are left out of every response until
 the background worker applies them. A corpus with more queued changes than
 `pending_exclusion_limit`, or awaiting a full rebuild, answers `503` with
 `backend_unavailable`; federated endpoints leave such a corpus out instead
-(`union` then reports `"partial": true`).
+(`union` then reports `"partial": true`, and the results page says so). A search
+Typesense stopped at its time limit carries `"cut_off": true`: its `found` is a
+lower bound, and it is not cached.
 
 A facet value may carry `"count": null`: it is selected, but lies outside the
 top values the server recounted, so its number is unknown (never zero).

@@ -74,7 +74,7 @@ introduced as `site_id`. It is generated, not configured:
 | collection alias | `dre_site_<site id>_items_current` |
 | kind, facets, fields, sorts | the base profile's (the shared research-item mapping) |
 | `sites` | the site's current slug, so no other site lists it |
-| label | `Research items` |
+| label | `Research items`, or `label_beside_base` where the site also lists the base corpus |
 
 `dre_search.site_corpus` in config sets the base profile, the label and the
 alias pattern; `site_corpus: null` turns the feature off. The base profile's
@@ -90,10 +90,18 @@ public items, of which 487 are research items; the rest are the people,
 organisations and authority terms they link to, which the default pool's own
 corpora already search.
 
+### In merged results
+
+A site may list both its own corpus and the base corpus, which holds the same
+records. The merged **All** list then searches the base corpus alone
+(`ProfileRegistry::withoutContained()`), or each of the site's items would
+appear twice. Otherwise the site's own corpus takes the base profile's place in
+`federated.union_profiles`. The tabs keep both, under different labels.
+
 ### Lifecycle
 
-- **Enable.** Tick *This site’s research items* and save. The corpus joins the
-  registry at once and is marked dirty, so public search leaves it out
+- **Enable.** Tick *This site’s research items* and save. The corpus is
+  marked dirty and then joins the registry, so public search leaves it out
   (`ReadinessGate` pauses a dirty profile) until **Reindex** builds it. The
   dirty mark matters on re-enabling too: while a corpus is off, no write queues
   work for it, so its old generation may hold a record made private since.

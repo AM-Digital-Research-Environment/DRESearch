@@ -52,9 +52,13 @@ test.describe('search block', () => {
     await expect(box).toHaveAttribute('aria-expanded', 'true');
 
     await box.press('ArrowDown');
-    await expect(listbox.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    const active = listbox.getByRole('option').first();
+    await expect(active).toHaveAttribute('aria-selected', 'true');
+    // More than a tint: the fill alone was 1.1:1 against the list.
+    await expect(active).toHaveCSS('outline-style', 'solid');
     await box.press('Escape');
     await expect(listbox).toBeHidden();
+    await expect(box).toHaveValue('Bayreuth');
     await expect(box).toHaveAttribute('aria-expanded', 'false');
 
     await box.fill('Bayreut');

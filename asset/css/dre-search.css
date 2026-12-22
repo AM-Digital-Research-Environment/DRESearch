@@ -292,6 +292,21 @@
   }
 }
 
+/* Without JavaScript nothing replaces the placeholders, which would shimmer
+   for ever above the <noscript> message; nor is there an app to make room for. */
+@media (scripting: none) {
+  .dre-search-block__skeleton,
+  .dre-search-bar__skeleton,
+  .dre-federated__skeleton {
+    display: none;
+  }
+
+  .dre-search-block__root,
+  .dre-federated {
+    min-height: 0;
+  }
+}
+
 /* On paper: no disclosure chevron, and no loading placeholder if the client
    never mounted (the printed page would show grey bars for results). */
 @media print {

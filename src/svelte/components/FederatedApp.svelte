@@ -15,7 +15,8 @@
     writeUrlState,
   } from '../lib/urlState';
   import { formatNumber, resultWord, t, withColon } from '../lib/i18n';
-  import { installSlashFocus } from '../lib/keyboard';
+  import { installSearchShortcut } from '../lib/keyboard';
+  import { MAX_QUERY_LENGTH } from '../lib/text';
   import App from '../App.svelte';
   import MixedResultCard from './MixedResultCard.svelte';
   import Pagination from './Pagination.svelte';
@@ -120,6 +121,7 @@
     const corpus = readUrlState(window.location.href, {
       includeQuery: false,
       defaultSort: meta?.default_sort ?? 'relevance',
+      filterable: meta?.filterable_fields,
     });
     const validSort = meta?.sort_options?.some((o) => o.value === corpus.sort)
       ? corpus.sort
@@ -174,7 +176,7 @@
     if (bootstrap.available) untrack(() => void results.load(profile, q, page));
   });
   $effect(() => {
-    const remove = installSlashFocus(() => inputEl);
+    const remove = installSearchShortcut(() => inputEl);
     return () => {
       remove();
       results.abort();
@@ -208,7 +210,7 @@
    * MANUAL ACTIVATION (WAI-ARIA tabs), as the shared contract asks of tabs
    * whose switch costs a network request (DRE-theme docs/DESIGN-INTEGRATION.md,
    * "Shared widgets"): arrow keys, Home and End move focus between the
-   * thirteen tabs, Enter or Space selects. Selecting on every arrow press
+   * corpus tabs, Enter or Space selects. Selecting on every arrow press
    * pushed a history entry and fired a federated search per key.
    */
   function tabKey(event: KeyboardEvent, name: string): void {
@@ -246,6 +248,9 @@
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}`);
     }
     activeProfile = profile;
+    unionPage = 1;
+    // The chip that was pressed leaves with the merged list.
+    showPanel();
   }
   function appBootstrap(meta: ProfileMeta): Bootstrap {
     return {
@@ -281,6 +286,11 @@
   /** The results panel takes focus when the control that was focused goes away. */
   function focusPanel(): void {
     document.getElementById('dre-fed-panel')?.focus({ preventScroll: true });
+  }
+  /** Start the panel's new contents from their top, with focus. */
+  function showPanel(): void {
+    document.getElementById('dre-fed-panel')?.scrollIntoView?.({ block: 'start' });
+    focusPanel();
   }
   function retry(): void {
     void results.load(activeProfile, query, activeProfile === ALL ? unionPage : 1);
@@ -319,6 +329,8 @@
       type="search"
       autocomplete="off"
       spellcheck="false"
+      maxlength={MAX_QUERY_LENGTH}
+      aria-keyshortcuts="Alt+/"
       inputmode="search"
       aria-label={t('search_all_placeholder')}
       placeholder={t('search_all_placeholder')}
@@ -404,6 +416,7 @@
             {resultWord(unionResponse.found)}
           </span><span class="dre-fed__all-hint">{t('all_no_facets')}</span><CopyLinkButton />
         </header>
+        {#if unionResponse.partial}<p class="dre-fed__partial">{t('results_partial')}</p>{/if}
         {#if unionResponse.found === 0}<div class="dre-fed__empty">
             {query ? t('no_results_title') : t('corpus_empty')}
           </div>
@@ -424,12 +437,11 @@
             onPageChange={(next) => {
               syncUnionPage(next);
               unionPage = next;
-              document.getElementById('dre-fed-panel')?.scrollIntoView({ block: 'start' });
               // The pager re-renders under a loading skeleton.
-              focusPanel();
+              showPanel();
             }}
           />{/if}
-      {:else if activeMeta && activeResponse}{#key activeProfile + '::' + query}<App
+      {:else if activeMeta && results.answers(activeProfile, query)}{#key activeProfile + '::' + query}<App
             bootstrap={untrack(() => appBootstrap(activeMeta))}
             showSearchBox={false}
             syncUrl={true}
@@ -531,7 +543,7 @@
     padding-block-end: var(--space-2, 0.5rem);
     border-bottom: 1px solid var(--border, #dbd7d1);
   }
-  /* The thirteen corpus tabs are a dense, repeated control: they use the WCAG
+  /* The corpus tabs are a dense, repeated control: they use the WCAG
      2.2 spacing exception instead of 44px boxes (DRE-theme integration
      contract, "Touch-target contract"). No !important: the theme stopped
      painting bare <button>s (DRE-theme base/elements/_buttons.scss), so these
@@ -620,6 +632,11 @@
   .dre-fed__all-summary strong {
     color: var(--ink, #3c342d);
     font-variant-numeric: tabular-nums;
+  }
+  .dre-fed__partial {
+    margin: var(--space-2, 0.5rem) 0 0;
+    color: var(--ink-light, #5f5650);
+    font-size: var(--text-sm, 0.9375rem);
   }
   .dre-fed__mixed {
     display: flex;

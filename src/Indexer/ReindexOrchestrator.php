@@ -46,6 +46,15 @@ final class ReindexOrchestrator
         }
         $this->syncStopwords($client);
         $stats = $this->runProfile($client, $profile, $jobId, $cancel, $allowShrink);
+        // The names and subjects indexed from this corpus read the same
+        // records. A rebuild is how a change no event announced (SQL, an import
+        // behind the API) reaches the index, so it must reach them too.
+        foreach ($this->registry->valueCorporaOf($profile->name()) as $name) {
+            $dependent = $this->registry->get($name);
+            if ($dependent !== null) {
+                $stats['value_corpora'][$name] = $this->runProfile($client, $dependent, $jobId, $cancel, $allowShrink);
+            }
+        }
         $stats['analytics'] = (new AnalyticsSync($client, $this->registry, $this->logger))->sync();
         return $stats;
     }

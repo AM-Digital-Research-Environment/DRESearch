@@ -130,7 +130,7 @@ final class SearchRegressionTest extends TestCase
             'http',
             (string) getenv('TYPESENSE_API_KEY'),
         );
-        $client = $provider->getClient();
+        $client = $provider->getIndexClient();
         self::assertNotNull($client);
         $client->collections->create((new SchemaProvider())->collection($collection, $profile));
         try {
@@ -167,7 +167,7 @@ final class SearchRegressionTest extends TestCase
         $collection = 'dre_regression_' . bin2hex(random_bytes(6));
         $profile = $this->profile(['collection' => $collection]);
         $provider = $this->provider();
-        $client = $provider->getClient();
+        $client = $provider->getIndexClient();
         self::assertNotNull($client);
         $client->collections->create((new SchemaProvider())->collection($collection, $profile));
         try {

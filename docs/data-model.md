@@ -2,7 +2,7 @@
 
 How DRE Search reads the AMIRA Omeka S instance — the one populated by
 [MongoDB2OmekaS](https://github.com/AM-Digital-Research-Environment/MongoDB2OmekaS)
-— into its thirteen corpora: which resource template and item set each one
+— into the thirteen AMIRA corpora: which resource template and item set each one
 indexes, which Omeka property feeds each facet and card field, and how the
 derived (reverse) counts and roles are computed. How to override a profile, or
 add a corpus, is in [profile configuration](profile-configuration.md).

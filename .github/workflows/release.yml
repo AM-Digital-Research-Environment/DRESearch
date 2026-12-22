@@ -5,7 +5,7 @@
 #
 #   gates    the whole push/PR suite (ci.yml, called as a reusable workflow) on
 #            the tagged tree: lint, types, frontend and browser tests, and the
-#            PHP 8.4–8.5 suite against Omeka 4.2.1, MySQL and Typesense.
+#            PHP 8.4–8.5 suite against Omeka 4.2.1 and 4.3.0, MySQL and Typesense.
 #   build    checks the tag (on the default branch, every version declaration
 #            agreeing with it), builds and verifies the archive with a read-only
 #            token, and uploads the zip, its sha256 and the release notes as a
@@ -209,7 +209,7 @@ jobs:
           gh attestation verify DRESearch.zip -R ${GITHUB_REPOSITORY}
           \`\`\`
 
-          Requires Omeka S ^4.2.1 and PHP >= 8.4. Typesense is optional — with no
+          Requires Omeka S ^4.2.1 (tested on 4.2.1 and 4.3.0) and PHP >= 8.4. Typesense is optional — with no
           backend configured the module installs cleanly and the site runs
           normally.
 

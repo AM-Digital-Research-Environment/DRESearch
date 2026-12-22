@@ -20,6 +20,8 @@
     onClearAll: () => void;
     /** Optional extra control rendered above the facet groups (e.g. a year slider). */
     prepend?: Snippet;
+    /** No results yet, or the search failed: there is no set to say anything about. */
+    pending?: boolean;
     /** 3 under a titled block's <h2>, else 2 (see lib/headings.ts). */
     headingLevel?: 2 | 3;
   }
@@ -35,6 +37,7 @@
     prepend,
     searchValues,
     scopeKey = '',
+    pending = false,
     headingLevel = 2,
   }: Props = $props();
 
@@ -68,7 +71,7 @@
   </header>
 
   {#if orderedFacets.length === 0 && !prepend}
-    <p class="dre-facets__empty">{t('search_to_see_options')}</p>
+    {#if !pending}<p class="dre-facets__empty">{t('search_to_see_options')}</p>{/if}
   {:else}
     <div class="dre-facets__groups">
       {@render prepend?.()}

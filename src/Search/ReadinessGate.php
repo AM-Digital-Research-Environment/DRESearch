@@ -16,7 +16,9 @@ use Doctrine\DBAL\Connection;
  * made private. Rather than pausing the whole corpus until the worker catches
  * up, the pending ids are excluded from every query (`id:!=[…]`); only when
  * more than {@see $exclusionLimit} are pending, or the profile is marked dirty
- * (unknown impact: a full rebuild is needed), does the profile pause.
+ * (unknown impact: a full rebuild is needed), does the profile pause. A value
+ * corpus ({@see $wholeCorpora}) pauses for any pending change: its documents
+ * are names and subjects, which a record's id cannot exclude.
  *
  * A queue whose oldest row has waited longer than {@see $healAfterSeconds} is
  * presumed stranded (a failed dispatch, a dead worker) and wakes a worker —
@@ -35,6 +37,8 @@ final class ReadinessGate
         private readonly int $exclusionLimit = 250,
         private readonly ?Closure $wake = null,
         private readonly int $healAfterSeconds = 120,
+        /** @var list<string> profiles whose documents are not records ({@see \DRESearch\Indexer\ValueCorpusSource}) */
+        private readonly array $wholeCorpora = [],
     ) {
     }
 
@@ -106,7 +110,7 @@ final class ReadinessGate
                 continue;
             }
             $count = (int) $row['n'];
-            if ($count > $this->exclusionLimit) {
+            if ($count > (in_array($profile, $this->wholeCorpora, true) ? 0 : $this->exclusionLimit)) {
                 $state[$profile] = ['ready' => false, 'exclude' => []];
             } elseif ($count > 0) {
                 $pending[] = $profile;

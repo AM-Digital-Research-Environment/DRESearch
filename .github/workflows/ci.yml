@@ -68,6 +68,13 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5']
+        # The oldest release omeka_version_constraint admits, and the current
+        # one. The sha256 is the release asset's own digest.
+        omeka:
+          - version: '4.2.1'
+            sha256: cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82
+          - version: '4.3.0'
+            sha256: b2412ba666acd5de9f6e85508878dfc819e4c202d986b16ea1ca0f8de09a2815
     services:
       mysql:
         image: mysql:8.4
@@ -113,9 +120,12 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Load the released Omeka runtime (framework dependencies belong to core)
+        env:
+          OMEKA_VERSION: ${{ matrix.omeka.version }}
+          OMEKA_SHA256: ${{ matrix.omeka.sha256 }}
         run: |
-          curl --fail --location --retry 3 https://github.com/omeka/omeka-s/releases/download/v4.2.1/omeka-s-4.2.1.zip -o /tmp/omeka-s.zip
-          echo "cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82  /tmp/omeka-s.zip" | sha256sum -c -
+          curl --fail --location --retry 3 "https://github.com/omeka/omeka-s/releases/download/v${OMEKA_VERSION}/omeka-s-${OMEKA_VERSION}.zip" -o /tmp/omeka-s.zip
+          echo "${OMEKA_SHA256}  /tmp/omeka-s.zip" | sha256sum -c -
           unzip -q /tmp/omeka-s.zip -d /tmp
           test -f "$OMEKA_VENDOR"
           # The integration tests build their database from core's own schema.

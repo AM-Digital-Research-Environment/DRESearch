@@ -107,7 +107,11 @@ final class OmekaSourceRepository
         )->fetchOne();
     }
 
-    /** Omeka's cached resource.title can be derived from a private title value. */
+    /**
+     * Omeka's cached resource.title can be derived from a private title value:
+     * 4.3.0 stopped caching one, but recomputes a title only on save, so every
+     * title cached by an earlier version still can.
+     */
     public function publicTitles(array $ids): array
     {
         if ($ids === []) {
@@ -492,7 +496,8 @@ final class OmekaSourceRepository
     }
 
     /**
-     * First thumbnailed media per item → a relative derivative URL, for the given
+     * The item's thumbnailed media — its primary one (Omeka's own choice for a
+     * thumbnail, set on the item's Media tab), else the first — → a relative derivative URL, for the given
      * item ids. The shared primitive behind both the direct and the linked-resource
      * thumbnail paths.
      *
@@ -508,14 +513,16 @@ final class OmekaSourceRepository
         $sql = 'SELECT m.item_id AS iid, m.storage_id AS sid FROM media m'
             . ' JOIN resource mr ON mr.id = m.id AND mr.is_public = 1'
             . ' JOIN resource parent ON parent.id = m.item_id AND parent.is_public = 1'
+            . ' LEFT JOIN item i ON i.id = m.item_id'
             . " WHERE m.item_id IN ($idList) AND m.has_thumbnails = 1"
-            . ' ORDER BY m.item_id ASC, m.position ASC, m.id ASC';
+            // NULL (no primary media) sorts with the media that are not it.
+            . ' ORDER BY m.item_id ASC, COALESCE(m.id = i.primary_media_id, 0) DESC, m.position ASC, m.id ASC';
 
         $out = [];
         foreach ($this->connection->executeQuery($sql)->fetchAllAssociative() as $row) {
             $iid = (int) $row['iid'];
             if (isset($out[$iid])) {
-                continue; // keep the first (lowest position) only
+                continue; // keep the first only
             }
             $sid = (string) ($row['sid'] ?? '');
             if ($sid !== '') {

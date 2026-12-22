@@ -24,6 +24,15 @@ final class RateLimiterTest extends TestCase
         self::assertSame('172.18.0.2', $limiter->identity('172.18.0.2', 'garbage'));
     }
 
+    /** A dual-stack server writes an IPv4 peer as ::ffff:a.b.c.d. */
+    public function testMappedIpv4AddressesAreIpv4(): void
+    {
+        $limiter = $this->limiter(['10.0.0.0/8']);
+        self::assertSame('203.0.113.9', $limiter->identity('::ffff:203.0.113.9'));
+        self::assertSame('198.51.100.7', $limiter->identity('::ffff:10.0.0.3', '::ffff:198.51.100.7'), 'The proxy is recognised, and so is the client it names.');
+        self::assertSame('2001:db8:1:2::/64', $limiter->identity('2001:db8:1:2::3'));
+    }
+
     /** A malformed trusted range trusts nobody, rather than everybody. */
     public function testAMalformedProxyRangeTrustsNoOne(): void
     {

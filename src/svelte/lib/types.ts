@@ -37,8 +37,10 @@ export const CARD_KINDS = [
 /** Which result card to render — selected by the profile's `kind`. */
 export type CardKind = (typeof CARD_KINDS)[number];
 
-/** Single origin year vs a start/end range. */
-/** 'none': a date-less corpus (people, terms, organisations, sections, …). */
+/**
+ * Single origin year vs a start/end range; 'none': a date-less corpus (people,
+ * terms, organisations, sections, …).
+ */
 export type DateMode = 'single' | 'range' | 'none';
 
 /** Global year span for the range slider. */
@@ -312,6 +314,10 @@ export interface SearchResponse {
   hits: Doc[];
   facets: Facet[];
   search_time_ms?: number;
+  /** A merged list without the corpora that are paused just now. */
+  partial?: boolean;
+  /** Typesense stopped at its time limit: `found` is a lower bound. */
+  cut_off?: boolean;
   error?: ApiError | null;
 }
 

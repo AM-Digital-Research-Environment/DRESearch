@@ -58,6 +58,12 @@
     -webkit-appearance: none;
     appearance: none;
   }
+  /* iOS Safari zooms the page into a focused field under 16px. */
+  @media (pointer: coarse) {
+    .dre-sort__select {
+      font-size: max(1rem, var(--text-sm, 0.9375rem));
+    }
+  }
   /* Self-contained dropdown chevron — the host theme's arrow asset isn't ours
      to depend on, and `appearance: none` removes the native one. */
   .dre-sort::after {

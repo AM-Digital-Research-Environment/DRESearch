@@ -26,6 +26,8 @@ final class CollectionOps
 {
     /** Ids per filtered delete: keeps the filter_by string well inside a URL. */
     private const ID_FILTER_CHUNK = 250;
+    /** SHA-1 ids per filtered delete: Typesense caps filter_by at 4,000 characters. */
+    private const DIGEST_FILTER_CHUNK = 80;
 
     public function __construct(private readonly Client $client)
     {
@@ -136,6 +138,49 @@ final class CollectionOps
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
         foreach (array_chunk($ids, self::ID_FILTER_CHUNK) as $chunk) {
+            $this->client->collections[$collection]->documents->delete([
+                'filter_by' => 'id:=[' . implode(',', $chunk) . ']',
+            ]);
+        }
+    }
+
+    /**
+     * One field of every document in a collection, by document id: how a
+     * corpus with ids of its own ({@see ValueCorpusSource}) is compared with
+     * what it should hold. An export, so it reads the whole collection.
+     *
+     * @return array<string,mixed> document id => the field's value (null when absent)
+     */
+    public function fieldById(string $collection, string $field): array
+    {
+        $export = $this->client->collections[$collection]->documents->export(['include_fields' => 'id,' . $field]);
+        $out = [];
+        foreach (explode("\n", $export) as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $doc = json_decode($line, true);
+            if (!is_array($doc) || !isset($doc['id'])) {
+                throw new \RuntimeException(sprintf('Typesense returned an unreadable export of collection "%s".', $collection));
+            }
+            $out[(string) $doc['id']] = $doc[$field] ?? null;
+        }
+        return $out;
+    }
+
+    /**
+     * Delete the documents of a value corpus, whose ids are SHA-1 digests.
+     *
+     * @param list<string> $digests
+     */
+    public function deleteDigests(string $collection, array $digests): void
+    {
+        foreach (array_chunk($digests, self::DIGEST_FILTER_CHUNK) as $chunk) {
+            foreach ($chunk as $digest) {
+                if (preg_match('/^[0-9a-f]{40}$/D', $digest) !== 1) {
+                    throw new \InvalidArgumentException('A value document id must be a SHA-1 digest.');
+                }
+            }
             $this->client->collections[$collection]->documents->delete([
                 'filter_by' => 'id:=[' . implode(',', $chunk) . ']',
             ]);

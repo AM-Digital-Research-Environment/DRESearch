@@ -93,6 +93,11 @@ final class SearchControllerTest extends TestCase
         self::assertSame(503, $first->getStatusCode());
 
         $second = $this->call('apiSearchAction', 'POST', '{"profile":"research_items"}', 'application/json', $controller);
+        if ($second->getStatusCode() === 503) {
+            // The minute turned between the two, so the second opened a window
+            // of its own; the next one shares it.
+            $second = $this->call('apiSearchAction', 'POST', '{"profile":"research_items"}', 'application/json', $controller);
+        }
         self::assertSame(429, $second->getStatusCode());
         self::assertSame('rate_limited', $this->body($second)['error']['code']);
         self::assertGreaterThan(0, (int) $this->header($second, 'Retry-After'));

@@ -67,6 +67,10 @@ class FederatedSearch extends AbstractDreSearchHelper
         if ($this->registry->claimsSite($slug) || $default === null || !in_array($default, $siteProfiles, true)) {
             $default = $siteProfiles[0] ?? null;
         }
+        // Not on a tab that can only say "unavailable" while others answer.
+        if ($this->proxy->isAvailable()) {
+            $default = $this->proxy->openingProfile($default, $siteProfiles);
+        }
 
         $bootstrap = [
             'variant'         => 'federated',

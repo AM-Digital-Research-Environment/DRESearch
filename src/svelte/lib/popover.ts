@@ -29,13 +29,33 @@ export function dismissOnEscapeOrOutside(
   };
 }
 
-/** Svelte action for a `<details>` popover. */
+/** The least distance a panel keeps from the edges of the screen. */
+const EDGE_PX = 8;
+
+/**
+ * Slide an open panel back inside the screen. A panel is anchored to its
+ * trigger, and a trigger near the left edge of a phone put 86 px of the "Cite"
+ * menu off screen, where nothing could scroll to it.
+ */
+export function keepInViewport(panel: HTMLElement): void {
+  panel.style.translate = '';
+  const box = panel.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const over = Math.max(0, box.right - (width - EDGE_PX));
+  // A panel wider than the screen starts at its left edge.
+  const shift = Math.max(EDGE_PX - box.left, -over);
+  if (shift > 0 || over > 0) panel.style.translate = `${Math.round(shift)}px`;
+}
+
+/** Svelte action for a `<details>` popover; its panel follows the `<summary>`. */
 export function detailsPopover(node: HTMLDetailsElement): { destroy(): void } {
   let stop: (() => void) | null = null;
   const sync = (): void => {
     stop?.();
     stop = null;
     if (!node.open) return;
+    const panel = node.querySelector<HTMLElement>('summary + *');
+    if (panel) keepInViewport(panel);
     stop = dismissOnEscapeOrOutside(node, (returnFocus) => {
       node.open = false;
       if (returnFocus) node.querySelector('summary')?.focus();

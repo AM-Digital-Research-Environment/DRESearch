@@ -1,3 +1,4 @@
+import { MAX_QUERY_LENGTH } from './text';
 import type { ActiveFilters, SortKey, ViewMode } from './types';
 
 /**
@@ -35,10 +36,15 @@ const FILTER_PREFIX = 'f.';
 const PROFILE_KEY = 'profile';
 const DEFAULT_SORT: SortKey = 'relevance';
 
-/** The slice of search state that round-trips through the URL. */
 /** Deepest page the server serves (QueryBuilder::MAX_PAGE); URLs and pagers clamp to it. */
 export const MAX_PAGE = 250;
 
+/** What the server refuses beyond (SearchRequest::MAX_VALUE_LENGTH…). */
+const MAX_VALUE_LENGTH = 256;
+const MAX_VALUES_PER_FILTER = 50;
+const MAX_FILTER_FIELDS = 20;
+
+/** The slice of search state that round-trips through the URL. */
 export interface UrlSearchState {
   q: string;
   page: number;
@@ -60,6 +66,13 @@ export interface UrlSyncOptions {
    * or clears `q` (leaving it for {@link syncFederatedShell}).
    */
   includeQuery?: boolean;
+  /**
+   * The fields this corpus filters on (the bootstrap's `filterable_fields`).
+   * A link naming any other — an old one, or one written for another corpus —
+   * loses that filter: the server refuses the whole search over it, and the
+   * page then said "temporarily unavailable" with no filter shown to remove.
+   */
+  filterable?: readonly string[];
 }
 
 interface ResolvedOptions {
@@ -92,6 +105,23 @@ export function embeddedUrlPrefix(scope: {
   return null;
 }
 
+/** Whether the server takes `value` as a filter value (SearchRequest::filters()). */
+function isUsableValue(value: string): boolean {
+  return (
+    value !== '' &&
+    Array.from(value).length <= MAX_VALUE_LENGTH &&
+    !value.includes('`') &&
+    !/[*\\]$/.test(value) &&
+    !/^".*"$/s.test(value)
+  );
+}
+
+/** A query from the URL, cut to the length the server reads (whole characters). */
+function readQuery(raw: string | null): string {
+  const q = raw ?? '';
+  return q.length <= MAX_QUERY_LENGTH ? q : Array.from(q).slice(0, MAX_QUERY_LENGTH).join('');
+}
+
 /** Parse the URL into this prefix's search state. */
 export function readUrlState(
   href: string = window.location.href,
@@ -106,17 +136,19 @@ export function readUrlState(
     if (!key.startsWith(filterKey)) continue;
     const field = key.slice(filterKey.length);
     if (!isValidFieldName(field)) continue;
+    if (options.filterable && !options.filterable.includes(field)) continue;
+    if (Object.keys(filters).length >= MAX_FILTER_FIELDS) break;
     // Repeated keys preserve values exactly. Commas are valid catalogue data and
     // must never be interpreted as an implicit separator.
     const raw = params.getAll(key).map((value) => value.trim());
-    const values = Array.from(new Set(raw.filter((v) => v !== '')));
+    const values = Array.from(new Set(raw.filter(isUsableValue))).slice(0, MAX_VALUES_PER_FILTER);
     if (values.length > 0) {
       filters[field] = values;
     }
   }
 
   return {
-    q: includeQuery ? (params.get(`${prefix}q`) ?? '') : '',
+    q: includeQuery ? readQuery(params.get(`${prefix}q`)) : '',
     page: clampInt(params.get(`${prefix}page`), 1, MAX_PAGE, 1),
     sort: (params.get(`${prefix}sort`) as SortKey | null) ?? defaultSort,
     filters,
@@ -319,7 +351,7 @@ export interface FederatedShellState {
 /** Read the federated shell's shared state (bare `q` + active `profile`). */
 export function readFederatedShell(href: string = window.location.href): FederatedShellState {
   const params = new URL(href).searchParams;
-  return { q: params.get('q') ?? '', profile: params.get(PROFILE_KEY) };
+  return { q: readQuery(params.get('q')), profile: params.get(PROFILE_KEY) };
 }
 
 /**

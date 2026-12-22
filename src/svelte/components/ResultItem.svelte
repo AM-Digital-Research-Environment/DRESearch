@@ -8,6 +8,7 @@
   import Highlight from './Highlight.svelte';
   import FilterButton from './FilterButton.svelte';
   import MatchedIn from './MatchedIn.svelte';
+  import NameList from './NameList.svelte';
   import CardThumb from './CardThumb.svelte';
   import '../styles/card.css';
 
@@ -90,12 +91,7 @@
 
     {#if creators.length > 0}
       <p class="dre-shell__line">
-        {#each creators as name, i (name + '|' + i)}{i > 0 ? ', ' : ''}<FilterLink
-            field="creator_ss"
-            value={name}
-          >
-            <Highlight value={creatorHl.get(name) ?? name} />
-          </FilterLink>{/each}
+        <NameList names={creators} marked={creatorHl} />
       </p>
     {/if}
 

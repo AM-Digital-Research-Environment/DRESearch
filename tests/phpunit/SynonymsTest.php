@@ -128,7 +128,7 @@ final class SynonymsTest extends TestCase
             'http',
             (string) getenv('TYPESENSE_API_KEY'),
         );
-        $client = $provider->getClient();
+        $client = $provider->getIndexClient();
         self::assertNotNull($client);
         SynonymsSync::create($client)->sync();
         $collection = 'dre_synonyms_' . bin2hex(random_bytes(6));

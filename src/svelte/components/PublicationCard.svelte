@@ -17,6 +17,7 @@
   import Highlight from './Highlight.svelte';
   import FilterButton from './FilterButton.svelte';
   import MatchedIn from './MatchedIn.svelte';
+  import NameList from './NameList.svelte';
   import CiteMenu from './CiteMenu.svelte';
   import IdentifierLinks from './IdentifierLinks.svelte';
   import RegisterMark from './RegisterMark.svelte';
@@ -121,33 +122,23 @@
 
     {#if authors.length > 0}
       <p class="dre-shell__line dre-bcard__authors">
-        {#each authors as name, i (name + '|' + i)}{i > 0 ? ', ' : ''}<FilterLink
-            field="creator_ss"
-            value={name}
-          >
-            <Highlight value={authorHl.get(name) ?? name} />
-          </FilterLink>{/each}
+        <NameList names={authors} marked={authorHl} />
       </p>
     {/if}
 
     {#if editorsAsByline}
       <p class="dre-shell__line dre-bcard__authors">
-        {#each editors as name, i (name + '|' + i)}{i > 0 ? '; ' : ''}<FilterLink
-            field="creator_ss"
-            value={name}
-          >
-            <Highlight value={editorHl.get(name) ?? name} />
-          </FilterLink>{/each}{` (${edsLabel})`}
+        <NameList names={editors} marked={editorHl} separator="; " />{` (${edsLabel})`}
       </p>
     {/if}
 
     {#if hasReference}
       <p class="dre-bcard__ref">
-        {#if editorsInRef}{`${t('in_prefix')} `}{#each editors as name, i (name + '|' + i)}{i > 0
-              ? '; '
-              : ''}<FilterLink field="creator_ss" value={name}>
-              <Highlight value={editorHl.get(name) ?? name} />
-            </FilterLink>{/each}{` (${edsLabel}), `}{/if}{#if container}<FilterLink
+        {#if editorsInRef}{`${t('in_prefix')} `}<NameList
+            names={editors}
+            marked={editorHl}
+            separator="; "
+          />{` (${edsLabel}), `}{/if}{#if container}<FilterLink
             field="container_ss"
             value={container}
           >

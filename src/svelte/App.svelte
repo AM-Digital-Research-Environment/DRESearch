@@ -8,7 +8,7 @@
     SortOption,
     ViewMode,
   } from './lib/types';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { SearchApi } from './lib/api';
   import { seedAnswersFirstSearch, usableInitialResponse } from './lib/initialState';
   import { createMapResults, createSearchResults } from './lib/searchResults.svelte';
@@ -145,6 +145,7 @@
     prefix: urlPrefix,
     defaultSort: bootstrap.default_sort ?? 'relevance',
     includeQuery,
+    filterable: bootstrap.filterable_fields,
   });
 
   // Year range slider (range profiles only). null at either end = no constraint.
@@ -588,8 +589,24 @@
 
   /** A card's filter value: add it, or remove it when it is already active. */
   function handleToggleFilter(field: string, value: string): void {
+    refocusResults = true;
     handleFacetToggle(field, value, !(filters[field]?.includes(value) ?? false));
   }
+
+  // The card whose value was pressed may not be among the results that follow,
+  // and its button takes the focus with it: then the results take it. A card
+  // that stays keeps it. Plain, not $state: only the next response reads it.
+  let refocusResults = false;
+  $effect(() => {
+    void response;
+    if (isLoading || !refocusResults) return;
+    refocusResults = false;
+    void tick().then(() => {
+      if (document.activeElement === null || document.activeElement === document.body) {
+        focusResults();
+      }
+    });
+  });
 
   function handlePageChange(next: number): void {
     page = next;
@@ -684,6 +701,7 @@
             labels={bootstrap.facet_labels}
             selected={filters}
             {activeCount}
+            pending={failed || !response}
             {headingLevel}
             onToggle={handleFacetToggle}
             onClearAll={handleClearAll}
@@ -708,9 +726,18 @@
         {#if failed}
           <div class="dre-search__error">
             <strong>{t('search_unavailable')}</strong>
-            <button type="button" class="dre-button-secondary" onclick={retry}>
-              {t('try_again')}
-            </button>
+            <span class="dre-search__error-actions">
+              {#if activeCount > 0 && !response}<button
+                  type="button"
+                  class="dre-button-secondary"
+                  onclick={handleClearAll}
+                >
+                  {t('clear_all_filters')}
+                </button>{/if}
+              <button type="button" class="dre-button-secondary" onclick={retry}>
+                {t('try_again')}
+              </button>
+            </span>
           </div>
         {/if}
         {#if response}
@@ -948,6 +975,11 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-sm, 0.5rem);
+  }
+  .dre-search__error-actions {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-sm, 0.5rem);
   }
   .dre-search__error {

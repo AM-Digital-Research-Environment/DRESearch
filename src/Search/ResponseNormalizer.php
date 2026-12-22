@@ -33,7 +33,8 @@ final class ResponseNormalizer
      * @param array<string,mixed> $result a Typesense search result
      * @return array{available:true, found:int, page:int, hits:list<array<string,mixed>>,
      *     facets:list<array{field:string,label:string,counts:list<array{value:string,count:?int}>}>,
-     *     search_time_ms:int}
+     *     search_time_ms:int, cut_off?:true} `cut_off` when Typesense stopped at its time
+     *     limit and answered with what it had found so far
      */
     public static function search(array $result, SearchProfile $profile): array
     {
@@ -77,7 +78,7 @@ final class ResponseNormalizer
             'hits'           => $hits,
             'facets'         => $facets,
             'search_time_ms' => (int) ($result['search_time_ms'] ?? 0),
-        ];
+        ] + (($result['search_cutoff'] ?? false) === true ? ['cut_off' => true] : []);
     }
 
     /**

@@ -101,22 +101,8 @@ final class ProfileSitesTest extends TestCase
         $config = require dirname(__DIR__, 2) . '/config/module.config.php';
         $profiles = $this->shipped();
         $registry = ProfileRegistry::fromArray($profiles);
-        $logger = new \Laminas\Log\Logger();
-        $logger->addWriter(new \Laminas\Log\Writer\Noop());
-        $connection = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $shared = array_values($config['dre_search']['federated']['union_profiles']);
-        $proxy = new \DRESearch\Search\SearchProxy(
-            new \DRESearch\Search\TypesenseClientProvider('', 0, 'http', ''),
-            $registry,
-            new \DRESearch\Search\BlockScopeResolver($connection),
-            $logger,
-            [...$shared, 'icdl_bibliography'],
-            null,
-            null,
-            [],
-            $config['dre_search']['federated']['site_union_profiles'],
-        );
-        $names = (new \ReflectionMethod($proxy, 'unionNames'))->getClosure($proxy);
+        $names = static fn(?string $site): array => $registry->unionNames($site, [...$shared, 'icdl_bibliography'], $config['dre_search']['federated']['site_union_profiles']);
 
         self::assertSame(['icdl_bibliography', 'icdl_gdo_events'], $names('icdl'));
         self::assertSame($shared, $names(null), 'A stray ICDL name in union_profiles stays off AMIRA.');
@@ -135,21 +121,11 @@ final class ProfileSitesTest extends TestCase
         $profiles['liberia_people']['sites'] = ['liberia'];
         $profiles['liberia_people']['values_of']['profile'] = 'liberia_items';
         $registry = ProfileRegistry::fromArray($profiles);
-        $logger = new \Laminas\Log\Logger();
-        $logger->addWriter(new \Laminas\Log\Writer\Noop());
-        $connection = \Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $proxy = new \DRESearch\Search\SearchProxy(
-            new \DRESearch\Search\TypesenseClientProvider('', 0, 'http', ''),
-            $registry,
-            new \DRESearch\Search\BlockScopeResolver($connection),
-            $logger,
+        $names = static fn(?string $site): array => $registry->unionNames(
+            $site,
             array_values($config['dre_search']['federated']['union_profiles']),
-            null,
-            null,
-            [],
             $config['dre_search']['federated']['site_union_profiles'],
         );
-        $names = (new \ReflectionMethod($proxy, 'unionNames'))->getClosure($proxy);
 
         self::assertSame(['liberia_items'], $names('liberia'));
         self::assertSame(

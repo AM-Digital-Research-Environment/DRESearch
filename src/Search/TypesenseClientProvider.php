@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DRESearch\Search;
 
+use Psr\Http\Client\ClientInterface;
 use Typesense\Client;
 
 /**
@@ -46,6 +47,8 @@ final class TypesenseClientProvider
         private readonly float $connectTimeout = 2.0,
         /** @var (\Closure():(TypesenseSearchKeyProvider|null))|null resolved on the first public search */
         private readonly ?\Closure $searchKeys = null,
+        /** The HTTP transport of every client, in place of Guzzle with the deadlines above (tests). */
+        private readonly ?ClientInterface $transport = null,
     ) {
     }
 
@@ -157,7 +160,7 @@ final class TypesenseClientProvider
                 ]],
                 // Deadlines live on the transport: the SDK's own timeout options
                 // are not honoured by a caller-supplied PSR-18 client.
-                'client' => new \GuzzleHttp\Client(['connect_timeout' => $this->connectTimeout, 'timeout' => $timeout]),
+                'client' => $this->transport ?? new \GuzzleHttp\Client(['connect_timeout' => $this->connectTimeout, 'timeout' => $timeout]),
                 'num_retries' => 0,
                 'retry_interval_seconds' => 0.1,
             ]);

@@ -105,7 +105,12 @@ final class SecondLanguageSiteTest extends TestCase
         self::assertTrue($registry->allowedOnSite($bibliography, 'icdl-xx'));
         self::assertFalse($registry->allowedOnSite($bibliography, 'amira'));
 
-        $names = (new \ReflectionMethod(SearchProxy::class, 'unionNames'))->getClosure($this->proxy($registry, new ScriptedTransport()));
+        $federated = self::config()['federated'];
+        $names = static fn(string $site): array => $registry->unionNames(
+            $site,
+            array_values($federated['union_profiles']),
+            $federated['site_union_profiles'],
+        );
         self::assertSame($names('icdl'), $names('icdl-xx'), 'The merged stream too.');
     }
 

@@ -52,6 +52,20 @@ final class FakeDocuments extends Documents
     }
 
     /**
+     * Every document as JSONL, limited to `include_fields`.
+     *
+     * @param array<string,mixed> $queryParams
+     */
+    public function export(array $queryParams = []): string
+    {
+        $fields = array_flip(array_filter(explode(',', (string) ($queryParams['include_fields'] ?? ''))));
+        return implode("\n", array_map(
+            static fn(array $doc): string => (string) json_encode($fields === [] ? $doc : array_intersect_key($doc, $fields)),
+            $this->server->collections[$this->collection] ?? [],
+        ));
+    }
+
+    /**
      * Filtered delete. Ids absent from the collection are not an error, as on
      * the real server.
      *

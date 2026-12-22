@@ -77,6 +77,9 @@ final class SearchProxyTest extends TestCase
     {
         $failures = [
             'other' => [new \RuntimeException('500 from Typesense'), false],
+            // What it answers when a search reaches its time limit with nothing
+            // found: the server is alive, only this search is given up.
+            'a search over its limit' => [new \Typesense\Exceptions\TypesenseClientError('Request Timeout', 408), false],
             'refused key' => [new \Typesense\Exceptions\RequestUnauthorized('Forbidden'), false],
             'connect, wrapped' => [new \RuntimeException('search failed', 0, new \GuzzleHttp\Exception\ConnectException(
                 'Connection refused',
@@ -93,6 +96,72 @@ final class SearchProxyTest extends TestCase
             self::assertSame($opens, !is_object($client->invoke($proxy)), $name);
             self::assertSame($opens, !is_object($client->invoke($proxy, true)), $name . ', admin key');
         }
+    }
+
+    /**
+     * A slow query is not an outage: a read timeout spares the rest of this
+     * request, and only a third one within the window turns search off for
+     * everybody. It used to take one.
+     */
+    public function testAReadTimeoutClosesOnlyThisRequestUntilItRepeats(): void
+    {
+        $request = new \GuzzleHttp\Psr7\Request('POST', 'http://127.0.0.1:18199/multi_search');
+        $timeout = new \RuntimeException('search failed', 0, new \GuzzleHttp\Exception\NetworkTimeoutException('Operation timed out', $request));
+        $shared = function_exists('apcu_enabled') && apcu_enabled();
+        // A key of its own, so no other test's breaker is read or opened.
+        $key = 'k-' . bin2hex(random_bytes(4));
+        $seen = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $proxy = $this->proxy(new TypesenseClientProvider('127.0.0.1', 18199, 'http', $key), $this->blockDatabase());
+            $client = new \ReflectionMethod($proxy, 'client');
+            $seen[] = is_object($client->invoke($proxy));
+            (new \ReflectionMethod($proxy, 'noteFailure'))->invoke($proxy, $timeout);
+            self::assertNull($client->invoke($proxy), 'The rest of the request never waits it out again.');
+        }
+        self::assertSame($shared ? [true, true, true, false] : [true, true, true, true], $seen);
+    }
+
+    /** A page opens on a corpus that can answer, not on a paused one. */
+    public function testThePageOpensOnACorpusThatAnswers(): void
+    {
+        $db = $this->blockDatabase();
+        $db->executeStatement('CREATE TABLE dre_search_profile_state (profile TEXT, dirty INTEGER)');
+        $db->executeStatement('CREATE TABLE dre_search_change (profile TEXT, item_id INTEGER, queued_at TEXT)');
+        $items = $this->researchItems();
+        $other = \DRESearch\Settings\SearchProfile::fromArray('other', [
+            'label' => 'Other', 'collection' => 'other_current', 'template_id' => 11, 'query_by' => 'title', 'facets' => [],
+        ]);
+        $logger = new \Laminas\Log\Logger();
+        $logger->addWriter(new \Laminas\Log\Writer\Noop());
+        $proxy = new SearchProxy(
+            new TypesenseClientProvider('', 0, 'http', ''),
+            new ProfileRegistry(['research_items' => $items, 'other' => $other]),
+            new BlockScopeResolver($db),
+            $logger,
+            [],
+            $db,
+        );
+        self::assertSame($items, $proxy->openingProfile($items, [$items, $other]));
+        $db->insert('dre_search_profile_state', ['profile' => 'research_items', 'dirty' => 1]);
+        self::assertSame($other, $proxy->openingProfile($items, [$items, $other]));
+        $db->insert('dre_search_profile_state', ['profile' => 'other', 'dirty' => 1]);
+        self::assertSame($items, $proxy->openingProfile($items, [$items, $other]), 'None can answer: keep the configured one.');
+    }
+
+    /** One pending record is hidden by its id; a value corpus has none to hide, so it pauses. */
+    public function testAPendingChangePausesAValueCorpusAndHidesARecordElsewhere(): void
+    {
+        $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $db->executeStatement('CREATE TABLE dre_search_profile_state (profile TEXT, dirty INTEGER)');
+        $db->executeStatement('CREATE TABLE dre_search_change (profile TEXT, item_id INTEGER, queued_at TEXT)');
+        foreach (['records', 'names'] as $profile) {
+            $db->insert('dre_search_change', ['profile' => $profile, 'item_id' => 5, 'queued_at' => gmdate('Y-m-d H:i:s')]);
+        }
+        $gate = new \DRESearch\Search\ReadinessGate($db, wholeCorpora: ['names']);
+        self::assertEquals([
+            'records' => ['ready' => true, 'exclude' => [5]],
+            'names' => ['ready' => false, 'exclude' => []],
+        ], $gate->check(['records', 'names']));
     }
 
     /**

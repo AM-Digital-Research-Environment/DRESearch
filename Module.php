@@ -264,6 +264,8 @@ class Module extends AbstractModule
                 [$media, 'api.update.post', 'onMediaSave'],
                 [$media, 'api.delete.pre', 'onMediaDeletePre'],
                 [$media, 'api.delete.post', 'onMediaDelete'],
+                [$sets, 'api.update.pre', 'onItemSetUpdatePre'],
+                [$sets, 'api.update.post', 'onItemSetUpdate'],
                 [$sets, 'api.delete.pre', 'onItemSetDeletePre'],
                 [$sets, 'api.delete.post', 'onItemSetDelete'],
                 [$templates, 'api.update.pre', 'onResourceTemplatePre'],

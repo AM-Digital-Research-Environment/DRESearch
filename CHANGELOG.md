@@ -5,6 +5,41 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** no database change. Reindex **ICDL people** and **ICDL subjects** once: changes made before this version did not reach them, and a name whose last public record was hidden may still be listed. Reindex the other corpora when convenient, to pick up primary media as thumbnails.
+
+### Added
+
+- **Long bylines are collapsed.** A publication or research item with more than ten names shows ten, any name the search matched, and a **Show all** button.
+- **The merged “All” list says when a corpus is missing from it** because it is being updated.
+- **`cut_off` in search responses** when Typesense stopped at its time limit, so `found` is a lower bound. Such an answer is no longer cached.
+
+### Changed
+
+- **Omeka S 4.3.0 is tested.** The module already installed on it (`^4.2.1`); CI now runs the whole PHP suite and PHPStan on 4.2.1 and 4.3.0. An upgrade from 4.2.1 with the module active keeps it active and its indexes in place. 4.3.0 no longer caches a private value as a record's title, but titles saved before it can still hold one, so the indexer keeps reading titles from public values.
+- **The search shortcut is Alt + /** instead of a bare `/`, which could not be switched off and fired on speech input (WCAG 2.1.4).
+- **The maintenance page is one table**, with a **Reindex** button on each corpus's row that names its site, and collection names folded away. The notice that records are hidden is readable; it was pale orange on white.
+- **Thumbnails use an item's primary media** when it has one, as Omeka does, else the first.
+- **A site that lists both its own corpus and the one it narrows** shows each record once in the merged list, and the two tabs have different names.
+- **Rebuilding a corpus also rebuilds the value corpora read from it.**
+
+### Fixed
+
+- **A name could stay searchable after its last record was made private.** The ICDL people and subjects corpora were only rebuilt whole, by hand. Saving, hiding or deleting a record now updates them within seconds, and public search pauses them until it has.
+- **The results page could show one corpus's results under another's tab** when switching back and forth.
+- **One paused corpus made the whole results page fail.** Its tab says it is unavailable; the others work.
+- **One slow search no longer turns search off for everyone.** The circuit breaker opens on a refused connection, or after three timeouts in a row.
+- **A link with a filter the corpus does not have**, or an overlong query, loses that part instead of failing with “temporarily unavailable”. A failed search with filters offers to clear them, and no longer says there are no filter options.
+- **Keyboard:** Escape closes the suggestions without emptying the box; focus moves to the results when a card's filter or a corpus label removes the card that was pressed; the highlighted suggestion has an outline.
+- **Phones:** the Cite menu stays on screen, long words and project titles wrap inside their card, a record without an image has no empty band above its title, and iOS does not zoom into the sort menu or the search fields.
+- **Highlighted words in muted text** have enough contrast.
+- **Without JavaScript**, the loading placeholders are gone and the message stands alone.
+- **Copy buttons say so when copying failed**; they always read “Copied”.
+- **BibTeX:** an organisation with both a comma and “and” in its name is one author, and `^` and `~` are escaped. “Available at” follows the page's language.
+- **The map** offers a retry when its background cannot be loaded, instead of loading for ever.
+- **Records linking to an item set** follow its title and visibility, and a project's phase follows a change to its section's leaders.
+- **A site's selection of corpora is saved only once its new corpus is paused**, so an outdated index is never shown in between.
+- **Rate limiting** treats an IPv4 address written as IPv6 (`::ffff:…`) as the IPv4 address. Behind such a server every visitor shared one allowance.
+
 ## [1.51.1] - 2026-12-22
 
 ### Fixed

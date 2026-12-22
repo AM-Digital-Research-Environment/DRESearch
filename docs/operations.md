@@ -29,8 +29,12 @@ php modules/DRESearch/bin/dre-search status
 php modules/DRESearch/bin/dre-search drain
 php modules/DRESearch/bin/dre-search reindex research_items
 php modules/DRESearch/bin/dre-search reindex --all [--allow-shrink]
+php modules/DRESearch/bin/dre-search reindex --site=icdl
 php modules/DRESearch/bin/dre-search sync-stopwords
 ```
+
+`--site=<slug>` rebuilds the corpora of one site. Rebuilding a corpus also rebuilds
+the value corpora read from it (`icdl_people` with `icdl_bibliography`).
 
 The web job runner normally applies queued changes within seconds, and search
 traffic restarts a stranded worker. Where that runner is unreliable, a cron line
@@ -39,6 +43,15 @@ guarantees it (a no-op when nothing is queued):
 ```cron
 * * * * * www-data php /var/www/html/modules/DRESearch/bin/dre-search drain --quiet
 ```
+
+## Edits made while the module is inactive
+
+The module sees an edit through Omeka's write events, which it receives only
+while it is active. Whatever is created, changed, deleted or made private while
+it is deactivated (or waiting for its upgrade) queues no work, so the index
+keeps the earlier state, a record made private included, once the module is
+active again. **Reindex all corpora** after reactivating it. The same holds for
+writes that fire no event: SQL run by hand, or an import behind Omeka's API.
 
 ## Synonyms and popular searches
 

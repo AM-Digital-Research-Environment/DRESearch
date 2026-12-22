@@ -26,6 +26,19 @@ describe('export serializers', () => {
     expect(txt.split('\n').filter((line) => line.startsWith('- '))).toHaveLength(1);
   });
 
+  it('escapes TeX specials and keeps a name holding "and" whole', () => {
+    const doc: Doc = {
+      id: '9',
+      title: 'x^2 ~ 50% & more',
+      author_ss: ['Institute for Peace, Security and Development', 'Doe, Jane'],
+    };
+    const bib = serialize('bibtex', [doc], meta, 'publication', '/s/site/item');
+    expect(bib).toContain('title = {x\\^{}2 \\textasciitilde{} 50\\% \\& more}');
+    expect(bib).toContain(
+      'author = {{Institute for Peace, Security and Development} and Doe, Jane}',
+    );
+  });
+
   it('leaves BibTeX doi and url verbatim', () => {
     const doc: Doc = { id: '4', title: 'A_title', doi_s: '10.1000/abc_def%1' };
     const bib = serialize('bibtex', [doc], meta, 'publication', '/s/site/item');

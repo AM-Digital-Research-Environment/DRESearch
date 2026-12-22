@@ -220,4 +220,32 @@ describe('asynchronous states', () => {
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
     expect(container.querySelector('.dre-search__results')).toHaveAttribute('aria-busy', 'false');
   });
+
+  // The card's button goes with it, and focus fell back to the page's top.
+  it('moves focus to the results when the pressed card is no longer among them', async () => {
+    const start = response(1);
+    start.hits[0]!.project_s = 'Lived Religion';
+    searchSpy.mockResolvedValue({ ...response(1), hits: [{ id: '9', title: 'Another record' }] });
+    render(App, { bootstrap: { ...bootstrap(), initial_response: start } });
+    const chip = screen.getByRole('button', { name: /Lived Religion/ });
+    chip.focus();
+    await fireEvent.click(chip);
+    await screen.findByText('Another record');
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Search results' }));
+  });
+
+  it('offers a way out of a filtered link that fails, and blames nothing on the filters', async () => {
+    window.history.replaceState({}, '', '/?b7.f.type_s=Book');
+    searchSpy.mockRejectedValue(new Error('down'));
+    const { initial_response: _dropped, ...rest } = bootstrap();
+    render(App, { bootstrap: { ...rest, facets: ['type_s'] } as Bootstrap });
+    await screen.findByRole('button', { name: 'Try again' });
+    const clear = screen.getAllByRole('button', { name: 'Clear all filters' });
+    expect(screen.queryByText('No filter options for the current results.')).toBeNull();
+    searchSpy.mockResolvedValue(response(2));
+    await fireEvent.click(clear.at(-1)!);
+    await screen.findByText('Item 2');
+    window.history.replaceState({}, '', '/');
+  });
 });

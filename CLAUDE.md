@@ -8,7 +8,7 @@ and properties behind each corpus are in [docs/data-model.md](docs/data-model.md
 
 ## What this is
 
-An Omeka S 4.2 module (`DRESearch\`) that adds Typesense-backed faceted search to
+An Omeka S 4.2–4.3 module (`DRESearch\`) that adds Typesense-backed faceted search to
 the Africa Multiple cluster's AMIRA installation: seventeen corpora ("search profiles",
 thirteen for AMIRA and four for the separate ICDL site),
 one page block each, a site-wide header bar with federated autocomplete, and a
@@ -32,7 +32,7 @@ borrow from each other, but the boundaries below are this module's own.
   could escape its group.
 - **The indexer reads only what an anonymous visitor may see** — public items,
   values, link targets and media (`Indexer\OmekaSourceRepository`). Omeka's cached
-  titles can come from private values, so titles are read from the first public
+  titles can come from private values (any saved before Omeka 4.3.0), so titles are read from the first public
   value of the title property. The single, opt-in exception is a profile's
   `restricted_fulltext` (off by default): a private full text of public records
   in named item sets, stored as `restricted_text`, which every query excludes
@@ -140,7 +140,7 @@ composer analyse
 its shared runtime and the App / FederatedApp chunks, which must stay lazy.
 Raise a budget only deliberately, in the commit that needs it.
 
-The full PHP suite needs the released Omeka S 4.2.1 tree, MySQL 8.4 and
+The full PHP suite needs a released Omeka S tree (CI runs 4.2.1 and 4.3.0), MySQL 8.4 and
 Typesense 30.2 (CONTRIBUTING.md has the variables: `OMEKA_VENDOR`,
 `DRE_TEST_MYSQL_*`, `TYPESENSE_*`); CI runs it with `--fail-on-skipped`. Things
 that have bitten before:

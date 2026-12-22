@@ -12,11 +12,11 @@ DRESearch/
 │                                    #   the public-endpoint ACL allow-list (PUBLIC_ACTIONS), the lazily
 │                                    #   resolved write listeners, the Typesense config form (admin key,
 │                                    #   optional search-only key; SECRETS are never echoed back)
-├── bin/dre-search                   # CLI: status · drain · reindex <profile>|--all · sync-stopwords
+├── bin/dre-search                   # CLI: status · drain · reindex <profile>|--all|--site=<slug> · sync-stopwords
 ├── config/
 │   ├── module.ini                   # Omeka manifest; the version is written by `npm run bump` only
 │   └── module.config.php            # Services, routes, blocks, helpers — and dre_search.profiles,
-│                                    #   the thirteen corpora (see docs/data-model.md)
+│                                    #   the seventeen corpora (see docs/data-model.md)
 ├── data/
 │   ├── stopwords.json               # English stopword set → Typesense `dre_default` (why no French: in it)
 │   ├── synonyms.json                # synonym set → Typesense `dre_synonyms`
@@ -128,7 +128,7 @@ DRESearch/
 │   │   ├── SearchController.php     # /dre-search/api/* (JSON) and the federated results page
 │   │   └── Admin/MaintenanceController.php  # rebuilds, retries, analytics, moderation, key status
 │   ├── Site/
-│   │   ├── BlockLayout/             # SearchBlock: one class for all thirteen layouts, bound by
+│   │   ├── BlockLayout/             # SearchBlock: one class for every search layout, bound by
 │   │   │                            #   SearchBlockFactory to BlockProfiles::LAYOUTS ·
 │   │   │                            #   SearchBlockSettings (saved data, legacy too)
 │   │   ├── ResourcePageBlockLayout/ProjectRecords.php   # the item-page Project records block

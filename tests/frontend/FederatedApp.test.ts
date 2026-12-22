@@ -24,7 +24,7 @@ describe('the All results page in the URL', () => {
     hits: [{ id: `${page}`, title: `Hit on page ${page}`, is_public: true, _profile: 'first' }],
   });
 
-  const mount = () =>
+  const mount = (names: string[] = ['first']) =>
     render(FederatedApp, {
       bootstrap: {
         variant: 'federated',
@@ -32,21 +32,19 @@ describe('the All results page in the URL', () => {
         item_url_base: '/items',
         initial_query: '',
         default_profile: 'first',
-        profiles: [
-          {
-            name: 'first',
-            label: 'first',
-            kind: 'item',
-            date_mode: 'none',
-            show_year: false,
-            year_bounds: null,
-            facets: [],
-            facet_labels: {},
-            default_sort: 'relevance',
-            sort_options: [{ value: 'relevance', label: 'Relevance' }],
-            per_page: 20,
-          },
-        ],
+        profiles: names.map((name) => ({
+          name,
+          label: name,
+          kind: 'item',
+          date_mode: 'none',
+          show_year: false,
+          year_bounds: null,
+          facets: [],
+          facet_labels: {},
+          default_sort: 'relevance',
+          sort_options: [{ value: 'relevance', label: 'Relevance' }],
+          per_page: 20,
+        })),
         endpoints: {
           search: '/search',
           export: '/export',
@@ -120,5 +118,45 @@ describe('the All results page in the URL', () => {
     await vi.waitFor(() => expect(new URL(window.location.href).searchParams.get('q')).toBeNull());
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
     expect(vi.mocked(searchAll).mock.calls.at(-1)?.[1]).toMatchObject({ profile: 'first', q: '' });
+  });
+
+  // Back on a tab already seen, the page handed the App the other tab's cards.
+  it('shows each corpus its own results when tabs are switched back and forth', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    window.history.replaceState({}, '', '/?q=islam&profile=first');
+    vi.mocked(searchAll).mockReset();
+    vi.mocked(searchAll).mockImplementation(async (_url, req) => ({
+      available: true,
+      counts: { first: 1, second: 1 },
+      active: {
+        ...union(1, 1),
+        hits: [{ id: String(req.profile), title: `Record of ${req.profile}` }],
+      },
+    }));
+    mount(['first', 'second']);
+    await screen.findByText('Record of first');
+    await fireEvent.click(screen.getByRole('tab', { name: /second/ }));
+    await screen.findByText('Record of second');
+    expect(screen.queryByText('Record of first')).toBeNull();
+    await fireEvent.click(screen.getByRole('tab', { name: /first/ }));
+    await screen.findByText('Record of first');
+    expect(screen.queryByText('Record of second')).toBeNull();
+  });
+
+  it('says when a merged list is missing a paused corpus', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    window.history.replaceState({}, '', '/?q=islam&profile=all');
+    vi.mocked(searchUnion).mockReset();
+    vi.mocked(searchUnion).mockResolvedValue({ ...union(1, 1), partial: true });
+    mount();
+    expect(await screen.findByText(/missing from this list/)).toBeTruthy();
   });
 });

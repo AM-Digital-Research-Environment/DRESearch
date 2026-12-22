@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MapView from '../../src/svelte/components/MapView.svelte';
 import type { Doc } from '../../src/svelte/lib/types';
@@ -11,6 +11,7 @@ const fake = vi.hoisted(() => {
   const state = {
     fitBounds: [] as unknown[],
     fireLoad: null as null | (() => void),
+    fireError: null as null | ((event: unknown) => void),
   };
   class FakeMap {
     sources = new Map<string, { setData: (value: unknown) => void }>();
@@ -18,6 +19,7 @@ const fake = vi.hoisted(() => {
       if (event === 'load' && typeof layerOrHandler === 'function') {
         state.fireLoad = layerOrHandler as () => void;
       }
+      if (event === 'error') state.fireError = layerOrHandler as (event: unknown) => void;
     }
     once(): void {}
     addSource(id: string): void {
@@ -90,5 +92,18 @@ describe('MapView bounds', () => {
       [11.58, 49.94],
       [11.58, 49.94],
     ]);
+  });
+});
+
+describe('MapView errors', () => {
+  it('offers a retry when the basemap never loads, but not over one failed tile', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(MapView, props([bayreuth]));
+    await waitFor(() => expect(fake.state.fireError).not.toBeNull());
+    fake.state.fireError!({ sourceId: 'carto', error: new Error('tile') });
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    fake.state.fireError!({ error: new Error('style.json: 503') });
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+    log.mockRestore();
   });
 });

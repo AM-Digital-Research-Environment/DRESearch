@@ -234,6 +234,12 @@
     -webkit-appearance: none;
     appearance: none;
   }
+  /* iOS Safari zooms the page into a focused field under 16px. */
+  @media (pointer: coarse) {
+    .dre-facet__search-input {
+      font-size: max(1rem, var(--text-sm, 0.9375rem));
+    }
+  }
   .dre-facet__search-input::placeholder {
     color: var(--muted, #716a66);
   }

@@ -33,6 +33,7 @@ trait SqliteOmeka
                 'CREATE TABLE resource_class (id INTEGER PRIMARY KEY AUTOINCREMENT, vocabulary_id INTEGER, local_name TEXT)',
                 'CREATE TABLE resource (id INTEGER PRIMARY KEY, resource_type TEXT, resource_template_id INTEGER,'
                     . ' resource_class_id INTEGER, title TEXT, is_public INTEGER)',
+                'CREATE TABLE item (id INTEGER PRIMARY KEY, primary_media_id INTEGER)',
                 'CREATE TABLE item_item_set (item_id INTEGER, item_set_id INTEGER)',
                 'CREATE TABLE value (id INTEGER PRIMARY KEY AUTOINCREMENT, resource_id INTEGER, property_id INTEGER,'
                     . ' value_resource_id INTEGER, value TEXT, uri TEXT, is_public INTEGER)',

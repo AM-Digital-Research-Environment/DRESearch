@@ -196,7 +196,7 @@ final class SiteCorporaTest extends TestCase
             [],
             $this->config['federated']['site_union_profiles'],
         );
-        $names = (new \ReflectionMethod($proxy, 'unionNames'))->getClosure($proxy);
+        $names = fn(string $site): array => $this->unionNames($registry, $site);
 
         self::assertSame(['site_items_4', 'research_items', 'icdl_bibliography'], $names('wm2w'));
         self::assertSame(array_values($this->config['federated']['union_profiles']), $names('amira'));
@@ -204,6 +204,60 @@ final class SiteCorporaTest extends TestCase
         // A corpus outside the site's selection is refused on its page.
         $this->expectException(\DRESearch\Search\Exception\RequestValidationException::class);
         $proxy->searchAll('research_people', ['q' => 'test'], null, 'wm2w');
+    }
+
+    /**
+     * The corpora ICDL's site merges once $chosen are ticked for it.
+     *
+     * @param list<string> $chosen
+     * @return list<string>
+     */
+    private function merged(array $chosen, bool $own = false): array
+    {
+        return $this->unionNames($this->registry([new SiteSelection(4, 'icdl', $chosen, $own)]), 'icdl');
+    }
+
+    /**
+     * A saved selection decides what a site merges, even for a site the config
+     * lists in `site_union_profiles`: a corpus ticked there used to be missing
+     * from the merged list, and one unticked still in it.
+     */
+    public function testASelectionDecidesTheMergedStreamOfASiteWithItsOwnEntry(): void
+    {
+        self::assertSame(['icdl_bibliography', 'icdl_gdo_events'], $this->unionNames($this->registry([]), 'icdl'));
+        self::assertSame(['icdl_bibliography', 'research_items'], $this->merged(['research_items', 'icdl_bibliography']));
+        self::assertSame(['icdl_bibliography', 'site_items_4'], $this->merged(['icdl_bibliography'], true));
+        self::assertSame(['icdl_gdo_events'], $this->merged(['icdl_gdo_events']), 'An unticked corpus is not merged.');
+        self::assertSame(['research_subjects'], $this->merged(['research_subjects']), 'Never an empty list.');
+    }
+
+    /**
+     * A site's own corpus holds only records its base corpus holds too, so a
+     * list of both would show each of them twice.
+     */
+    public function testAListOfBothTheBaseAndTheSitesCorpusLeavesTheNarrowerOut(): void
+    {
+        $registry = $this->registry([new SiteSelection(4, 'wm2w', ['research_items', 'research_people'], true)]);
+        $names = static fn(array $profiles): array => array_map(static fn($p): string => $p->name(), $profiles);
+        $all = $registry->forSite('wm2w');
+        self::assertSame(['site_items_4', 'research_items', 'research_people'], $names($all));
+        self::assertSame(['research_items', 'research_people'], $names($registry->withoutContained($all)));
+        // Alone (the base unticked, or paused), it stays.
+        self::assertSame(['site_items_4', 'research_people'], $names($registry->withoutContained([$all[0], $all[2]])));
+        // Side by side, the two tabs need two names.
+        self::assertSame('This site’s research items', $all[0]->label());
+        $alone = $this->registry([new SiteSelection(4, 'wm2w', ['research_people'], true)])->forSite('wm2w');
+        self::assertNotSame('This site’s research items', $alone[0]->label());
+    }
+
+    /** @return list<string> */
+    private function unionNames(ProfileRegistry $registry, string $site): array
+    {
+        return $registry->unionNames(
+            $site,
+            array_values($this->config['federated']['union_profiles']),
+            $this->config['federated']['site_union_profiles'],
+        );
     }
 
     public function testAdminGroupsListASiteWithASelection(): void

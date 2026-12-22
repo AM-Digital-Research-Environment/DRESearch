@@ -20,6 +20,9 @@ msgstr "%d autres candidates attendent d’être examinées ; elles s’affich
 msgid "%d pending changes — more than can be hidden individually. Search resumes once the worker applies them."
 msgstr "%d modifications en attente, trop pour être masquées une à une. La recherche reprendra quand le processus de mise à jour les aura appliquées."
 
+msgid "%d pending changes. A name cannot be hidden record by record: search resumes once the worker applies them."
+msgstr "%d modifications en attente. Un nom ne peut pas être masqué notice par notice : la recherche reprendra quand le processus de mise à jour les aura appliquées."
+
 msgid "%d records hidden from public search until their changes are applied"
 msgstr "%d notices masquées de la recherche publique jusqu’à l’application de leurs modifications"
 
@@ -43,6 +46,9 @@ msgstr "Clé d’API"
 
 msgid "Abstract"
 msgstr "Résumé"
+
+msgid "Action"
+msgstr "Action"
 
 msgid "Affiliation"
 msgstr "Affiliation"
@@ -95,6 +101,9 @@ msgstr "Auteur"
 msgid "Author / Editor"
 msgstr "Auteur / Éditeur"
 
+msgid "Available at"
+msgstr "Disponible à l’adresse"
+
 msgid "Awaiting review"
 msgstr "À examiner"
 
@@ -143,6 +152,9 @@ msgstr "Site web du Cluster"
 msgid "Collection alias"
 msgstr "Alias de la collection"
 
+msgid "Collections"
+msgstr "Collections"
+
 msgid "Configure the Typesense connection before reindexing."
 msgstr "Configurez la connexion à Typesense avant de réindexer."
 
@@ -172,6 +184,9 @@ msgstr "Corpus"
 
 msgid "Corpora on this site"
 msgstr "Corpus de ce site"
+
+msgid "Could not copy"
+msgstr "Copie impossible"
 
 msgid "Could not load facet values. Edit your search to retry."
 msgstr "Impossible de charger les valeurs du filtre. Modifiez votre recherche pour réessayer."
@@ -416,6 +431,9 @@ msgstr "Lister les {n} lieux de la carte"
 msgid "Listen"
 msgstr "Écouter"
 
+msgid "Live collection"
+msgstr "Collection en service"
+
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -457,6 +475,9 @@ msgstr "Nombre de documents"
 
 msgid "Most results"
 msgstr "Le plus de résultats"
+
+msgid "Names read from another corpus"
+msgstr "Noms tirés d’un autre corpus"
 
 msgid "Newest first"
 msgstr "À partir du plus récent"
@@ -647,9 +668,6 @@ msgstr "RIS — Zotero, EndNote (.ris)"
 msgid "Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too."
 msgstr "Renvoie à Typesense la liste des mots vides anglais et celle des synonymes (data/stopwords.json, data/synonyms.json), sans réindexation. Une réindexation complète le fait aussi."
 
-msgid "Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes."
-msgstr "Reconstruisez un index de recherche à partir du contenu actuel d’Omeka. Chaque reconstruction est une tâche de fond : vous pouvez continuer à travailler en attendant."
-
 msgid "Rebuilds every index across all sites in one background job, one corpus at a time."
 msgstr "Reconstruit tous les index de tous les sites en une seule tâche de fond, un corpus à la fois."
 
@@ -676,6 +694,9 @@ msgstr "Réindexation des corpus « %4$s » mise en file d’attente. Suivez-l
 
 msgid "Reindex of “%4$s” queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr "Réindexation du corpus « %4$s » mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Reindexing rebuilds a corpus from the current Omeka content. It runs as a background job: visitors keep searching the old index until the new one is complete."
+msgstr "La réindexation reconstruit un corpus à partir du contenu actuel d’Omeka. Elle s’exécute en tâche de fond : la recherche publique utilise l’ancien index jusqu’à ce que le nouveau soit complet."
 
 msgid "Relationship"
 msgstr "Relation"
@@ -770,6 +791,9 @@ msgstr "Statistiques de recherche"
 msgid "Search analytics provisioning queued. Track progress in %1$sjob #%2$s%3$s."
 msgstr "Mise en place des statistiques de recherche en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
 
+msgid "Search corpora"
+msgstr "Corpus de recherche"
+
 msgid "Search could not be loaded."
 msgstr "La recherche n’a pas pu être chargée."
 
@@ -860,6 +884,12 @@ msgstr "Serveur accessible"
 msgid "Share and export"
 msgstr "Partager et exporter"
 
+msgid "Show all {n}"
+msgstr "Tout afficher ({n})"
+
+msgid "Show fewer"
+msgstr "Afficher moins"
+
 msgid "Signal"
 msgstr "Signal"
 
@@ -868,6 +898,9 @@ msgstr "Site : %s"
 
 msgid "Skip to results"
 msgstr "Aller aux résultats"
+
+msgid "Some result types are being updated and are missing from this list."
+msgstr "Certains types de résultats sont en cours de mise à jour et manquent dans cette liste."
 
 msgid "Sort"
 msgstr "Trier"
@@ -916,6 +949,9 @@ msgstr "La tâche de fond n’a pas pu être mise en file d’attente. Vérifiez
 
 msgid "The complete text is not publicly accessible."
 msgstr "Le texte complet n’est pas accessible au public."
+
+msgid "The corpora could not be saved. If the module was just updated, run its upgrade under Modules."
+msgstr "Les corpus n’ont pas pu être enregistrés. Si le module vient d’être mis à jour, lancez sa mise à niveau sous Modules."
 
 msgid "The decision could not be saved. If the module was just updated, run its upgrade under Modules."
 msgstr "La décision n’a pas pu être enregistrée. Si le module vient d’être mis à jour, lancez sa mise à niveau sous Modules."
@@ -1046,6 +1082,9 @@ msgstr "Typesense n’est pas configuré. Définissez la connexion sous Modules 
 msgid "Typesense lets it: %s, on %s."
 msgstr "Typesense l’autorise à : %s, sur %s."
 
+msgid "Typesense maintenance"
+msgstr "Maintenance de Typesense"
+
 msgid "Typesense no longer has the key the module created; a new one is created with the next search."
 msgstr "Typesense n’a plus la clé créée par le module ; une nouvelle sera créée à la prochaine recherche."
 
@@ -1084,9 +1123,6 @@ msgstr "Utilisez ⌘ + défilement pour zoomer sur la carte"
 
 msgid "Used server-side only. Leave blank to keep the saved secret. A saved key takes precedence over the TYPESENSE_API_KEY environment variable; clear it to use the environment."
 msgstr "Utilisée uniquement côté serveur. Laissez vide pour garder la clé enregistrée. Une clé enregistrée l’emporte sur la variable d’environnement TYPESENSE_API_KEY ; effacez-la pour utiliser l’environnement."
-
-msgid "Value index (rebuilt whole)"
-msgstr "Index de valeurs (reconstruit en entier)"
 
 msgid "View as"
 msgstr "Afficher en"

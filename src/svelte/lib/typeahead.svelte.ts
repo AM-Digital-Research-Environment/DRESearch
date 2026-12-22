@@ -215,6 +215,9 @@ export function createTypeahead<T>(opts: TypeaheadOptions<T>): Typeahead<T> {
           opts.onEnter(has && activeIndex >= 0 && activeIndex < count ? activeIndex : -1);
           break;
         case 'Escape':
+          // Chrome empties a search field on Escape: with the list open, the
+          // key closes the list and leaves the text alone.
+          if (has) e.preventDefault();
           open = false;
           activeIndex = -1;
           opts.onEscape?.();

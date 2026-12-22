@@ -94,14 +94,14 @@ final class FakeTypesense
     }
 
     /**
-     * The ids of an `id:[…]` or `id:=[…]` filter — the only filter the module
-     * sends for documents by id.
+     * The ids of an `id:[…]` or `id:=[…]` filter (record ids, or the SHA-1 ids
+     * of a value corpus) — the only filter the module sends for documents by id.
      *
      * @return list<string>
      */
     public static function idsOf(string $filter): array
     {
-        if (preg_match('/^id:=?\[([0-9,]*)\]$/D', $filter, $match) !== 1) {
+        if (preg_match('/^id:=?\[([0-9a-f,]*)\]$/D', $filter, $match) !== 1) {
             throw new \RuntimeException('The fake only understands id:[…] filters, got: ' . $filter);
         }
         return $match[1] === '' ? [] : explode(',', $match[1]);

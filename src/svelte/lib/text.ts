@@ -29,3 +29,6 @@ export function safeExternalUrl(input: string | null | undefined): string {
     return '';
   }
 }
+
+/** The longest query the server reads (SearchRequest::MAX_QUERY_LENGTH). */
+export const MAX_QUERY_LENGTH = 500;

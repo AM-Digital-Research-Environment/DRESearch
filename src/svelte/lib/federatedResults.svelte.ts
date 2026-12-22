@@ -22,6 +22,13 @@
  *    still in flight for another one: its late answer must not replace the
  *    tab now on screen (tests/frontend/federated-cache-race.test.ts).
  *  - A shared link past the last merged page lands on the last page.
+ *  - A corpus response names the tab and query it answers ({@link
+ *    FederatedResults.answers}). The surface switches tab before this module
+ *    has loaded anything, and an App mounted in between would adopt the
+ *    PREVIOUS tab's response as its own first page and keep it.
+ *  - The counts are an extra on the merged tab: when their request fails (the
+ *    corpus it rides on is paused, say) the merged list still shows, and the
+ *    next load asks for them again.
  */
 import type {
   SearchAllRequest,
@@ -68,6 +75,8 @@ export interface FederatedResults {
   readonly countsKnown: boolean;
   readonly unionResponse: SearchResponse | null;
   readonly activeResponse: SearchResponse | null;
+  /** Whether {@link activeResponse} is `profile`'s answer to `q`. */
+  answers(profile: string, q: string): boolean;
   readonly isLoading: boolean;
   readonly failed: boolean;
   /** Show `profile`'s `page` for `q`, from the cache or the network. */
@@ -84,7 +93,7 @@ export function createFederatedResults(
 
   let counts = $state<Record<string, number>>({});
   let countsQuery = $state<string | null>(null);
-  let activeResponse = $state<SearchResponse | null>(null);
+  let active = $state<{ profile: string; q: string; response: SearchResponse } | null>(null);
   let unionResponse = $state<SearchResponse | null>(null);
   let isLoading = $state(false);
   let failed = $state(false);
@@ -110,13 +119,18 @@ export function createFederatedResults(
       corpus === null ? `${profile}:${page}` : `${profile}:${page}:${JSON.stringify(corpus)}`;
     const cached = cache[cacheKey];
     if (cached) {
-      if (profile === opts.all) unionResponse = cached;
-      else activeResponse = cached;
+      if (profile === opts.all) {
+        unionResponse = cached;
+        active = null;
+      } else active = { profile, q, response: cached };
       return;
     }
     const request = new AbortController();
     controller = request;
     isLoading = true;
+    // Whatever loads next, the corpus on screen is no longer the answer: a
+    // later return to its tab (a card's hand-off with a filter) must not adopt it.
+    active = null;
     try {
       if (profile === opts.all) {
         unionResponse = null;
@@ -127,16 +141,23 @@ export function createFederatedResults(
         const countsPromise =
           countsQuery === q
             ? Promise.resolve(null)
-            : client.searchAll(
-                {
-                  profile: opts.countsProfile,
-                  q,
-                  per_page: 1,
-                  include_counts: true,
-                  record_query: false,
-                },
-                request.signal,
-              );
+            : client
+                .searchAll(
+                  {
+                    profile: opts.countsProfile,
+                    q,
+                    per_page: 1,
+                    include_counts: true,
+                    record_query: false,
+                  },
+                  request.signal,
+                )
+                .catch((reason: unknown) => {
+                  if (!isAbortError(reason)) {
+                    console.error('[dre-search] tab counts failed', reason);
+                  }
+                  return null;
+                });
         const [merged, countResult] = await Promise.all([unionPromise, countsPromise]);
         if (seq.isStale(ticket)) return;
         const lastPage = Math.min(
@@ -155,18 +176,23 @@ export function createFederatedResults(
           countsQuery = q;
         }
       } else {
-        activeResponse = null;
         const result = await client.searchAll(
           { ...corpus, profile, q, include_counts: countsQuery !== q },
           request.signal,
         );
         if (seq.isStale(ticket)) return;
-        activeResponse = result.active;
-        cache[cacheKey] = result.active;
         if (Object.keys(result.counts).length) {
           counts = result.counts;
           countsQuery = q;
         }
+        // A paused corpus answers with the other tabs' counts and no results
+        // of its own. Not cached: "Try again" must ask again.
+        if (!result.active.available) {
+          failed = true;
+          return;
+        }
+        active = { profile, q, response: result.active };
+        cache[cacheKey] = result.active;
       }
     } catch (reason) {
       if (!seq.isStale(ticket) && !isAbortError(reason)) {
@@ -189,7 +215,10 @@ export function createFederatedResults(
       return unionResponse;
     },
     get activeResponse() {
-      return activeResponse;
+      return active?.response ?? null;
+    },
+    answers(profile: string, q: string): boolean {
+      return active !== null && active.profile === profile && active.q === q;
     },
     get isLoading() {
       return isLoading;

@@ -266,6 +266,19 @@ final class MaintenanceActionsTest extends TestCase
         self::assertSame('0', (string) $this->db->fetchOne("SELECT dirty FROM dre_search_profile_state WHERE profile = 'site_items_4'"));
     }
 
+    /** Selected before it was paused, a failure in between showed visitors its old generation. */
+    public function testACorpusThatCannotBePausedIsNotSelected(): void
+    {
+        $this->site = $this->site('wm2w', 'Two wheels', true, 4);
+        $this->db->executeStatement('DROP TABLE dre_search_profile_state');
+        $this->call('siteCorporaAction', ['corpora_mode' => 'custom', 'own_corpus' => '1']);
+
+        self::assertSame([], (new SiteSelectionStore($this->db))->all());
+        self::assertSame('error', $this->flashes[0][0]);
+        self::assertStringContainsString('could not be saved', (string) $this->flashes[0][1]);
+        self::assertCount(1, $this->log->events);
+    }
+
     public function testASiteGoesBackToTheDefault(): void
     {
         $this->site = $this->site('wm2w', 'Two wheels', true, 4);

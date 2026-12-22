@@ -185,6 +185,75 @@ describe('createFederatedResults', () => {
     });
   });
 
+  it('names the tab and query the active response answers', async () => {
+    // The surface switches tab before anything has loaded: an App mounted in
+    // between adopted the previous tab's page and kept it (A, then B, then A).
+    const client = {
+      searchAll: vi.fn(async (req: { profile: string }) => ({
+        available: true,
+        counts: { first: 1, second: 1 },
+        active: res(`${req.profile} document`),
+      })),
+      searchUnion: vi.fn(async (_req: UnionSearchRequest) => res('merged')),
+    };
+    const { results } = make(client);
+    await results.load('first', '');
+    expect(results.answers('first', '')).toBe(true);
+    expect(results.answers('second', '')).toBe(false);
+    expect(results.answers('first', 'islam')).toBe(false);
+    const second = results.load('second', '');
+    expect(results.answers('first', '')).toBe(false);
+    await second;
+    expect(results.answers('second', '')).toBe(true);
+    await results.load('first', '');
+    expect(results.answers('first', '')).toBe(true);
+    expect(results.activeResponse?.hits[0]?.title).toBe('first document');
+    await results.load('all', '');
+    expect(results.activeResponse).toBeNull();
+  });
+
+  it('keeps the merged list when only the counts fail', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let down = true;
+    const client = {
+      searchAll: vi.fn(async (_req: SearchAllRequest) => {
+        if (down) throw new Error('503');
+        return { available: true, counts: { first: 3 }, active: res('x') };
+      }),
+      searchUnion: vi.fn(async (_req: UnionSearchRequest) => res('merged', 30)),
+    };
+    const { results } = make(client);
+    await results.load('all', 'islam');
+    expect(results.failed).toBe(false);
+    expect(results.unionResponse?.hits[0]?.title).toBe('merged');
+    expect(results.countsKnown).toBe(false);
+    down = false;
+    await results.load('all', 'islam', 2);
+    expect(results.counts.first).toBe(3);
+    consoleError.mockRestore();
+  });
+
+  it('shows the other tabs their counts when the open corpus is paused, and asks again', async () => {
+    let paused = true;
+    const client = {
+      searchAll: vi.fn(async (_req: SearchAllRequest) => ({
+        available: true,
+        counts: { second: 7 },
+        active: paused ? { ...res('', 0), available: false, hits: [] } : res('back'),
+      })),
+      searchUnion: vi.fn(async (_req: UnionSearchRequest) => res('merged')),
+    };
+    const { results } = make(client);
+    await results.load('first', '');
+    expect(results.failed).toBe(true);
+    expect(results.answers('first', '')).toBe(false);
+    expect(results.counts.second).toBe(7);
+    paused = false;
+    await results.load('first', '');
+    expect(results.failed).toBe(false);
+    expect(results.activeResponse?.hits[0]?.title).toBe('back');
+  });
+
   it('fails visibly, but never for an aborted request', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     let fail: Error = new DOMException('Aborted', 'AbortError');

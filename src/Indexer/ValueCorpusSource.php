@@ -23,9 +23,10 @@ use DRESearch\Settings\SearchProfile;
  *
  * Read with the source corpus's scope (ProfileRegistry copies it onto the
  * value profile) and the same public-only rules as every other corpus: public
- * records, public values, public link targets. Built whole at each rebuild;
- * saves do not queue work for a value corpus (ScopeMatcher), so its counts
- * follow the records at the next rebuild.
+ * records, public values, public link targets. Always read whole, by a rebuild
+ * and by the worker alike: a saved record queues work for the value corpus as
+ * for its source, and the worker writes what changed
+ * ({@see ChangeApplier::drain()}).
  */
 final class ValueCorpusSource
 {

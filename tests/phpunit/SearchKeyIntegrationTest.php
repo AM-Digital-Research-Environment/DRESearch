@@ -39,7 +39,7 @@ final class SearchKeyIntegrationTest extends TestCase
             self::markTestSkipped('Requires Omeka core and a disposable Typesense; see CONTRIBUTING.md.');
         }
         $this->adminOnly = $this->provider();
-        $client = $this->adminOnly->getClient();
+        $client = $this->adminOnly->getIndexClient();
         self::assertNotNull($client);
         $this->admin = $client;
         $this->prefix = 'dre_key_' . bin2hex(random_bytes(5));

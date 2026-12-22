@@ -1,5 +1,5 @@
 import type { ActiveFilters, CardKind, Doc } from './types';
-import { filterFieldLabel, t } from './i18n';
+import { filterFieldLabel, t, withColon } from './i18n';
 import { safeExternalUrl } from './text';
 import { pagesOf, valueSearchUrl, videoPlaylists } from './resultCard';
 
@@ -193,7 +193,7 @@ function translators(d: Doc, kind: CardKind): string[] {
 /** Podcast guests: neither format has a field for them, so a labelled note. */
 function guestNote(d: Doc, kind: CardKind): string {
   const guests = kind === 'podcast' ? (d.guest_ss ?? []).map(oneLine).filter(Boolean) : [];
-  return guests.length > 0 ? `${t('export_guests_label')}: ${guests.join('; ')}` : '';
+  return guests.length > 0 ? `${withColon(t('export_guests_label'))} ${guests.join('; ')}` : '';
 }
 
 /** Container / venue: journal or book (publications), series, playlist. */
@@ -449,10 +449,31 @@ function bib(value: string): string {
   return (
     value
       // One pass: backslashes and braces are dropped, TeX specials escaped.
-      .replace(/[\\{}&%#_$]/g, (c) => ('\\{}'.includes(c) ? ' ' : '\\' + c))
+      .replace(/[\\{}&%#_$^~]/g, (c) => {
+        if ('\\{}'.includes(c)) return ' ';
+        if (c === '~') return '\\textasciitilde{}';
+        // \^ alone is an accent on whatever follows it.
+        return c === '^' ? '\\^{}' : '\\' + c;
+      })
       .replace(/\s+/g, ' ')
       .trim()
   );
+}
+
+/**
+ * A BibTeX name list. BibTeX splits names on a top-level "and" and reads one
+ * without a comma as "First Last", so a corporate creator ("Ministry of
+ * Health and Public Hygiene") became two people. People are stored
+ * "Surname, Forename"; a name with no comma, or one holding an "and" of its
+ * own ("Institute for Peace, Security and Development"), is kept whole in
+ * braces.
+ */
+function bibNames(names: string[]): string {
+  return names
+    .map((name) => bib(oneLine(name)))
+    .filter((name) => name !== '')
+    .map((name) => (name.includes(',') && !/\sand\s/i.test(name) ? name : `{${name}}`))
+    .join(' and ');
 }
 
 /**
@@ -460,20 +481,6 @@ function bib(value: string): string {
  * end up inside the identifier (`10.1000/abc\_def`), so only what could break
  * the braces or the field is dropped.
  */
-/**
- * A BibTeX name list. BibTeX splits names on a top-level "and" and reads one
- * without a comma as "First Last", so a corporate creator ("Ministry of
- * Health and Public Hygiene") became two people. People are stored
- * "Surname, Forename"; a name with no comma is kept whole in braces.
- */
-function bibNames(names: string[]): string {
-  return names
-    .map((name) => bib(oneLine(name)))
-    .filter((name) => name !== '')
-    .map((name) => (name.includes(',') ? name : `{${name}}`))
-    .join(' and ');
-}
-
 function bibVerbatim(value: string): string {
   return value.replace(/[{}\s\\]/g, '').trim();
 }
@@ -538,7 +545,10 @@ function toBibtex(docs: Doc[], kind: CardKind, base: string): string {
     add('url', all[0]);
     add(
       'note',
-      [all.length > 1 ? `Available at: ${all[1]}` : '', guestNote(d, kind)]
+      [
+        all.length > 1 ? `${withColon(t('export_available_label'))} ${all[1]}` : '',
+        guestNote(d, kind),
+      ]
         .filter(Boolean)
         .join('. '),
     );

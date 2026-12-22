@@ -9,7 +9,6 @@ use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use Typesense\Client;
 
 /**
  * A PSR-18 transport under a real `Typesense\Client`, for code that reaches
@@ -38,30 +37,10 @@ final class ScriptedTransport implements ClientInterface
         return new Response(200, ['Content-Type' => 'application/json'], $line === 'GET /health' ? '{"ok":true}' : '{}');
     }
 
-    public function client(): Client
-    {
-        return new Client([
-            'api_key' => 'test',
-            'num_retries' => 0,
-            'retry_interval_seconds' => 0,
-            'client' => $this,
-            'nodes' => [['host' => 'typesense.test', 'port' => '8108', 'protocol' => 'http']],
-        ]);
-    }
-
-    /**
-     * A configured provider whose clients talk to this transport. The provider
-     * is final and builds its own Guzzle client, so the resolved clients are
-     * set in its private slots, as a first call would leave them.
-     */
+    /** A configured provider whose clients talk to this transport. */
     public function provider(): TypesenseClientProvider
     {
-        $provider = new TypesenseClientProvider('typesense.test', 8108, 'http', 'test');
-        $client = $this->client();
-        foreach (['client' => $client, 'resolved' => true, 'indexClient' => $client, 'indexResolved' => true] as $slot => $value) {
-            (new \ReflectionProperty($provider, $slot))->setValue($provider, $value);
-        }
-        return $provider;
+        return new TypesenseClientProvider('typesense.test', 8108, 'http', 'test', transport: $this);
     }
 
     /** @return list<string> the requests whose line matches a regex */

@@ -12,6 +12,9 @@
 /* ── Frame ─────────────────────────────────────────────────────────────────── */
 
 .dre-shell {
+  /* A word wider than the card (a German compound, a DOI) breaks rather than
+     running out of it: on a phone it ran off the screen. */
+  overflow-wrap: break-word;
   padding: var(--space-md, 1rem);
   background: var(--surface, #fdfcf9);
   border: 1px solid var(--border-light, #eae8e3);
@@ -280,7 +283,12 @@
   background: var(--surface-sunken, #f3f0eb);
   color: var(--ink-light, #5f5650);
   border: none;
-  border-radius: var(--radius-full, 9999px);
+  /* A pill while it is one line (the radius is half of 1.5rem); a project's
+     full title wraps on a phone, where --radius-full made a lozenge of it. */
+  border-radius: var(--radius-lg, 0.75rem);
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
   font-family: inherit;
   font-size: var(--text-xs, 0.8125rem);
   font-weight: 600;
@@ -545,5 +553,11 @@
   }
   .dre-shell--media:not(.dre-shell--gallery) > .dre-shell__thumb--poster {
     width: 100%;
+  }
+  /* The placeholder keeps the text column aligned beside images. Stacked, it
+     is an empty band above every title; the type is already in the text. */
+  .dre-shell--media:not(.dre-shell--gallery)
+    > .dre-shell__thumb--empty:not(.dre-shell__thumb--avatar, .dre-shell__thumb--emblem) {
+    display: none;
   }
 }

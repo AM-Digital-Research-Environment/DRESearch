@@ -70,6 +70,11 @@ final class IncrementalIndexer
      * affiliated person, past the pending limit, which paused public search
      * until the worker caught up.
      *
+     * A project reads one path further too: its phase is that of its research
+     * section, which is implied by who leads the section ({@see SectionPhase}).
+     * A leader made private, or deleted, changes the phase of projects that
+     * link only to the section.
+     *
      * @param list<int> $itemIds
      * @return list<int>
      */
@@ -81,10 +86,15 @@ final class IncrementalIndexer
         }
         $out = [];
         $places = [];
+        $sections = [];
         foreach ($this->registry->all() as $profile) {
             $term = $profile->property('country_ss');
             if ($term !== null) {
                 $places[$term] = true;
+            }
+            $section = $profile->hasFacet('phase_ss') ? $profile->property('section_ss') : null;
+            if ($section !== null) {
+                $sections[$section] = true;
             }
         }
         // Inside the same guard as the dependants' query: a failed lookup here
@@ -94,6 +104,8 @@ final class IncrementalIndexer
             try {
                 $placeIds = array_values($this->properties->ids(array_keys($places)));
                 $partOf = $this->properties->id('dcterms:isPartOf');
+                $sectionIds = array_values($this->properties->ids(array_keys($sections)));
+                $leaderIds = array_values($this->properties->ids([SectionPhase::PI_TERM, SectionPhase::SPOKESPERSON_TERM]));
                 break;
             } catch (RetryableException $error) {
                 if ($attempt < self::ATTEMPTS) {
@@ -113,7 +125,10 @@ final class IncrementalIndexer
                 . " UNION SELECT resource_id AS id FROM value WHERE value_resource_id IN ($list)"
                 . ($placeIds === [] || $partOf === null ? '' : ' UNION SELECT a.resource_id AS id FROM value a JOIN value b ON a.value_resource_id = b.resource_id'
                 . " WHERE b.value_resource_id IN ($list) AND b.property_id = $partOf"
-                . ' AND a.property_id IN (' . implode(',', $placeIds) . ')');
+                . ' AND a.property_id IN (' . implode(',', $placeIds) . ')')
+                . ($sectionIds === [] || $leaderIds === [] ? '' : ' UNION SELECT a.resource_id AS id FROM value a JOIN value b ON a.value_resource_id = b.resource_id'
+                . " WHERE b.value_resource_id IN ($list) AND b.property_id IN (" . implode(',', $leaderIds) . ')'
+                . ' AND a.property_id IN (' . implode(',', $sectionIds) . ')');
             for ($attempt = 1;; $attempt++) {
                 try {
                     array_push($out, ...array_map('intval', $this->connection->executeQuery($sql)->fetchFirstColumn()));
@@ -156,13 +171,7 @@ final class IncrementalIndexer
                 'DRESearch: scope lookup failed; queueing for every corpus: ' . $error->getMessage(),
                 ['items' => count($itemIds), 'error' => $error->getMessage()],
             );
-            $names = [];
-            foreach ($this->registry->all() as $profile) {
-                if (!$profile->isValueCorpus()) {
-                    $names[] = $profile->name();
-                }
-            }
-            return array_fill_keys($names, $itemIds);
+            return array_fill_keys($this->registry->names(), $itemIds);
         }
     }
 

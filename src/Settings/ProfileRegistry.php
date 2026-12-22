@@ -34,6 +34,7 @@ final class ProfileRegistry
     public const SITE_CORPUS_DEFAULTS = [
         'base'       => 'research_items',
         'label'      => 'Research items',
+        'label_beside_base' => 'This site’s research items',
         'collection' => 'dre_site_{site}_items_current',
     ];
 
@@ -60,6 +61,8 @@ final class ProfileRegistry
         array $claimedSites = [],
         array $selections = [],
         private readonly array $languageGroups = [],
+        /** The profile the sites' own corpora are narrowed from (`site_corpus.base`). */
+        private readonly ?string $siteCorpusBase = null,
     ) {
         $this->profiles = $profiles;
         $claimed = [];
@@ -162,7 +165,13 @@ final class ProfileRegistry
                 ));
             }
         }
-        return new self($profiles, $claimedSites, $selections, $languageGroups);
+        return new self(
+            $profiles,
+            $claimedSites,
+            $selections,
+            $languageGroups,
+            $siteCorpus !== null ? (string) ($siteCorpus['base'] ?? self::SITE_CORPUS_DEFAULTS['base']) : null,
+        );
     }
 
     /**
@@ -171,7 +180,8 @@ final class ProfileRegistry
      * `site_id`, listed on that site only, on an alias named after the site
      * id. The base's restricted full text is not carried over: discovery
      * through a private text is an operator's opt-in per corpus, never
-     * widened to a generated one. A dormant base leaves it dormant.
+     * widened to a generated one. A dormant base leaves it dormant. On a site
+     * that lists the base corpus too, `label_beside_base` tells the two apart.
      *
      * @param array<string,mixed> $siteCorpus
      * @param array<string,array<string,mixed>> $configs
@@ -192,7 +202,7 @@ final class ProfileRegistry
         unset($base['restricted_fulltext']);
         $base['site_id'] = $selection->siteId;
         $base['sites'] = [$selection->slug];
-        $base['label'] = (string) $siteCorpus['label'];
+        $base['label'] = (string) $siteCorpus[in_array($baseName, $selection->profiles, true) ? 'label_beside_base' : 'label'];
         $base['collection'] = str_replace('{site}', (string) $selection->siteId, $collection);
         return $base;
     }
@@ -263,6 +273,24 @@ final class ProfileRegistry
     public function names(): array
     {
         return array_keys($this->profiles);
+    }
+
+    /** @return list<string> the value corpora's names */
+    public function valueCorpora(): array
+    {
+        return $this->valueCorporaOf(null);
+    }
+
+    /** @return list<string> the value corpora built from a profile's records (null: every one) */
+    public function valueCorporaOf(?string $source): array
+    {
+        $names = [];
+        foreach ($this->profiles as $name => $profile) {
+            if ($profile->isValueCorpus() && ($source === null || ($profile->valuesOf()['profile'] ?? null) === $source)) {
+                $names[] = (string) $name;
+            }
+        }
+        return $names;
     }
 
     /**
@@ -364,6 +392,76 @@ final class ProfileRegistry
                 ? in_array($slug, $profile->sites(), true)
                 : $profile->sites() === []),
         ));
+    }
+
+    /**
+     * The corpora a site's merged list draws from, in order:
+     *
+     *   1. with a saved selection, the selected corpora: those its
+     *      `site_union_profiles` entry names first, then any the entry could
+     *      not know of (its own corpus, one of another site's or of the default
+     *      pool). A corpus the config gives this site but its entry leaves out
+     *      stays out, as the config asks;
+     *   2. else its `site_union_profiles` entry, when it has one;
+     *   3. else the shared `union_profiles` (or every corpus) limited to the
+     *      site's corpora, so a site that claims its own corpora (ICDL) never
+     *      merges AMIRA's and AMIRA never merges the ICDL ones.
+     *
+     * A value corpus is never merged by default, and a corpus of the default
+     * pool only where `union_profiles` merges it on AMIRA: the term corpora
+     * keep their tabs. A site whose corpora are all of that sort merges its
+     * record corpora rather than nothing. A translation merges what the site it
+     * follows merges ({@see corporaSite()}).
+     *
+     * @param list<string> $shared the `union_profiles` config
+     * @param array<string,list<string>> $siteUnions the `site_union_profiles` config
+     * @return list<string>
+     */
+    public function unionNames(?string $site, array $shared, array $siteUnions): array
+    {
+        $slug = $this->corporaSite($site);
+        $override = $siteUnions[$slug ?? ''] ?? null;
+        $selection = $this->selection($slug);
+        if ($override !== null && $selection === null) {
+            return array_values($override);
+        }
+        $own = $this->forSite($site);
+        $names = static fn(array $profiles): array => array_values(array_map(
+            static fn(SearchProfile $p): string => $p->name(),
+            $profiles,
+        ));
+        if (!$this->claimsSite($site)) {
+            return $shared === []
+                ? $names($own)
+                : array_values(array_filter($shared, static fn(string $name): bool => in_array($name, $names($own), true)));
+        }
+        $records = array_filter($own, static fn(SearchProfile $p): bool => !$p->isValueCorpus());
+        $merged = $names(array_filter($records, fn(SearchProfile $p): bool => match (true) {
+            $p->sites() === [] => $shared === [] || in_array($p->name(), $shared, true),
+            $override !== null && !$this->isSiteCorpus($p) => !in_array($slug, $p->sites(), true),
+            default => true,
+        }));
+        if ($override !== null) {
+            $merged = [...array_values(array_intersect($override, $names($own))), ...array_values(array_diff($merged, $override))];
+        }
+        return $merged !== [] ? $merged : $names($records);
+    }
+
+    /**
+     * These profiles without a site's own corpus when the corpus it is
+     * narrowed from is there too: it holds only records the other one also
+     * holds, so a surface that lists records of both would list them twice.
+     *
+     * @param list<SearchProfile> $profiles
+     * @return list<SearchProfile>
+     */
+    public function withoutContained(array $profiles): array
+    {
+        $names = array_map(static fn(SearchProfile $p): string => $p->name(), $profiles);
+        if ($this->siteCorpusBase === null || !in_array($this->siteCorpusBase, $names, true)) {
+            return $profiles;
+        }
+        return array_values(array_filter($profiles, fn(SearchProfile $p): bool => !$this->isSiteCorpus($p)));
     }
 
     /**

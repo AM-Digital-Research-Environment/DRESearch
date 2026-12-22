@@ -4,7 +4,8 @@ Typesense-backed faceted search for the Africa Multiple **DRE** Omeka S instance
 (the one populated by [MongoDB2OmekaS]). It indexes content directly from the
 Omeka dashboard via MySQL — there is no external ingestion pipeline.
 
-Thirteen search corpora ship out of the box, each as its own page block (the
+Thirteen AMIRA corpora ship out of the box, and four for the separate ICDL site,
+each as its own page block (the
 template, item set and Omeka properties behind each are in
 [docs/data-model.md](docs/data-model.md)):
 
@@ -260,7 +261,8 @@ field dropped below the header row inside 12px gutters:
 
 ## Requirements
 
-- Omeka S `^4.2.1` on PHP 8.4+ (production AMIRA runs PHP 8.5). Below 8.4 the
+- Omeka S `^4.2.1` (CI tests 4.2.1 and 4.3.0) on PHP 8.4+ (production AMIRA
+  runs PHP 8.5; Omeka 4.3 itself needs only 8.2). Below 8.4 the
   module does not install, and an existing install reports search unavailable
   instead of failing the site.
 - A Typesense 30 server (optional)

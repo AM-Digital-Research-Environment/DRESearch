@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace DRESearch\Test;
 
+use DRESearch\Indexer\ChangeApplier;
+use DRESearch\Indexer\ChangeQueue;
+use DRESearch\Indexer\CollectionOps;
 use DRESearch\Indexer\ValueCorpusSource;
 use DRESearch\Settings\ProfileRegistry;
 use DRESearch\Settings\SearchProfile;
 use DRESearch\Test\Support\SqliteOmeka;
+use DRESearch\Test\Support\Typesense\FakeTypesense;
+use Laminas\Log\Logger;
+use Laminas\Log\Writer\Mock;
 use PHPUnit\Framework\TestCase;
 
 /** The documents of a value corpus: ICDL's authors and subjects. */
@@ -77,6 +83,60 @@ final class ValueCorpusSourceTest extends TestCase
             [['Donna Haraway', 2]],
             array_map(static fn(array $d): array => [$d['title'], $d['record_count']], $docs),
             'A Wikidata URI value counts as its label, the same name as the literal.',
+        );
+    }
+
+    /**
+     * A name made private leaves the corpus with the next worker pass, not the
+     * next rebuild: this corpus used to queue no work at all.
+     */
+    public function testAQueuedRecordReconcilesTheCorpusInPlace(): void
+    {
+        $this->item(1, 'First', null, [7]);
+        $this->literalValue(1, 'dcterms:creator', 'Hackett, Rosalind');
+        $this->literalValue(1, 'dcterms:creator', 'Withdrawn, Person');
+        $this->item(2, 'Second', null, [7]);
+        $this->literalValue(2, 'dcterms:creator', 'Hackett, Rosalind');
+        $this->literalValue(2, 'dcterms:creator', 'Olupona, Jacob');
+        $server = new FakeTypesense();
+        $server->collections['people_g1'] = (new ValueCorpusSource($this->db, $this->people()))->documents();
+        $queue = new ChangeQueue($this->db);
+        $log = new Mock();
+        $invalidated = 0;
+        $applier = new ChangeApplier(
+            $this->db,
+            new CollectionOps($server->client()),
+            $this->people(),
+            (new Logger())->addWriter($log),
+            null,
+            static function () use (&$invalidated): void {
+                $invalidated++;
+            },
+        );
+
+        self::assertSame([], $applier->drain($queue, 'people_g1'));
+        self::assertSame(0, $invalidated, 'Nothing queued, nothing read or written.');
+
+        $this->db->executeStatement("UPDATE value SET is_public = 0 WHERE value = 'Withdrawn, Person'");
+        $this->db->executeStatement("DELETE FROM value WHERE resource_id = 2 AND value = 'Hackett, Rosalind'");
+        $this->literalValue(2, 'bibo:editor', 'Vogt-William, Christine');
+        $this->queueFor('icdl_people', [1, 2]);
+        $this->queueFor('icdl_bibliography', [1]);
+        self::assertSame([], $applier->drain($queue, 'people_g1', static fn(): bool => true));
+        self::assertCount(3, $server->ids('people_g1'), 'A stopped worker changes nothing and keeps the queue.');
+
+        self::assertSame([], $applier->drain($queue, 'people_g1'));
+
+        $counts = array_column($server->collections['people_g1'], 'record_count', 'title');
+        ksort($counts);
+        self::assertSame(['Hackett, Rosalind' => 1, 'Olupona, Jacob' => 1, 'Vogt-William, Christine' => 1], $counts);
+        self::assertSame([['people_g1', 'id:=[' . sha1('Withdrawn, Person') . ']']], $server->filterDeletes);
+        self::assertSame([['people_g1', 2]], $server->imports, 'An unchanged value is not written again.');
+        self::assertSame(1, $invalidated);
+        self::assertSame(
+            ['icdl_bibliography'],
+            $this->db->fetchFirstColumn('SELECT profile FROM dre_search_change'),
+            'Its own rows are acknowledged; the source corpus keeps its own.',
         );
     }
 
