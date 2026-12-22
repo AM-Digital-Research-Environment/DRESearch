@@ -46,7 +46,9 @@ $unquote = static function (string $quoted): string {
         ? str_replace(["\\'", '\\\\'], ["'", '\\'], $body)
         : stripcslashes($body);
 };
-$literal = "('(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\$]|\\\\.)*\")";
+// Possessive: an apostrophe in a comment can open a "string" of thousands of
+// characters, and backtracking into it overflows the stack of PCRE's JIT.
+$literal = "('(?:[^'\\\\]++|\\\\.)*+'|\"(?:[^\"\\\\$]++|\\\\.)*+\")";
 
 // 1. PHP / view scripts.
 $files = array_merge(
@@ -70,11 +72,13 @@ foreach (array_unique($files) as $path) {
         '/' . $literal . '\s*[\]),;]*\s*\/\/\s*@translate/',
     ];
     foreach ($patterns as $pattern) {
-        if (preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE)) {
-            foreach ($matches[1] as [$quoted, $offset]) {
-                $line = substr_count(substr($source, 0, $offset), "\n") + 1;
-                $add($unquote($quoted), $rel . ':' . $line);
-            }
+        if (preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE) === false) {
+            fwrite(STDERR, "Cannot scan {$rel}: " . preg_last_error_msg() . "\n");
+            exit(1);
+        }
+        foreach ($matches[1] as [$quoted, $offset]) {
+            $line = substr_count(substr($source, 0, $offset), "\n") + 1;
+            $add($unquote($quoted), $rel . ':' . $line);
         }
     }
 }
