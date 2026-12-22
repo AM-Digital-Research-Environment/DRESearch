@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import type { Page, Route } from '@playwright/test';
+// @ts-expect-error — a plain-JS Node module with no type declarations.
+import { parsePo } from '../../scripts/lib/po.mjs';
 
 /**
  * A static stand-in for an Omeka page carrying a DRE Search surface: the shell
@@ -37,6 +39,51 @@ function tokenCss(): string {
 [data-theme="dark"] { ${block(table.dark)} }
 body { margin: 0; padding: 1rem; background: var(--background); color: var(--ink);
   font-family: system-ui, sans-serif; }`;
+}
+
+interface PoEntry {
+  msgid: string;
+  msgstr: string[];
+}
+
+/** language/fr.po: what `translate()` answers in PHP on a French site. */
+const FRENCH = new Map(
+  (parsePo(readFileSync(join(ROOT, 'language', 'fr.po'), 'utf8')) as PoEntry[]).map((entry) => [
+    entry.msgid,
+    entry.msgstr[0] ?? '',
+  ]),
+);
+
+/** The French of an interface string; a test that names one must find it. */
+export function french(english: string): string {
+  const text = FRENCH.get(english);
+  if (!text) throw new Error(`language/fr.po has no "${english}"`);
+  return text;
+}
+
+/** The client's strings in French, as src/View/ClientStrings.php prints them. */
+function frenchClientStrings(): string {
+  const table = JSON.parse(
+    readFileSync(join(ROOT, 'data', 'client-strings.json'), 'utf8'),
+  ) as Record<string, string>;
+  return JSON.stringify(
+    Object.fromEntries(Object.entries(table).map(([key, text]) => [key, french(text)])),
+  );
+}
+
+/** A bootstrap or response with its labels, and nothing else, in French. */
+function withFrenchLabels(value: unknown, key = ''): unknown {
+  if (typeof value === 'string')
+    return key === 'label' || key === '_profile_label' ? french(value) : value;
+  if (Array.isArray(value)) return value.map((item) => withFrenchLabels(item));
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        withFrenchLabels(item, key === 'facet_labels' ? 'label' : name),
+      ]),
+    );
+  return value;
 }
 
 export interface Hit {
@@ -112,6 +159,49 @@ const PROFILES = [
     per_page: 20,
   },
 ];
+
+/**
+ * AMIRA's longest labels, for a page in another language: every corpus tab the
+ * results page has, and the facets and the sort whose French is longest.
+ */
+const LONG_FACETS = [
+  { field: 'type_s', label: 'Type', values: ['Photograph', 'Audio'] },
+  { field: 'digitisation_ss', label: 'Digitisation method', values: ['reformatted digital'] },
+  { field: 'section_ss', label: 'Research section', values: ['Affiliations'] },
+  { field: 'has_items', label: 'Has research items', values: ['Yes', 'No'] },
+  { field: 'has_fulltext', label: 'Full text available', values: ['Yes'] },
+].map(({ field, label, values }) => ({
+  field,
+  label,
+  counts: values.map((value) => ({ value, count: 1234 })),
+}));
+
+const LONG_PROFILES = [
+  ['research_items', 'Research items'],
+  ['research_projects', 'Research projects'],
+  ['research_publications', 'Publications'],
+  ['research_podcasts', 'Podcasts'],
+  ['research_videos', 'YouTube videos'],
+  ['research_chronicles', 'Cluster Chronicles'],
+  ['research_people', 'People'],
+  ['research_sections', 'Research sections'],
+  ['research_organisations', 'Organisations'],
+  ['research_genres', 'Genres'],
+  ['research_languages', 'Languages'],
+  ['research_locations', 'Locations'],
+  ['research_subjects', 'Subjects & tags'],
+].map(([name, label]) => ({
+  ...PROFILES[0]!,
+  name,
+  label,
+  facets: LONG_FACETS.map((facet) => facet.field),
+  facet_labels: Object.fromEntries(LONG_FACETS.map((facet) => [facet.field, facet.label])),
+  default_sort: 'count',
+  sort_options: [
+    { value: 'count', label: 'Most research items' },
+    { value: 'relevance', label: 'Relevance' },
+  ],
+}));
 
 const ENDPOINTS = {
   facet: '/dre-search/api/facet',
@@ -203,16 +293,17 @@ function projectRecordsPage(): string {
 </details>`;
 }
 
-function federatedPage(): string {
-  const bootstrap = {
+function federatedPage(lang = 'en'): string {
+  const page = {
     variant: 'federated',
     available: true,
     item_url_base: '/s/site/item',
     initial_query: '',
     default_profile: 'research_items',
-    profiles: PROFILES,
+    profiles: lang === 'fr' ? LONG_PROFILES : PROFILES,
     endpoints: ENDPOINTS,
   };
+  const bootstrap = lang === 'fr' ? withFrenchLabels(page) : page;
   return `<section class="dre-federated-page">
   <div class="dre-federated" data-dre-federated-root data-dre-fed-id="main"></div>
   <script type="application/json" id="dre-federated-state-main">${JSON.stringify(bootstrap)}</script>
@@ -240,9 +331,9 @@ function headerBars(): string {
   return `<header>${bar('desktop', false)}${bar('mobile', true)}</header>`;
 }
 
-function shell(body: string, h1: string, header = ''): string {
+function shell(body: string, h1: string, header = '', lang = 'en'): string {
   return `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="${lang}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -250,6 +341,7 @@ function shell(body: string, h1: string, header = ''): string {
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/css/dre-search.css">
   <link rel="stylesheet" href="/dist/dre-search.css">
+  ${lang === 'fr' ? `<script>window.dreSearchTranslations = ${frenchClientStrings()};</script>` : ''}
   <script type="module" src="/dist/dre-search.js"></script>
 </head>
 <body data-theme="light">
@@ -277,12 +369,19 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 /**
  * Serve the fixture origin on `page` and return the API stub. `surface` picks
  * the page: a titled block, an untitled block, a block with the year slider,
- * or the federated results page.
+ * or the federated results page, in English or (`federated-fr`) in French with
+ * AMIRA's longest labels.
  */
 export async function serve(
   page: Page,
   surface:
-    'block' | 'titled-block' | 'year-block' | 'federated' | 'project-records' | 'header' = 'block',
+    | 'block'
+    | 'titled-block'
+    | 'year-block'
+    | 'federated'
+    | 'federated-fr'
+    | 'project-records'
+    | 'header' = 'block',
 ): Promise<ApiStub> {
   const stub: ApiStub = { failSearches: 0, searches: [] };
 
@@ -292,8 +391,10 @@ export async function serve(
 
     if (path === '/' || path === '/search') {
       const html =
-        surface === 'federated'
-          ? shell(federatedPage(), 'Search')
+        surface === 'federated' || surface === 'federated-fr'
+          ? surface === 'federated'
+            ? shell(federatedPage(), 'Search')
+            : shell(federatedPage('fr'), french('Search'), '', 'fr')
           : surface === 'project-records'
             ? shell(projectRecordsPage(), 'Muslim Youth in Kenya')
             : shell(
@@ -341,6 +442,8 @@ export async function serve(
         let hits = q === 'nothing' ? [] : HITS;
         if (filters.type_s?.length)
           hits = hits.filter((h) => filters.type_s!.includes(String(h.type_s)));
+        if (surface === 'federated-fr')
+          return json(route, withFrenchLabels({ ...searchResponse(hits), facets: LONG_FACETS }));
         // 'many' finds more than one page (the same two hits), so the pager renders.
         if (q === 'many') return json(route, { ...searchResponse(hits), found: 45 });
         // 'mbira' matches only a restricted full text: one capped excerpt,
@@ -381,6 +484,11 @@ export async function serve(
           profile === 'research_projects'
             ? [{ id: '201', title: 'Lived Religion in West Africa', pi_ss: ['Madore, Frédérick'] }]
             : HITS;
+        if (surface === 'federated-fr') {
+          const active = { ...searchResponse(HITS), facets: LONG_FACETS };
+          const counts = Object.fromEntries(LONG_PROFILES.map(({ name }) => [name, 1234]));
+          return json(route, withFrenchLabels({ available: true, counts, active }));
+        }
         return json(route, {
           available: true,
           counts: { research_items: HITS.length, research_projects: 1 },

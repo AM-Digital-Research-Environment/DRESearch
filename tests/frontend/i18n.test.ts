@@ -11,6 +11,7 @@ import {
   peopleLabel,
   resultCount,
   resultWord,
+  withColon,
 } from '../../src/svelte/lib/i18n';
 
 afterEach(() => configureI18n('en'));
@@ -38,6 +39,15 @@ describe('locale-aware formatting', () => {
     configureI18n('fr', { field_title: 'Titre' });
 
     expect(matchFieldLabel('title')).toBe('Titre');
+  });
+});
+
+describe('withColon', () => {
+  it('leaves the space before a colon to the language', () => {
+    configureI18n('en');
+    expect(withColon('Type')).toBe('Type:');
+    configureI18n('fr', { label_colon: '{label}\u{a0}:' });
+    expect(withColon('Type')).toBe('Type\u{a0}:');
   });
 });
 

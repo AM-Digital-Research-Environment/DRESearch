@@ -7,6 +7,7 @@ namespace DRESearch\Service;
 use DRESearch\Controller\SearchController;
 use DRESearch\Search\SearchProxy;
 use DRESearch\Search\RateLimiter;
+use DRESearch\Search\SiteLocales;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 
@@ -26,6 +27,7 @@ final class SearchControllerFactory implements FactoryInterface
             $container->get(RateLimiter::class),
             $container->get('Omeka\Logger'),
             $limits,
+            new SiteLocales($container->get('Omeka\Connection')),
         );
     }
 }

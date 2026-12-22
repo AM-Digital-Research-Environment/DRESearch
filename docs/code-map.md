@@ -18,10 +18,13 @@ DRESearch/
 │   └── module.config.php            # Services, routes, blocks, helpers — and dre_search.profiles,
 │                                    #   the thirteen corpora (see docs/data-model.md)
 ├── data/
-│   ├── stopwords.json               # English stopword set → Typesense `dre_default`
+│   ├── stopwords.json               # English stopword set → Typesense `dre_default` (why no French: in it)
 │   ├── synonyms.json                # synonym set → Typesense `dre_synonyms`
 │   └── client-strings.json          # GENERATED (npm run i18n): the client's English strings
-├── language/template.pot            # GENERATED (npm run i18n): every PHP + client string
+├── language/
+│   ├── template.pot                 # GENERATED (npm run i18n): every PHP + client string
+│   ├── fr.po                        # the French, edited by hand
+│   └── fr.mo                        # GENERATED from fr.po (npm run i18n); what Omeka loads
 ├── view/
 │   ├── common/block-layout/dre-search-block.phtml                    # a search block: mount root,
 │   │                                                                 #   skeleton, bootstrap JSON
@@ -102,6 +105,7 @@ DRESearch/
 │   │   ├── SearchProxy.php          #   orchestrates search, facet, suggest, federated, union, map,
 │   │   │                            #   export, health: validation and scope, the gate, the breaker,
 │   │   │                            #   the cache (first pages too), logging; degrades on outages
+│   │   ├── SiteLocales.php          #   a site's language, for the labels the API answers with
 │   │   ├── FacetRecount.php         #   multi-select facets: recount each refined facet, merge
 │   │   ├── BulkPager.php            #   the export and map pulls; a short pull fails closed
 │   │   │                            #   (Exception/IncompletePullException)
@@ -201,7 +205,10 @@ DRESearch/
 │   ├── check-design-tokens.mjs · design-token-allowlist.txt · lib/   # token lint; lib/ is
 │   │                                #   VENDORED from DRE-theme (hash-checked, never edit)
 │   ├── check-profile-schema.php     #   profiles ↔ schema ↔ client contracts (lint:schema)
-│   ├── build-translations.php       #   npm run i18n / lint:i18n
+│   ├── build-translations.php · build-mo.mjs · check-translations.mjs   # npm run i18n /
+│   │                                #   lint:i18n: the template, fr.mo, and the checks of
+│   │                                #   fr.po (rules in shared/translations.mjs; lib/po.mjs is
+│   │                                #   COPIED from DRE-theme)
 │   └── check-psr-log-origin.php     #   CI: PSR Log must load from Omeka core
 ├── tests/
 │   ├── phpunit/                     # PHPUnit, random order; integration cases need OMEKA_VENDOR,
@@ -215,7 +222,8 @@ DRESearch/
 │   │                                #   scripts; runs in a west-of-Greenwich timezone
 │   ├── browser/                     # Playwright against the built bundle, every request stubbed
 │   │                                #   (fixture.ts): search.spec.ts (axe, toggles, skip link) ·
-│   │                                #   touch-targets.spec.ts (measured, not read from the CSS)
+│   │                                #   touch-targets.spec.ts (measured, not read from the CSS) ·
+│   │                                #   french.spec.ts (long labels at 320px)
 │   └── lighthouse/                  # fixtures (captured from AMIRA), placeholder thumbnails;
 │                                    #   baseline.json, measured on the CI runner
 ├── .github/workflows/

@@ -31,10 +31,15 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm, 0.5rem);
+    min-width: 0;
     font-size: var(--text-sm, 0.9375rem);
     color: var(--muted, #716a66);
   }
   .dre-sort__select {
+    /* A select is as wide as its longest option, which in French can be wider
+       than a phone: let it shrink, and end the label in an ellipsis. */
+    min-width: 0;
+    text-overflow: ellipsis;
     height: var(--size-control-lg, 2.75rem);
     /* The host theme's `select` rule adds margin-bottom:8px, which knocks this
        off-centre inside the toolbar; zero it. */

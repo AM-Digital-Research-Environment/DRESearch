@@ -19,6 +19,8 @@ const ENGLISH_STRINGS: Record<string, string> = {
   filters: 'Filters',
   remove_filter: 'Remove filter {label}: {value}',
   add_filter: 'Filter by {label}: {value}',
+  // A label standing before its value: French sets a no-break space before the colon.
+  label_colon: '{label}:',
   search_to_see_options: 'No filter options for the current results.',
   facet_search_placeholder: 'Search {label}…',
   facet_no_matches: 'No matches',
@@ -386,6 +388,11 @@ export function t(key: string, vars?: Record<string, string | number>): string {
  */
 function plural(base: string, n: number, vars?: Record<string, string | number>): string {
   return t(`${base}_${pluralRules.select(n) === 'one' ? 'one' : 'other'}`, vars);
+}
+
+/** A label before its value, with the page language's colon ("Type:", « Type : »). */
+export function withColon(label: string): string {
+  return t('label_colon', { label });
 }
 
 /** "result" or "results" for `n`, without the number (the summary bolds it apart). */

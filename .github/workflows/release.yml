@@ -150,7 +150,7 @@ jobs:
           for required in DRESearch/Module.php DRESearch/config/module.ini \
                           DRESearch/asset/dist/dre-search.js DRESearch/asset/dist/dre-search.css \
                           DRESearch/asset/dist/manifest.json \
-                          DRESearch/vendor/autoload.php DRESearch/language/template.pot \
+                          DRESearch/vendor/autoload.php DRESearch/language/template.pot DRESearch/language/fr.mo \
                           DRESearch/data/client-strings.json DRESearch/bin/dre-search; do
             grep -qx "$required" entries.txt || {
               echo "::error::missing from DRESearch.zip: $required"; exit 1; }

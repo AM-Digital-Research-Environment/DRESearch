@@ -51,7 +51,7 @@ const BUDGETS = {
   'entry css': 1_500, //    1,370 (Project records h2, print and forced-colours rules)
   App: 37_800, //          33,108 (+1.2 KB in 1.39: the OpenAlex mark, a traced shape)
   'App css': 8_300, //      7,529
-  FederatedApp: 4_700, //   4,236
+  FederatedApp: 4_800, //   4,236 (4,701 with the translatable colon of French labels)
   'FederatedApp css': 1_400, // 1,276
 };
 

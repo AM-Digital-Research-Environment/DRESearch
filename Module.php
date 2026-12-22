@@ -379,8 +379,8 @@ class Module extends AbstractModule
                 $source = $renderer->translate('not set');
             }
             $rows[] = sprintf(
-                '<li><strong>%s</strong>: %s</li>',
-                $renderer->escapeHtml($renderer->translate($label)),
+                '<li><strong>%s</strong> %s</li>',
+                $renderer->escapeHtml(sprintf($renderer->translate('%s:'), $renderer->translate($label))),
                 $renderer->escapeHtml($source),
             );
         }

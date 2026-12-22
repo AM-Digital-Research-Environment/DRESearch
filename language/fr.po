@@ -1,0 +1,1242 @@
+# DRE Search (Omeka S module), French
+#
+# Terms follow DRE-theme's docs/GLOSSARY-FR.md. Compile with: npm run i18n
+# Plural-Forms is core's rule: Omeka merges every catalogue into core's, and a
+# different number of forms breaks every French page.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DRE Search\n"
+"Report-Msgid-Bugs-To: https://github.com/AM-Digital-Research-Environment/DRESearch/issues\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "%d more candidates await review; they are listed here as you decide on these."
+msgstr "%d autres candidates attendent d’être examinées ; elles s’afficheront ici au fil de vos décisions."
+
+msgid "%d pending changes — more than can be hidden individually. Search resumes once the worker applies them."
+msgstr "%d modifications en attente, trop pour être masquées une à une. La recherche reprendra quand le processus de mise à jour les aura appliquées."
+
+msgid "%d records hidden from public search until their changes are applied"
+msgstr "%d notices masquées de la recherche publique jusqu’à l’application de leurs modifications"
+
+msgid "%s:"
+msgstr "%s :"
+
+msgid "(shown only with %s)"
+msgstr "(affiché seulement avec %s)"
+
+msgid "A corpus of its own: the research items assigned to this site, with the research-item facets. Reindex it after turning it on. The block “This site’s research items search” shows it on a page."
+msgstr "Un corpus propre au site : les documents de recherche qui lui sont attribués, avec leurs facettes. Réindexez-le après l’avoir activé. Le bloc « Recherche dans les documents de recherche de ce site » l’affiche sur une page."
+
+msgid "A full rebuild is required before this corpus answers again."
+msgstr "Une reconstruction complète est nécessaire avant que ce corpus réponde à nouveau."
+
+msgid "A rebuild that would keep less than %s%% of the live documents is refused, in case a scope setting is wrong. Tick this when the drop is intended."
+msgstr "Une reconstruction qui garderait moins de %s %% des documents en ligne est refusée, au cas où un réglage de périmètre serait erroné. Cochez cette case si la baisse est voulue."
+
+msgid "API key"
+msgstr "Clé d’API"
+
+msgid "Abstract"
+msgstr "Résumé"
+
+msgid "Affiliation"
+msgstr "Affiliation"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Allow a smaller corpus"
+msgstr "Autoriser un corpus plus petit"
+
+msgid "An Omeka event dependency lookup failed; run a full rebuild."
+msgstr "La recherche des dépendances d’un événement Omeka a échoué ; lancez une reconstruction complète."
+
+msgid "Applying changes — last heartbeat %s UTC."
+msgstr "Application des modifications en cours ; dernier signe d’activité : %s UTC."
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Approved “%1$s”: it can now appear among the popular searches of %2$s."
+msgstr "« %1$s » approuvée : elle peut désormais figurer parmi les recherches populaires (%2$s)."
+
+msgid "Approved, not shown: no longer run %d times, or it now finds nothing"
+msgstr "Approuvée, non affichée : lancée moins de %d fois, ou ne trouve plus rien"
+
+msgid "Approved, not shown: outside the top %d"
+msgstr "Approuvée, non affichée : hors des %d premières"
+
+msgid "Approved: shown once popular searches are turned on"
+msgstr "Approuvée : affichée dès que les recherches populaires seront activées"
+
+msgid "Approved: shown to visitors"
+msgstr "Approuvée : affichée au public"
+
+msgid "Artist"
+msgstr "Artiste"
+
+msgid "Associated people"
+msgstr "Personnes associées"
+
+msgid "Associated persons"
+msgstr "Personnes associées"
+
+msgid "Associations: {values}"
+msgstr "Associations : {values}"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Author / Editor"
+msgstr "Auteur / Éditeur"
+
+msgid "Awaiting review"
+msgstr "À examiner"
+
+msgid "BibTeX (.bib)"
+msgstr "BibTeX (.bib)"
+
+msgid "Browse (no query)"
+msgstr "Parcours (sans requête)"
+
+msgid "Browse the items instead."
+msgstr "Parcourir plutôt les contenus."
+
+msgid "Changes are waiting for a worker. One starts with the next edit or search; use \"Retry pending changes\" to start it now."
+msgstr "Des modifications attendent un processus de mise à jour. Il démarre à la prochaine modification ou recherche ; utilisez « Relancer les modifications en attente » pour le démarrer maintenant."
+
+msgid "Choose this site’s corpora"
+msgstr "Choisir les corpus de ce site"
+
+msgid "Cite"
+msgstr "Citer"
+
+msgid "Clear all filters"
+msgstr "Effacer tous les filtres"
+
+msgid "Clear search"
+msgstr "Effacer la recherche"
+
+msgid "Clear the saved API key"
+msgstr "Effacer la clé d’API enregistrée"
+
+msgid "Clear the saved search-only key"
+msgstr "Effacer la clé de recherche seule enregistrée"
+
+msgid "Close popup"
+msgstr "Fermer la fenêtre"
+
+msgid "Cluster Chronicles"
+msgstr "Chroniques du Cluster"
+
+msgid "Cluster Chronicles search"
+msgstr "Recherche dans les Chroniques du Cluster"
+
+msgid "Cluster website"
+msgstr "Site web du Cluster"
+
+msgid "Collection alias"
+msgstr "Alias de la collection"
+
+msgid "Configure the Typesense connection before reindexing."
+msgstr "Configurez la connexion à Typesense avant de réindexer."
+
+msgid "Configured"
+msgstr "Configuré"
+
+msgid "Connection values in effect:"
+msgstr "Valeurs de connexion en vigueur :"
+
+msgid "Contributor"
+msgstr "Contributeur"
+
+msgid "Copied"
+msgstr "Copié"
+
+msgid "Copy BibTeX"
+msgstr "Copier en BibTeX"
+
+msgid "Copy RIS"
+msgstr "Copier en RIS"
+
+msgid "Copy link"
+msgstr "Copier le lien"
+
+msgid "Corpora"
+msgstr "Corpus"
+
+msgid "Corpora on this site"
+msgstr "Corpus de ce site"
+
+msgid "Could not load facet values. Edit your search to retry."
+msgstr "Impossible de charger les valeurs du filtre. Modifiez votre recherche pour réessayer."
+
+msgid "Count"
+msgstr "Nombre"
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Creates or refreshes per-corpus popular and zero-result query rules. Analytics must be enabled on the Typesense server."
+msgstr "Crée ou actualise, pour chaque corpus, les règles qui relèvent les requêtes populaires et les requêtes sans résultat. Les statistiques doivent être activées sur le serveur Typesense."
+
+msgid "Creator"
+msgstr "Créateur"
+
+msgid "Curator"
+msgstr "Commissariat"
+
+msgid "Current location"
+msgstr "Localisation actuelle"
+
+msgid "DOI"
+msgstr "DOI"
+
+msgid "DRE Search"
+msgstr "DRE Search"
+
+msgid "DRE Search is missing its vendor/ directory, so search is unavailable. Install the DRESearch.zip release asset or run \"composer install --no-dev\" in the module directory."
+msgstr "Le répertoire vendor/ de DRE Search est absent : la recherche est indisponible. Installez l’archive DRESearch.zip de la version publiée ou lancez « composer install --no-dev » dans le répertoire du module."
+
+msgid "DRE Search requires PHP %1$s or newer and this server runs PHP %2$s, so search is unavailable."
+msgstr "DRE Search requiert PHP %1$s ou plus récent et ce serveur utilise PHP %2$s : la recherche est indisponible."
+
+msgid "DRE Search: all results"
+msgstr "DRE Search : tous les résultats"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Decision"
+msgstr "Décision"
+
+msgid "Default site"
+msgstr "Site par défaut"
+
+msgid "Default sort"
+msgstr "Tri par défaut"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Did you mean “{q}”?"
+msgstr "Vouliez-vous dire « {q} » ?"
+
+msgid "Digitisation method"
+msgstr "Méthode de numérisation"
+
+msgid "Documents indexed"
+msgstr "Documents indexés"
+
+msgid "Download .ris"
+msgstr "Télécharger en .ris"
+
+msgid "Editor"
+msgstr "Éditeur"
+
+msgid "Episode number"
+msgstr "Numéro d’épisode"
+
+msgid "Episode {n}"
+msgstr "Épisode {n}"
+
+msgid "Exit fullscreen"
+msgstr "Quitter le plein écran"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Export results"
+msgstr "Exporter les résultats"
+
+msgid "Exported results"
+msgstr "Résultats exportés"
+
+msgid "Exporting…"
+msgstr "Export en cours…"
+
+msgid "Exports the first {n} results of the current set."
+msgstr "Exporte les {n} premiers résultats de la recherche en cours."
+
+msgid "Filter by {label}: {value}"
+msgstr "Filtrer par {label} : {value}"
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Filters to show"
+msgstr "Filtres à afficher"
+
+msgid "From"
+msgstr "De"
+
+msgid "From the environment or default"
+msgstr "Selon l’environnement ou la valeur par défaut"
+
+msgid "Full text"
+msgstr "Texte intégral"
+
+msgid "Full text available"
+msgstr "Texte intégral disponible"
+
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+msgid "GDO roundtables and symposia"
+msgstr "Tables rondes et symposiums GDO"
+
+msgid "GDO roundtables and symposia search"
+msgstr "Recherche dans les tables rondes et symposiums GDO"
+
+msgid "Genres"
+msgstr "Genres"
+
+msgid "Genres search"
+msgstr "Recherche dans les genres"
+
+msgid "Grid"
+msgstr "Grille"
+
+msgid "Guest"
+msgstr "Personne invitée"
+
+msgid "Guests"
+msgstr "Personnes invitées"
+
+msgid "Has research items"
+msgstr "Avec documents de recherche"
+
+msgid "Hid “%1$s” from the popular searches of %2$s."
+msgstr "« %1$s » masquée dans les recherches populaires (%2$s)."
+
+msgid "Hidden"
+msgstr "Masquée"
+
+msgid "Hidden on"
+msgstr "Masquée le"
+
+msgid "Hidden queries (%d)"
+msgstr "Requêtes masquées (%d)"
+
+msgid "Hide"
+msgstr "Masquer"
+
+msgid "Hide filters"
+msgstr "Masquer les filtres"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "Hostname reachable from PHP (e.g. \"typesense\" inside Docker). Leave blank to disable search."
+msgstr "Nom d’hôte accessible depuis PHP (par exemple « typesense » dans Docker). Laissez vide pour désactiver la recherche."
+
+msgid "ICDL bibliography"
+msgstr "Bibliographie ICDL"
+
+msgid "ICDL bibliography search"
+msgstr "Recherche dans la bibliographie ICDL"
+
+msgid "ICDL creators and authors"
+msgstr "Index des noms ICDL"
+
+msgid "ICDL creators and authors search"
+msgstr "Recherche dans l’index des noms ICDL"
+
+msgid "ICDL subject terms"
+msgstr "Sujets ICDL"
+
+msgid "ICDL subject terms search"
+msgstr "Recherche dans les sujets ICDL"
+
+msgid "Identifiers in other registers"
+msgstr "Identifiants dans d’autres référentiels"
+
+msgid "Idle — no changes waiting."
+msgstr "Inactif : aucune modification en attente."
+
+msgid "In"
+msgstr "Dans"
+
+msgid "In:"
+msgstr "Dans :"
+
+msgid "Incremental worker"
+msgstr "Processus de mise à jour"
+
+msgid "Index state"
+msgstr "État de l’index"
+
+msgid "Institution"
+msgstr "Institution"
+
+msgid "Intro HTML (optional)"
+msgstr "Introduction en HTML (facultatif)"
+
+msgid "Invalid form submission. Please try again."
+msgstr "Envoi du formulaire non valide. Veuillez réessayer."
+
+msgid "JSON (.json)"
+msgstr "JSON (.json)"
+
+msgid "Journal / Book"
+msgstr "Revue / Ouvrage"
+
+msgid "Keyword"
+msgstr "Mot-clé"
+
+msgid "Label"
+msgstr "Libellé"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Languages"
+msgstr "Langues"
+
+msgid "Languages search"
+msgstr "Recherche dans les langues"
+
+msgid "Last attempt to create it (%1$s UTC): %2$s"
+msgstr "Dernière tentative de création (%1$s UTC) : %2$s"
+
+msgid "Last run"
+msgstr "Dernière exécution"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "List the {n} mapped places"
+msgstr "Lister les {n} lieux de la carte"
+
+msgid "Listen"
+msgstr "Écouter"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Locations"
+msgstr "Lieux"
+
+msgid "Locations search"
+msgstr "Recherche dans les lieux"
+
+msgid "Locked filter (optional)"
+msgstr "Filtre verrouillé (facultatif)"
+
+msgid "Maintenance"
+msgstr "Maintenance"
+
+msgid "Map"
+msgstr "Carte"
+
+msgid "Map of matching locations"
+msgstr "Carte des lieux correspondants"
+
+msgid "Matched in"
+msgstr "Trouvé dans"
+
+msgid "Matched in restricted full text"
+msgstr "Trouvé dans un texte intégral à accès restreint"
+
+msgid "Member"
+msgstr "Membre"
+
+msgid "Moderator"
+msgstr "Modération"
+
+msgid "Most records"
+msgstr "Le plus de notices"
+
+msgid "Most research items"
+msgstr "Nombre de documents"
+
+msgid "Most results"
+msgstr "Le plus de résultats"
+
+msgid "Newest first"
+msgstr "À partir du plus récent"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No analytics data is available yet."
+msgstr "Aucune statistique n’est encore disponible."
+
+msgid "No filter options for the current results."
+msgstr "Aucun filtre pour les résultats actuels."
+
+msgid "No matches"
+msgstr "Aucune correspondance"
+
+msgid "No matching locations have coordinates."
+msgstr "Aucun lieu correspondant n’a de coordonnées."
+
+msgid "No moderation decision was submitted."
+msgstr "Aucune décision de modération n’a été envoyée."
+
+msgid "No popular-query analytics are available. Provision analytics below; candidates appear here as visitors search."
+msgstr "Aucune statistique sur les requêtes populaires n’est disponible. Mettez en place les statistiques ci-dessous ; les candidates apparaîtront ici à mesure que le public fait des recherches."
+
+msgid "No query has become a candidate yet."
+msgstr "Aucune requête n’est encore candidate."
+
+msgid "No records match that search."
+msgstr "Aucune notice ne correspond à cette recherche."
+
+msgid "No results"
+msgstr "Aucun résultat"
+
+msgid "No results to export."
+msgstr "Aucun résultat à exporter."
+
+msgid "No — set the connection under Modules → DRE Search → Configure."
+msgstr "Non : définissez la connexion sous Modules → DRE Search → Configurer."
+
+msgid "No. {n}"
+msgstr "N° {n}"
+
+msgid "Not built"
+msgstr "Non construit"
+
+msgid "Nothing to show yet."
+msgstr "Rien à afficher pour le moment."
+
+msgid "Oldest first"
+msgstr "À partir du plus ancien"
+
+msgid "Oldest pending change: %s UTC"
+msgstr "Plus ancienne modification en attente : %s UTC"
+
+msgid "Open a corpus tab to filter these merged results."
+msgstr "Ouvrez l’onglet d’un corpus pour filtrer ces résultats fusionnés."
+
+msgid "Open {name}"
+msgstr "Ouvrir {name}"
+
+msgid "Organisations"
+msgstr "Organisations"
+
+msgid "Organisations search"
+msgstr "Recherche dans les organisations"
+
+msgid "Other name"
+msgstr "Autre nom"
+
+msgid "PI"
+msgstr "Resp. scientifique"
+
+msgid "PIs"
+msgstr "Resp. scientifiques"
+
+msgid "Pagination"
+msgstr "Pagination"
+
+msgid "People"
+msgstr "Personnes"
+
+msgid "People search"
+msgstr "Recherche dans les personnes"
+
+msgid "Phase"
+msgstr "Phase"
+
+msgid "Photographer"
+msgstr "Photographe"
+
+msgid "Pictured"
+msgstr "Sur l’image"
+
+msgid "Pins this block to a subset, Typesense filter_by syntax. Example: section_ss:=`Mobilities`"
+msgstr "Limite ce bloc à un sous-ensemble, dans la syntaxe filter_by de Typesense. Exemple : section_ss:=`Mobilities`"
+
+msgid "Place"
+msgstr "Lieu"
+
+msgid "Place of origin"
+msgstr "Lieu d’origine"
+
+msgid "Plain HTML rendered above the search."
+msgstr "HTML simple affiché au-dessus de la recherche."
+
+msgid "Plain text (.txt)"
+msgstr "Texte brut (.txt)"
+
+msgid "Playlist"
+msgstr "Liste de lecture"
+
+msgid "Podcasts"
+msgstr "Podcasts"
+
+msgid "Podcasts search"
+msgstr "Recherche dans les podcasts"
+
+msgid "Popular"
+msgstr "Populaire"
+
+msgid "Popular and zero-result queries reveal missing terminology and cataloguing gaps. Analytics is optional and requires Typesense search analytics with persistent storage."
+msgstr "Les requêtes populaires et les requêtes sans résultat révèlent les termes manquants et les lacunes du catalogage. Les statistiques sont facultatives et requièrent celles de Typesense, avec un stockage persistant."
+
+msgid "Popular searches"
+msgstr "Recherches populaires"
+
+msgid "Popular searches are turned off (popular_searches.enabled in config/local.config.php). Decisions made now apply once they are turned on."
+msgstr "Les recherches populaires sont désactivées (popular_searches.enabled dans config/local.config.php). Les décisions prises maintenant s’appliqueront dès leur activation."
+
+msgid "Popular-search decisions cannot be read: run the DRE Search upgrade under Modules. Until then no popular search is shown."
+msgstr "Les décisions sur les recherches populaires sont illisibles : lancez la mise à niveau de DRE Search sous Modules. D’ici là, aucune recherche populaire n’est affichée."
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Previous page"
+msgstr "Page précédente"
+
+msgid "Principal investigator"
+msgstr "Responsable scientifique"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "Project records (DRE Search)"
+msgstr "Notices du projet (DRE Search)"
+
+msgid "Protocol"
+msgstr "Protocole"
+
+msgid "Provision analytics"
+msgstr "Mettre en place les statistiques"
+
+msgid "Public search key"
+msgstr "Clé de la recherche publique"
+
+msgid "Public search paused"
+msgstr "Recherche publique suspendue"
+
+msgid "Public searches use a search-only key the module created with the API key."
+msgstr "Les recherches publiques utilisent une clé de recherche seule, créée par le module avec la clé d’API."
+
+msgid "Public searches use the API key: no search-only key could be found or created."
+msgstr "Les recherches publiques utilisent la clé d’API : aucune clé de recherche seule n’a pu être trouvée ou créée."
+
+msgid "Public searches use the search-only key configured for the module."
+msgstr "Les recherches publiques utilisent la clé de recherche seule configurée pour le module."
+
+msgid "Publications"
+msgstr "Publications"
+
+msgid "Publications search"
+msgstr "Recherche dans les publications"
+
+msgid "Publisher"
+msgstr "Éditeur"
+
+msgid "Query"
+msgstr "Requête"
+
+msgid "RIS — Zotero, EndNote (.ris)"
+msgstr "RIS — Zotero, EndNote (.ris)"
+
+msgid "Re-uploads the English stopword set and the synonym set (data/stopwords.json, data/synonyms.json) to Typesense — no reindex needed. A full reindex does this too."
+msgstr "Renvoie à Typesense la liste des mots vides anglais et celle des synonymes (data/stopwords.json, data/synonyms.json), sans réindexation. Une réindexation complète le fait aussi."
+
+msgid "Rebuild a search index from the current Omeka content. Each runs as a background job — you can keep working while it completes."
+msgstr "Reconstruisez un index de recherche à partir du contenu actuel d’Omeka. Chaque reconstruction est une tâche de fond : vous pouvez continuer à travailler en attendant."
+
+msgid "Rebuilds every index across all sites in one background job, one corpus at a time."
+msgstr "Reconstruit tous les index de tous les sites en une seule tâche de fond, un corpus à la fois."
+
+msgid "Recent searches"
+msgstr "Recherches récentes"
+
+msgid "Records of this project"
+msgstr "Notices de ce projet"
+
+msgid "Reindex"
+msgstr "Réindexer"
+
+msgid "Reindex %s corpora"
+msgstr "Réindexer les corpus : %s"
+
+msgid "Reindex all corpora"
+msgstr "Réindexer tous les corpus"
+
+msgid "Reindex of all corpora queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Réindexation de tous les corpus mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Reindex of “%4$s” corpora queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Réindexation des corpus « %4$s » mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Reindex of “%4$s” queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Réindexation du corpus « %4$s » mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Relationship"
+msgstr "Relation"
+
+msgid "Relevance"
+msgstr "Pertinence"
+
+msgid "Reload the page"
+msgstr "Recharger la page"
+
+msgid "Remove filter {label}: {value}"
+msgstr "Retirer le filtre {label} : {value}"
+
+msgid "Remove from recent searches"
+msgstr "Retirer des recherches récentes"
+
+msgid "Research items"
+msgstr "Documents de recherche"
+
+msgid "Research items search"
+msgstr "Recherche dans les documents de recherche"
+
+msgid "Research projects"
+msgstr "Projets de recherche"
+
+msgid "Research projects search"
+msgstr "Recherche dans les projets de recherche"
+
+msgid "Research search"
+msgstr "Recherche dans les collections"
+
+msgid "Research section"
+msgstr "Section de recherche"
+
+msgid "Research sections"
+msgstr "Sections de recherche"
+
+msgid "Research sections search"
+msgstr "Recherche dans les sections de recherche"
+
+msgid "Reset bearing to north"
+msgstr "Réorienter vers le nord"
+
+msgid "Restricted full text"
+msgstr "Texte intégral à accès restreint"
+
+msgid "Result types"
+msgstr "Types de résultats"
+
+msgid "Results per page"
+msgstr "Résultats par page"
+
+msgid "Retry of pending changes queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Relance des modifications en attente mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Retry pending changes"
+msgstr "Relancer les modifications en attente"
+
+msgid "Revoke"
+msgstr "Annuler la décision"
+
+msgid "Role"
+msgstr "Rôle"
+
+msgid "Save corpora"
+msgstr "Enregistrer les corpus"
+
+msgid "Saved the corpora this site searches."
+msgstr "Les corpus interrogés par ce site ont été enregistrés."
+
+msgid "Saved. Reindex this site’s research items to build its own corpus: public search leaves it out until then."
+msgstr "Enregistré. Réindexez les documents de recherche de ce site pour construire son propre corpus : d’ici là, la recherche publique n’en tient pas compte."
+
+msgid "Scope it needs: documents:search on %s."
+msgstr "Périmètre requis : documents:search sur %s."
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search %s"
+msgstr "Rechercher : %s"
+
+msgid "Search GDO roundtables and symposia…"
+msgstr "Rechercher une table ronde ou un symposium…"
+
+msgid "Search YouTube videos…"
+msgstr "Rechercher une vidéo YouTube…"
+
+msgid "Search analytics"
+msgstr "Statistiques de recherche"
+
+msgid "Search analytics provisioning queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Mise en place des statistiques de recherche en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Search could not be loaded."
+msgstr "La recherche n’a pas pu être chargée."
+
+msgid "Search creators and authors…"
+msgstr "Rechercher un nom…"
+
+msgid "Search everything…"
+msgstr "Rechercher partout…"
+
+msgid "Search genres…"
+msgstr "Rechercher un genre…"
+
+msgid "Search is temporarily unavailable."
+msgstr "La recherche est temporairement indisponible."
+
+msgid "Search languages…"
+msgstr "Rechercher une langue…"
+
+msgid "Search locations…"
+msgstr "Rechercher un lieu…"
+
+msgid "Search names…"
+msgstr "Rechercher un nom…"
+
+msgid "Search organisations…"
+msgstr "Rechercher une organisation…"
+
+msgid "Search people…"
+msgstr "Rechercher une personne…"
+
+msgid "Search podcasts…"
+msgstr "Rechercher un podcast…"
+
+msgid "Search publications…"
+msgstr "Rechercher une publication…"
+
+msgid "Search requires JavaScript to be enabled."
+msgstr "La recherche nécessite l’activation de JavaScript."
+
+msgid "Search research items…"
+msgstr "Rechercher un document de recherche…"
+
+msgid "Search research projects…"
+msgstr "Rechercher un projet de recherche…"
+
+msgid "Search research sections…"
+msgstr "Rechercher une section de recherche…"
+
+msgid "Search results"
+msgstr "Résultats de recherche"
+
+msgid "Search subject terms…"
+msgstr "Rechercher un sujet…"
+
+msgid "Search subjects & tags…"
+msgstr "Rechercher un sujet ou un mot-clé…"
+
+msgid "Search terms…"
+msgstr "Rechercher un terme…"
+
+msgid "Search the Cluster Chronicles…"
+msgstr "Rechercher dans les Chroniques du Cluster…"
+
+msgid "Search the ICDL bibliography…"
+msgstr "Rechercher dans la bibliographie ICDL…"
+
+msgid "Search works, but with more privileges than it needs. Configure a search-only key under Modules → DRE Search → Configure, or let the API key create keys."
+msgstr "La recherche fonctionne, mais avec plus de droits que nécessaire. Configurez une clé de recherche seule sous Modules → DRE Search → Configurer, ou autorisez la clé d’API à créer des clés."
+
+msgid "Search {label}…"
+msgstr "Rechercher : {label}…"
+
+msgid "Search-only key"
+msgstr "Clé de recherche seule"
+
+msgid "Search…"
+msgstr "Rechercher…"
+
+msgid "See all results for “{q}”"
+msgstr "Voir tous les résultats pour « {q} »"
+
+msgid "Series"
+msgstr "Série"
+
+msgid "Server reachable"
+msgstr "Serveur accessible"
+
+msgid "Share and export"
+msgstr "Partager et exporter"
+
+msgid "Signal"
+msgstr "Signal"
+
+msgid "Site: %s"
+msgstr "Site : %s"
+
+msgid "Skip to results"
+msgstr "Aller aux résultats"
+
+msgid "Sort"
+msgstr "Trier"
+
+msgid "Sound engineer"
+msgstr "Ingénierie du son"
+
+msgid "Speaker"
+msgstr "Intervention"
+
+msgid "Spokesperson"
+msgstr "Porte-parole"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Stopword and synonym sync queued. Track progress in %1$sjob #%2$s%3$s."
+msgstr "Synchronisation des mots vides et des synonymes mise en file d’attente. Suivez-la dans la %1$stâche nº %2$s%3$s."
+
+msgid "Stopwords and synonyms"
+msgstr "Mots vides et synonymes"
+
+msgid "Subject"
+msgstr "Sujet"
+
+msgid "Subjects & tags"
+msgstr "Sujets et mots-clés"
+
+msgid "Subjects & tags search"
+msgstr "Recherche dans les sujets et mots-clés"
+
+msgid "Suggestions"
+msgstr "Suggestions"
+
+msgid "Sync stopwords and synonyms"
+msgstr "Synchroniser les mots vides et les synonymes"
+
+msgid "Tag"
+msgstr "Mot-clé"
+
+msgid "Target audience"
+msgstr "Public cible"
+
+msgid "The background job could not be queued. Check the Omeka job runner (PHP CLI path) under Settings."
+msgstr "La tâche de fond n’a pas pu être mise en file d’attente. Vérifiez le lanceur de tâches d’Omeka (chemin de PHP CLI) dans les paramètres."
+
+msgid "The complete text is not publicly accessible."
+msgstr "Le texte complet n’est pas accessible au public."
+
+msgid "The decision could not be saved. If the module was just updated, run its upgrade under Modules."
+msgstr "La décision n’a pas pu être enregistrée. Si le module vient d’être mis à jour, lancez sa mise à niveau sous Modules."
+
+msgid "The export could not be completed."
+msgstr "L’export n’a pas pu aboutir."
+
+msgid "The key may do more than search the module’s collections. Give public search a key with only the documents:search action, on the module’s collection aliases only."
+msgstr "La clé permet plus que la recherche dans les collections du module. Donnez à la recherche publique une clé limitée à l’action documents:search et aux alias des collections du module."
+
+msgid "The key public searches use: create it in Typesense with only the documents:search action, on the module’s collection aliases. Leave blank to keep the saved key. With none saved and no TYPESENSE_SEARCH_API_KEY environment variable, the module creates one with the API key above."
+msgstr "La clé des recherches publiques : créez-la dans Typesense avec la seule action documents:search, sur les alias des collections du module. Laissez vide pour garder la clé enregistrée. Sans clé enregistrée ni variable d’environnement TYPESENSE_SEARCH_API_KEY, le module en crée une avec la clé d’API ci-dessus."
+
+msgid "The locked filter closes a parenthesis it never opened."
+msgstr "Le filtre verrouillé ferme une parenthèse qui n’a pas été ouverte."
+
+msgid "The locked filter has an unterminated backtick-quoted value."
+msgstr "Le filtre verrouillé contient une valeur entre accents graves qui n’est pas refermée."
+
+msgid "The locked filter has unbalanced parentheses."
+msgstr "Les parenthèses du filtre verrouillé ne sont pas équilibrées."
+
+msgid "The locked filter is longer than 1000 characters."
+msgstr "Le filtre verrouillé dépasse 1000 caractères."
+
+msgid "The locked filter is not valid UTF-8."
+msgstr "Le filtre verrouillé n’est pas en UTF-8 valide."
+
+msgid "The locked filter may not contain a backslash."
+msgstr "Le filtre verrouillé ne peut pas contenir de barre oblique inverse."
+
+msgid "The locked filter may not refer to is_public; visibility is enforced by the server."
+msgstr "Le filtre verrouillé ne peut pas mentionner is_public ; le serveur contrôle la visibilité."
+
+msgid "The map could not be loaded."
+msgstr "La carte n’a pas pu être chargée."
+
+msgid "The map shows the first 1,000 matching locations."
+msgstr "La carte montre les 1 000 premiers lieux correspondants."
+
+msgid "The search service is not reachable right now."
+msgstr "Le service de recherche est injoignable pour le moment."
+
+msgid "The site’s own corpus was turned on: reindex it before it answers."
+msgstr "Le corpus propre au site a été activé : réindexez-le pour qu’il réponde."
+
+msgid "The ticked corpora apply only when “Choose this site’s corpora” is selected."
+msgstr "Les corpus cochés ne s’appliquent que si « Choisir les corpus de ce site » est sélectionné."
+
+msgid "There was no decision on “%1$s” for %2$s to withdraw."
+msgstr "Aucune décision à annuler pour « %1$s » (%2$s)."
+
+msgid "This query can never be shown to visitors (too short or long, or shaped like personal data)."
+msgstr "Cette requête ne peut jamais être affichée au public (trop courte, trop longue ou semblable à une donnée personnelle)."
+
+msgid "This site follows the module’s default."
+msgstr "Ce site suit le réglage par défaut du module."
+
+msgid "This site has no research-items corpus of its own yet, so the block shows nothing. Enable one under DRE Search in this site’s admin, then reindex it."
+msgstr "Ce site n’a pas encore de corpus de documents de recherche qui lui soit propre : le bloc n’affiche rien. Activez-en un sous DRE Search dans l’administration du site, puis réindexez-le."
+
+msgid "This site now searches the module’s default corpora."
+msgstr "Ce site interroge désormais les corpus par défaut du module."
+
+msgid "This site searches the corpora chosen for it."
+msgstr "Ce site interroge les corpus choisis pour lui."
+
+msgid "This site’s research items"
+msgstr "Documents de recherche de ce site"
+
+msgid "This site’s research items search"
+msgstr "Recherche dans les documents de recherche de ce site"
+
+msgid "Times run"
+msgstr "Nombre d’exécutions"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Title (A–Z)"
+msgstr "Titre (A–Z)"
+
+msgid "Title (optional)"
+msgstr "Titre (facultatif)"
+
+msgid "To"
+msgstr "À"
+
+msgid "Toggle attribution"
+msgstr "Afficher ou masquer l’attribution"
+
+msgid "Transcript"
+msgstr "Transcription"
+
+msgid "Translated title"
+msgstr "Titre traduit"
+
+msgid "Translator"
+msgstr "Traduction"
+
+msgid "Try a different or broader search term."
+msgstr "Essayez un autre terme ou un terme plus large."
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "Try removing a filter or broadening your search."
+msgstr "Essayez de retirer un filtre ou d’élargir votre recherche."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Typesense API key"
+msgstr "Clé d’API Typesense"
+
+msgid "Typesense could not be asked about the key:"
+msgstr "Typesense n’a pas pu être interrogé sur la clé :"
+
+msgid "Typesense has no single key matching the configured one."
+msgstr "Aucune clé unique de Typesense ne correspond à celle qui est configurée."
+
+msgid "Typesense host"
+msgstr "Hôte Typesense"
+
+msgid "Typesense is not configured. Set the connection under Modules → DRE Search → Configure."
+msgstr "Typesense n’est pas configuré. Définissez la connexion sous Modules → DRE Search → Configurer."
+
+msgid "Typesense lets it: %s, on %s."
+msgstr "Typesense l’autorise à : %s, sur %s."
+
+msgid "Typesense no longer has the key the module created; a new one is created with the next search."
+msgstr "Typesense n’a plus la clé créée par le module ; une nouvelle sera créée à la prochaine recherche."
+
+msgid "Typesense port"
+msgstr "Port Typesense"
+
+msgid "Typesense rejected %d record(s); they are out of search until fixed and saved again:"
+msgstr "Typesense a rejeté %d notice(s), absente(s) de la recherche jusqu’à correction et nouvel enregistrement :"
+
+msgid "Typesense search-only key (optional)"
+msgstr "Clé de recherche seule Typesense (facultatif)"
+
+msgid "Typesense status"
+msgstr "État de Typesense"
+
+msgid "Unknown search profile."
+msgstr "Profil de recherche inconnu."
+
+msgid "Unknown search site."
+msgstr "Site de recherche inconnu."
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "Use Ctrl + scroll to zoom the map"
+msgstr "Utilisez Ctrl + défilement pour zoomer sur la carte"
+
+msgid "Use the module’s default"
+msgstr "Utiliser le réglage par défaut du module"
+
+msgid "Use two fingers to move the map"
+msgstr "Utilisez deux doigts pour déplacer la carte"
+
+msgid "Use ⌘ + scroll to zoom the map"
+msgstr "Utilisez ⌘ + défilement pour zoomer sur la carte"
+
+msgid "Used server-side only. Leave blank to keep the saved secret. A saved key takes precedence over the TYPESENSE_API_KEY environment variable; clear it to use the environment."
+msgstr "Utilisée uniquement côté serveur. Laissez vide pour garder la clé enregistrée. Une clé enregistrée l’emporte sur la variable d’environnement TYPESENSE_API_KEY ; effacez-la pour utiliser l’environnement."
+
+msgid "Value index (rebuilt whole)"
+msgstr "Index de valeurs (reconstruit en entier)"
+
+msgid "View as"
+msgstr "Afficher en"
+
+msgid "Visitors see a query in the empty search box only once an editor approves it here. A candidate was run at least %1$d times and found something, but anyone can repeat a search until it counts: read each one before approving it. Up to %2$d approved queries are shown per corpus, most-run first."
+msgstr "Le public ne voit une requête dans le champ de recherche vide qu’une fois approuvée ici. Une candidate a été lancée au moins %1$d fois et a donné des résultats, mais n’importe qui peut répéter une recherche jusqu’à ce qu’elle compte : lisez chacune avant de l’approuver. Au plus %2$d requêtes approuvées sont affichées par corpus, les plus lancées en premier."
+
+msgid "Watch"
+msgstr "Regarder"
+
+msgid "Which corpora this site’s search page, header search bar and merged results cover. A site without a selection follows the module’s default: the corpora its configuration names for the site, else AMIRA’s."
+msgstr "Les corpus que couvrent la page de recherche, la barre de recherche de l’en-tête et les résultats fusionnés de ce site. Un site sans sélection suit le réglage par défaut du module : les corpus que la configuration lui attribue, sinon ceux d’AMIRA."
+
+msgid "Which facets appear in the sidebar."
+msgstr "Les facettes affichées dans la barre latérale."
+
+msgid "Withdrew the decision on “%1$s” for %2$s: it is back in review and not shown."
+msgstr "Décision annulée pour « %1$s » (%2$s) : la requête est de nouveau à examiner et n’est pas affichée."
+
+msgid "Worker state is unavailable."
+msgstr "L’état du processus de mise à jour est indisponible."
+
+msgid "Year"
+msgstr "Année"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "You do not have permission to manage search for this site."
+msgstr "Vous n’avez pas l’autorisation de gérer la recherche de ce site."
+
+msgid "You do not have permission to reindex search for this site."
+msgstr "Vous n’avez pas l’autorisation de réindexer la recherche de ce site."
+
+msgid "YouTube videos"
+msgstr "Vidéos YouTube"
+
+msgid "YouTube videos search"
+msgstr "Recherche dans les vidéos YouTube"
+
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+msgid "Zoom out"
+msgstr "Zoom arrière"
+
+msgid "building"
+msgstr "en construction"
+
+msgid "cancelled"
+msgstr "annulé"
+
+msgid "default site"
+msgstr "site par défaut"
+
+msgid "documents imported"
+msgstr "documents importés"
+
+msgid "ed."
+msgstr "éd."
+
+msgid "eds."
+msgstr "éds."
+
+msgid "environment variable %s"
+msgstr "variable d’environnement %s"
+
+msgid "failed"
+msgstr "en échec"
+
+msgid "live"
+msgstr "en ligne"
+
+msgid "module default"
+msgstr "valeur par défaut du module"
+
+msgid "no."
+msgstr "nº"
+
+msgid "not set"
+msgstr "non défini"
+
+msgid "pp."
+msgstr "p."
+
+msgid "range slider"
+msgstr "curseur de plage"
+
+msgid "result"
+msgstr "résultat"
+
+msgid "results"
+msgstr "résultats"
+
+msgid "saved in these settings"
+msgstr "enregistré dans ces paramètres"
+
+msgid "stale"
+msgstr "périmé"
+
+msgid "verifying"
+msgstr "en vérification"
+
+msgid "vol."
+msgstr "vol."
+
+msgid "{label}:"
+msgstr "{label} :"
+
+msgid "{mapped} of {found} matching locations have coordinates."
+msgstr "Lieux correspondants avec coordonnées : {mapped} sur {found}."
+
+msgid "{n} chronicle"
+msgstr "{n} chronique"
+
+msgid "{n} chronicles"
+msgstr "{n} chroniques"
+
+msgid "{n} member"
+msgstr "{n} membre"
+
+msgid "{n} members"
+msgstr "{n} membres"
+
+msgid "{n} people"
+msgstr "{n} personnes"
+
+msgid "{n} person"
+msgstr "{n} personne"
+
+msgid "{n} project"
+msgstr "{n} projet"
+
+msgid "{n} projects"
+msgstr "{n} projets"
+
+msgid "{n} publication"
+msgstr "{n} publication"
+
+msgid "{n} publications"
+msgstr "{n} publications"
+
+msgid "{n} record"
+msgstr "{n} notice"
+
+msgid "{n} records"
+msgstr "{n} notices"
+
+msgid "{n} research item"
+msgstr "{n} document de recherche"
+
+msgid "{n} research items"
+msgstr "{n} documents de recherche"

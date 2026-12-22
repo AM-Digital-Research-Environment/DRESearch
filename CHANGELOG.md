@@ -5,6 +5,23 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** nothing to reindex and no database change. If you duplicated a site that has _This site’s research items_ ticked, the copy has a corpus of its own to build: reindex it, or choose **Use the module’s default** on the copy to follow the original.
+
+### Added
+
+- **French interface.** `language/fr.po` and its compiled `fr.mo` translate every string of the module: corpus, facet and sort labels, the search client, the block forms and the admin pages. A site whose language is French shows them; record metadata and facet values stay as recorded. `npm run i18n` compiles the catalogue, `npm run lint:i18n` checks that it is complete, keeps its placeholders and follows French typography, and the release refuses a zip without `fr.mo`. See [Translations](docs/operations.md#translations).
+- **Translated sites search what their original searches.** A site that the Internationalisation module groups with another follows that site's corpora: its header bar, results page and merged results, unless it has a selection of its own. Without that module nothing changes. See [docs/site-corpora.md](docs/site-corpora.md).
+
+### Changed
+
+- **The stopword set stays English.** It is one set for every site, and common French words such as _un_, _au_, _du_ and _la_ would also be taken out of English queries for the UN, the AU, Du Bois or LA.
+
+### Fixed
+
+- **Corpus names in the header bar's suggestions and on merged results** are in the language of the site that asks. They came in the installation's language, whatever the site's.
+- **Strings that could not be translated** now can: the “Most research items” sort, short words such as “results” and “ed.”, the colon after a label, the errors of a block's locked filter and the states on the maintenance page.
+- **A long sort label no longer pushes the results toolbar off a narrow screen.** The view switch moves to its own row when the two do not fit.
+
 ## [1.50.0] - 2026-12-21
 
 **Upgrade:** no rebuild and no database change: every site keeps the corpora it searches until an administrator saves a selection for it. A site's own corpus is built by reindexing it after turning it on. An operator-configured search-only key (`TYPESENSE_SEARCH_API_KEY` or the config form) is not re-scoped: extend it to each `dre_site_<site id>_items_current` alias you enable. A minted key follows by itself.

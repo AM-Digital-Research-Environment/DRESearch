@@ -14,7 +14,7 @@
     syncUnionPage,
     writeUrlState,
   } from '../lib/urlState';
-  import { formatNumber, resultWord, t } from '../lib/i18n';
+  import { formatNumber, resultWord, t, withColon } from '../lib/i18n';
   import { installSlashFocus } from '../lib/keyboard';
   import App from '../App.svelte';
   import MixedResultCard from './MixedResultCard.svelte';
@@ -354,7 +354,8 @@
     <!-- Print only: the theme's print sheet hides every <button>, which would
          drop the one label that says which corpus these results come from. -->
     <p class="dre-fed__print-label">
-      {t('result_types')}: {tabs.find((tab) => tab.name === activeProfile)?.label}
+      {withColon(t('result_types'))}
+      {tabs.find((tab) => tab.name === activeProfile)?.label}
     </p>
     <div class="dre-fed__tabs" role="tablist" aria-label={t('result_types')}>
       {#each tabs as tab (tab.name)}<button
