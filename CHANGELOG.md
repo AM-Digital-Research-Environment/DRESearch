@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Search pages print as designed.** The module’s stylesheets were linked for screens only, so a printed or saved page lost the print rules and styles of the header bar and the search shell.
+
 ## [1.51.0] - 2026-12-22
 
 **Upgrade:** nothing to reindex and no database change. If you duplicated a site that has _This site’s research items_ ticked, the copy has a corpus of its own to build: reindex it, or choose **Use the module’s default** on the copy to follow the original.

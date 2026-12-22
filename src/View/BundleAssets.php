@@ -55,9 +55,10 @@ final class BundleAssets
         $headLink = $view->headLink();
         // Skeleton + bar-shell styles: the server-rendered placeholder is above
         // the fold, so these must be present at first paint — keep render-blocking.
-        $headLink->appendStylesheet($asset('css/dre-search.css'));
+        // For every medium: Laminas's default is `screen`, and both hold print rules.
+        $headLink->appendStylesheet($asset('css/dre-search.css'), 'all');
         // The entry stylesheet contains the header UI; page chunks load their own CSS.
-        $headLink->appendStylesheet($asset('dist/dre-search.css'));
+        $headLink->appendStylesheet($asset('dist/dre-search.css'), 'all');
         $entry = $asset('dist/dre-search.js');
         self::hint($view, ['rel' => 'preload', 'as' => 'script', 'crossorigin' => 'anonymous', 'href' => $entry]);
         $view->inlineScript()->appendFile($entry, 'module');

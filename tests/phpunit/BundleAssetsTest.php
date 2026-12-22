@@ -95,6 +95,15 @@ final class BundleAssetsTest extends TestCase
         self::assertSame(1, substr_count($this->html($view->inlineScript()), '<script type="module" src="/modules/DRESearch/asset/dist/dre-search.js?v=1">'));
     }
 
+    public function testTheStylesheetsApplyInPrint(): void
+    {
+        $view = $this->view();
+        BundleAssets::inject($view, null, BundleManifest::fromArray(self::MANIFEST));
+        $links = $this->html($view->headLink());
+        self::assertSame(2, substr_count($links, 'media="all"'));
+        self::assertStringNotContainsString('media="screen"', $links);
+    }
+
     /**
      * Firefox drops every import map that follows a module load or a
      * modulepreload, and Mirador mounts through one: nothing this module puts
