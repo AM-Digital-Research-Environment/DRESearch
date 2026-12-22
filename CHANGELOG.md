@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.51.1] - 2026-12-22
+
 ### Fixed
 
 - **Search pages print as designed.** The module’s stylesheets were linked for screens only, so a printed or saved page lost the print rules and styles of the header bar and the search shell.
