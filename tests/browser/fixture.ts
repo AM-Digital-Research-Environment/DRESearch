@@ -628,6 +628,7 @@ export async function serve(
       }
       case '/dre-search/api/union':
         if (surface === 'worst-cards') return json(route, searchResponse(WORST));
+        if (body.q === 'zzz') return json(route, searchResponse([]));
         return json(
           route,
           searchResponse([

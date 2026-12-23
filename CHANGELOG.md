@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **In French, editors and publishers have different names.** The publications search offered "Auteur / Éditeur" for people beside "Éditeur" for publishing houses. The people are now "Responsable d’édition", as in DRE Visualizations and in the glossary the modules share.
+- **The merged “All” list offers a way on when nothing matches**, as each corpus tab does: a hint to search more broadly, and a button that clears the search.
+- **The focus halo's fallback values** follow DRE-theme's token table, where the halo now changes with the light and dark toggle.
+
 ## [1.52.0] - 2026-12-22
 
 **Upgrade:** no database change. Reindex **ICDL people** and **ICDL subjects** once: changes made before this version did not reach them, and a name whose last public record was hidden may still be listed. Reindex the other corpora when convenient, to pick up primary media as thumbnails.

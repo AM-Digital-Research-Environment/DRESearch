@@ -418,7 +418,11 @@
         </header>
         {#if unionResponse.partial}<p class="dre-fed__partial">{t('results_partial')}</p>{/if}
         {#if unionResponse.found === 0}<div class="dre-fed__empty">
-            {query ? t('no_results_title') : t('corpus_empty')}
+            <strong>{query ? t('no_results_title') : t('corpus_empty')}</strong>
+            {#if query}<p>{t('try_broader_query')}</p>
+              <button type="button" class="dre-button-secondary" onclick={clearQuery}>
+                {t('clear_search')}
+              </button>{/if}
           </div>
         {:else}<ol class="dre-fed__mixed">
             {#each unionResponse.hits as doc (`${doc._profile}:${doc.id}`)}<li>
@@ -663,6 +667,9 @@
     /* --error, not --danger: the theme has never defined --danger, so this was
        permanently on its fallback and painted the same cold red in both modes. */
     border-color: var(--error, #cc272e);
+  }
+  .dre-fed__empty p {
+    margin: var(--space-2, 0.5rem) 0;
   }
   .dre-fed__print-label {
     display: none;

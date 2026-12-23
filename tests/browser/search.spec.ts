@@ -295,6 +295,18 @@ test.describe('federated results page', () => {
     await expect(page.getByText('Lived Religion in West Africa')).toBeVisible();
   });
 
+  test('a search without results in the merged list offers a way on', async ({ page }) => {
+    await serve(page, 'federated');
+    await page.goto('/search?q=zzz&profile=all');
+    const panel = page.getByRole('tabpanel');
+    await expect(panel.getByText('No records match that search.', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Try a different or broader search term.')).toBeVisible();
+    await panel.getByRole('button', { name: 'Clear search' }).click();
+    await expect(page.getByRole('article').first()).toBeVisible();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+  });
+
   test('has no serious or critical axe violations, in light or dark', async ({ page }) => {
     await serve(page, 'federated');
     await page.goto('/search');
