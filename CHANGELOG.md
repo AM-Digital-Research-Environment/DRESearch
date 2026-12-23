@@ -5,6 +5,10 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.52.1] - 2026-12-23
+
+**Upgrade:** nothing to reindex and no database change.
+
 ### Fixed
 
 - **In French, editors and publishers have different names.** The publications search offered "Auteur / Éditeur" for people beside "Éditeur" for publishing houses. The people are now "Responsable d’édition", as in DRE Visualizations and in the glossary the modules share.
