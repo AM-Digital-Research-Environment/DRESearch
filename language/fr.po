@@ -99,7 +99,7 @@ msgid "Author"
 msgstr "Auteur"
 
 msgid "Author / Editor"
-msgstr "Auteur / Éditeur"
+msgstr "Auteur / Responsable d’édition"
 
 msgid "Available at"
 msgstr "Disponible à l’adresse"
@@ -252,7 +252,7 @@ msgid "Download .ris"
 msgstr "Télécharger en .ris"
 
 msgid "Editor"
-msgstr "Éditeur"
+msgstr "Responsable d’édition"
 
 msgid "Episode number"
 msgstr "Numéro d’épisode"

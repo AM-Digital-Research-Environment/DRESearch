@@ -21,11 +21,12 @@ use PHPUnit\Framework\TestCase;
 final class FrenchCatalogueTest extends TestCase
 {
     /**
-     * Strings whose French departs from core's, both agreed in DRE-theme's
-     * docs/GLOSSARY-FR.md: "Search" labels a button, and core's "Editeur"
-     * lacks its accent.
+     * Strings whose French departs from core's, all agreed in DRE-theme's
+     * docs/GLOSSARY-FR.md: "Search" labels a button, core's "Editeur" for a
+     * publisher lacks its accent, and an editor is a "Responsable d’édition",
+     * because core's "Éditeur" is the same word as the publisher.
      */
-    private const DEPARTURES = ['Publisher', 'Search'];
+    private const DEPARTURES = ['Editor', 'Publisher', 'Search'];
 
     private static function core(): string
     {
