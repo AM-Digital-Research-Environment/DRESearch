@@ -5,6 +5,8 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.52.2] - 2026-12-28
+
 **Upgrade:** nothing to reindex and no database change.
 
 ### Changed
