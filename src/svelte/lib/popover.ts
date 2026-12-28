@@ -47,8 +47,8 @@ export function keepInViewport(panel: HTMLElement): void {
   if (shift > 0 || over > 0) panel.style.translate = `${Math.round(shift)}px`;
 }
 
-/** Svelte action for a `<details>` popover; its panel follows the `<summary>`. */
-export function detailsPopover(node: HTMLDetailsElement): { destroy(): void } {
+/** Svelte attachment for a `<details>` popover; its panel follows the `<summary>`. */
+export function detailsPopover(node: HTMLDetailsElement): () => void {
   let stop: (() => void) | null = null;
   const sync = (): void => {
     stop?.();
@@ -63,10 +63,8 @@ export function detailsPopover(node: HTMLDetailsElement): { destroy(): void } {
   };
   node.addEventListener('toggle', sync);
   sync();
-  return {
-    destroy() {
-      node.removeEventListener('toggle', sync);
-      stop?.();
-    },
+  return () => {
+    node.removeEventListener('toggle', sync);
+    stop?.();
   };
 }

@@ -679,7 +679,7 @@
       </button>
     {/if}
 
-    <div class="dre-search__layout" class:dre-search__layout--no-facets={!hasSidebar}>
+    <div class={['dre-search__layout', { 'dre-search__layout--no-facets': !hasSidebar }]}>
       {#if hasSidebar}
         <!-- In-block bypass: the first stop after the search box, ahead of every
              facet. The theme's own skip link lands above the block, from where
@@ -689,8 +689,7 @@
         </a>
         <aside
           id="dre-facets-{instanceKey}"
-          class="dre-search__facets"
-          class:dre-search__facets--open={facetsOpen}
+          class={['dre-search__facets', { 'dre-search__facets--open': facetsOpen }]}
           aria-label={t('filters')}
         >
           <FacetPanel
@@ -822,7 +821,7 @@
           <!-- Previous results stay visible, dimmed, while the next page or scope
                loads: swapping them for a skeleton dropped focus and jumped the
                page. -->
-          <div class="dre-search__stale" class:dre-search__stale--loading={isLoading}>
+          <div class={['dre-search__stale', { 'dre-search__stale--loading': isLoading }]}>
             <ResultsList
               hits={response.hits}
               found={response.found}

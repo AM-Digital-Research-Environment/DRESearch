@@ -176,10 +176,11 @@
 </script>
 
 <div
-  class="dre-search-bar"
+  class={[
+    'dre-search-bar',
+    { 'dre-search-bar--collapsible': bootstrap.collapsible, 'dre-search-bar--expanded': expanded },
+  ]}
   role="search"
-  class:dre-search-bar--collapsible={bootstrap.collapsible}
-  class:dre-search-bar--expanded={expanded}
 >
   {#if bootstrap.collapsible && !expanded}
     <button
@@ -275,8 +276,10 @@
       >
         {#if box.text.trim() !== ''}
           <a
-            class="dre-search-bar__see-all"
-            class:dre-search-bar__option--active={box.activeIndex === 0}
+            class={[
+              'dre-search-bar__see-all',
+              { 'dre-search-bar__option--active': box.activeIndex === 0 },
+            ]}
             id={optionId(0)}
             role="option"
             tabindex="-1"
@@ -292,10 +295,12 @@
           <div class="dre-search-bar__group" role="group" aria-label={g.label}>
             <div class="dre-search-bar__group-label" aria-hidden="true">{g.label}</div>
             {#each g.suggestions as s, si (s.id)}
-              {@const idx = (offsets[gi] ?? 0) + si}
+              {const idx = $derived((offsets[gi] ?? 0) + si)}
               <a
-                class="dre-search-bar__option"
-                class:dre-search-bar__option--active={idx === box.activeIndex}
+                class={[
+                  'dre-search-bar__option',
+                  { 'dre-search-bar__option--active': idx === box.activeIndex },
+                ]}
                 id={optionId(idx)}
                 href={itemUrl(s)}
                 role="option"

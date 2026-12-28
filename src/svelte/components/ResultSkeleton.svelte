@@ -9,7 +9,7 @@
 
 <!-- Decorative: the surface's one persistent status node announces "Loading…".
      A second status here made screen readers hear the load twice. -->
-<div class="dre-skeletons" class:dre-skeletons--gallery={view === 'gallery'} aria-hidden="true">
+<div class={['dre-skeletons', { 'dre-skeletons--gallery': view === 'gallery' }]} aria-hidden="true">
   {#each Array(count) as _, i (i)}
     <div class="dre-skeleton">
       <span class="dre-skeleton__image"></span><span class="dre-skeleton__body">

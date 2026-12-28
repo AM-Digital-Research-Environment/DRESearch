@@ -64,7 +64,9 @@
   const languages = $derived(doc.language_ss ?? []);
 </script>
 
-<article class="dre-shell dre-shell--media dre-card" class:dre-shell--gallery={view === 'gallery'}>
+<article
+  class={['dre-shell dre-shell--media dre-card', { 'dre-shell--gallery': view === 'gallery' }]}
+>
   <CardThumb
     href={url}
     url={doc.thumbnail_url}

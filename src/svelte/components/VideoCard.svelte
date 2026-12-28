@@ -68,8 +68,7 @@
 </script>
 
 <article
-  class="dre-shell dre-shell--media dre-vcard"
-  class:dre-shell--no-thumb={!doc.thumbnail_url}
+  class={['dre-shell dre-shell--media dre-vcard', { 'dre-shell--no-thumb': !doc.thumbnail_url }]}
 >
   <CardThumb href={url} url={doc.thumbnail_url} shape="poster" />
 

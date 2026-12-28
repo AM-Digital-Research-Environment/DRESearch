@@ -376,7 +376,7 @@
           id="dre-fed-tab-{tab.name}"
           aria-selected={tab.name === activeProfile}
           aria-controls="dre-fed-panel"
-          class:active={tab.name === activeProfile}
+          class={{ active: tab.name === activeProfile }}
           tabindex={tab.name === activeProfile ? 0 : -1}
           onclick={() => selectTab(tab.name)}
           onkeydown={(event) => tabKey(event, tab.name)}

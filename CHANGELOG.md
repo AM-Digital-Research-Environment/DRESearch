@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** nothing to reindex and no database change.
+
+### Changed
+
+- **Svelte 5.62, without its deprecated syntax.** The client no longer uses `class:`, `use:` or `{@const}`, which Svelte 5.62 warns about on every build. Nothing changes on the page.
+
 ## [1.52.1] - 2026-12-23
 
 **Upgrade:** nothing to reindex and no database change.

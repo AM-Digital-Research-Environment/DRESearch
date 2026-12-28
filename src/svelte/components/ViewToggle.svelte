@@ -14,7 +14,7 @@
   {#each options as option (option)}
     <button
       type="button"
-      class:dre-view__active={value === option}
+      class={{ 'dre-view__active': value === option }}
       aria-pressed={value === option}
       onclick={() => onChange(option)}
     >

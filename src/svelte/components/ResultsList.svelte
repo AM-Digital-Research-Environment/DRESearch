@@ -58,10 +58,14 @@
 </script>
 
 <ol
-  class="dre-results"
-  class:dre-results--masonry={masonry}
-  class:dre-results--two-col={(cardKind === 'term' || cardKind === 'value') && !masonry}
-  class:dre-results--gallery={view === 'gallery'}
+  class={[
+    'dre-results',
+    {
+      'dre-results--masonry': masonry,
+      'dre-results--two-col': (cardKind === 'term' || cardKind === 'value') && !masonry,
+      'dre-results--gallery': view === 'gallery',
+    },
+  ]}
 >
   {#each hits as doc, index (doc.id)}
     <li class="dre-results__item">

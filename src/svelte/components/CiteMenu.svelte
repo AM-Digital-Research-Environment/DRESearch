@@ -51,7 +51,7 @@
   }
 </script>
 
-<details class="dre-cite" use:detailsPopover>
+<details class="dre-cite" {@attach detailsPopover}>
   <summary>{t('cite')}</summary>
   <div class="dre-cite__actions" role="group" aria-label={t('cite')}>
     <button

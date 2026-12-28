@@ -49,7 +49,9 @@
   const counts = $derived(associationCounts(doc, ['projects', 'items', 'people']));
 </script>
 
-<article class="dre-shell dre-shell--media dre-org" class:dre-shell--no-thumb={!doc.thumbnail_url}>
+<article
+  class={['dre-shell dre-shell--media dre-org', { 'dre-shell--no-thumb': !doc.thumbnail_url }]}
+>
   <CardThumb href={url} url={doc.thumbnail_url} shape="emblem" />
 
   <div class="dre-shell__body">

@@ -79,8 +79,10 @@
         {#if facet.field === 'has_fulltext'}
           <button
             type="button"
-            class:dre-facets__fulltext-active={(selected.has_fulltext ?? []).includes('Yes')}
-            class="dre-facets__fulltext"
+            class={[
+              'dre-facets__fulltext',
+              { 'dre-facets__fulltext-active': (selected.has_fulltext ?? []).includes('Yes') },
+            ]}
             aria-pressed={(selected.has_fulltext ?? []).includes('Yes')}
             onclick={() =>
               onToggle('has_fulltext', 'Yes', !(selected.has_fulltext ?? []).includes('Yes'))}

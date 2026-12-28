@@ -269,8 +269,10 @@
                 <!-- svelte-ignore a11y_click_events_have_key_events -->
                 <li
                   id="{listboxId}-option-{group.offset + j}"
-                  class="dre-search-box__recent"
-                  class:dre-search-box__suggestion--active={group.offset + j === box.activeIndex}
+                  class={[
+                    'dre-search-box__recent',
+                    { 'dre-search-box__suggestion--active': group.offset + j === box.activeIndex },
+                  ]}
                   role="option"
                   aria-selected={group.offset + j === box.activeIndex}
                   onmousedown={(e) => e.preventDefault()}
@@ -301,8 +303,10 @@
         <li role="presentation">
           <a
             id="{listboxId}-option-{i}"
-            class="dre-search-box__suggestion"
-            class:dre-search-box__suggestion--active={i === box.activeIndex}
+            class={[
+              'dre-search-box__suggestion',
+              { 'dre-search-box__suggestion--active': i === box.activeIndex },
+            ]}
             href={itemUrl(s)}
             role="option"
             tabindex="-1"

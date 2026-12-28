@@ -67,8 +67,7 @@
     {#each windowPages as p (p)}
       <button
         type="button"
-        class="dre-pager__btn dre-button-secondary"
-        class:dre-pager__btn--active={p === page}
+        class={['dre-pager__btn dre-button-secondary', { 'dre-pager__btn--active': p === page }]}
         aria-current={p === page ? 'page' : undefined}
         onclick={() => go(p)}
       >
