@@ -297,11 +297,19 @@ final class QueryBuilder
             $include[] = 'filter_profile_s';
             $include[] = 'filter_field_s';
         }
+        // People, institutions, places and subjects also go by other names:
+        // "CNRST" is in no title. What a search finds by such a name is
+        // suggested by it too; of two equal matches, the title's comes first.
+        $byOtherNames = in_array(
+            'alternative_ss',
+            array_map('trim', explode(',', $this->profile->queryBy())),
+            true,
+        );
         return [
             'enable_analytics' => false,
             'highlight_fields' => 'none',
             'q'              => $q,
-            'query_by'       => 'title',
+            'query_by'       => $byOtherNames ? 'title,alternative_ss' : 'title',
             'prefix'         => true,
             // Autocomplete is the most prefix-sensitive path there is — it fires
             // on the first keystroke, exactly where the default cap truncates.
