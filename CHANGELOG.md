@@ -5,6 +5,12 @@ All notable changes to DRE Search are documented here. The project follows
 
 ## [Unreleased]
 
+**Upgrade:** nothing to reindex and no database change.
+
+### Fixed
+
+- **Suggestions also know the other names of people, institutions, places and subjects.** Typing an abbreviation or another spelling, such as "CNRST", suggested nothing, although a search for it found the record. Suggestions now match the same names a search does.
+
 ## [1.52.2] - 2026-12-28
 
 **Upgrade:** nothing to reindex and no database change.

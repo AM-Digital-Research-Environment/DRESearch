@@ -49,6 +49,25 @@ final class SearchRegressionTest extends TestCase
         self::assertNotContains('creator_ss', $req['facets']);
     }
 
+    /**
+     * A search for "CNRST" found the institution while the box, asked for the
+     * same letters, suggested nothing: only titles were matched.
+     */
+    public function testSuggestionsMatchTheOtherNamesASearchMatches(): void
+    {
+        $profiles = (require dirname(__DIR__, 2) . '/config/module.config.php')['dre_search']['profiles'];
+        $matched = [];
+        foreach ($profiles as $name => $config) {
+            $profile = SearchProfile::fromArray($name, $config);
+            $matched[(new QueryBuilder($profile))->suggest('cnrst')['query_by']][] = $name;
+        }
+        self::assertSame(
+            ['research_people', 'research_organisations', 'research_locations', 'research_subjects'],
+            $matched['title,alternative_ss'] ?? [],
+        );
+        self::assertCount(count($profiles) - 4, $matched['title']);
+    }
+
     public function testAllQueryModesPreserveStopwordsButInternalQueriesDoNotCountAsAnalytics(): void
     {
         $builder = new QueryBuilder($this->profile());
